@@ -30,6 +30,10 @@ class Order(Base):
     email_attempts: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     email_next_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     email_last_error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    instruction_notification_sent_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
 
 
 class OrderItem(Base):
@@ -85,6 +89,10 @@ class BotOrder(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     notification_sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    instruction_notification_sent_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
     guest_payment_notification_sent_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
@@ -97,6 +105,7 @@ class Key(Base):
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     item_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
     item_alias: Mapped[str] = mapped_column(String(255), index=True)
+    tariff_label: Mapped[str | None] = mapped_column(String(255), nullable=True)
     key_value: Mapped[str] = mapped_column(Text, unique=True, nullable=False)
     status: Mapped[str] = mapped_column(String(16), default="free", index=True)
     added_by_tg_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True)

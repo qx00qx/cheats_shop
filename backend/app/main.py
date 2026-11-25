@@ -4,6 +4,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import inspect, text
 import logging
+import time
 from redis.exceptions import RedisError
 
 from app.config import settings
@@ -11,9 +12,12 @@ from app.database import Base, engine
 from app import models
 from app.api.routes import accounting, auth, catalog, products, orders, payments, reviews, blog, emailer, accounts, admin, homepage, uploads, feature_categories, seo, referrals, bonuses
 from app.services.registration_rate_limit import check_registration_rate_limit, close_registration_rate_limiter
+from app.services.server_logging import configure_server_logging
 from app.storage import UPLOADS_DIR
 
 logger = logging.getLogger(__name__)
+_last_registration_limiter_warning_at = 0.0
+configure_server_logging()
 
 # Проверка подключения к БД
 try:
@@ -24,6 +28,10 @@ except Exception as e:
 try:
     with engine.begin() as conn:
         conn.execute(text("SELECT pg_advisory_xact_lock(741205190)"))
+        if inspect(conn).has_table("balance_topups") and inspect(conn).has_table("users"):
+            conn.execute(text(
+                "LOCK TABLE balance_topups, users IN ACCESS EXCLUSIVE MODE"
+            ))
         Base.metadata.create_all(bind=conn)
         # Keep lock order aligned with the bot's balance_topups -> users join.
         if inspect(conn).has_table("balance_topups"):
@@ -74,6 +82,8 @@ try:
             ADD COLUMN IF NOT EXISTS discount_percent INTEGER NOT NULL DEFAULT 0,
             ADD COLUMN IF NOT EXISTS total_spent NUMERIC(14, 2) NOT NULL DEFAULT 0,
             ADD COLUMN IF NOT EXISTS referral_discount_used BOOLEAN NOT NULL DEFAULT FALSE,
+            ADD COLUMN IF NOT EXISTS referral_commission_percent NUMERIC(5, 2) NOT NULL DEFAULT 5.00,
+            ADD COLUMN IF NOT EXISTS is_support BOOLEAN NOT NULL DEFAULT FALSE,
             ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0,
             ADD COLUMN IF NOT EXISTS referral_code VARCHAR(32),
             ADD COLUMN IF NOT EXISTS referred_by INTEGER REFERENCES users(id) ON DELETE SET NULL
@@ -156,17 +166,45 @@ try:
             $$;
         """))
         conn.execute(text("""
+            DO $$
+            BEGIN
+                IF NOT EXISTS (
+                    SELECT 1
+                    FROM pg_constraint
+                    WHERE conname = 'ck_users_referral_commission_percent'
+                      AND conrelid = 'users'::regclass
+                ) THEN
+                    ALTER TABLE users
+                    ADD CONSTRAINT ck_users_referral_commission_percent
+                    CHECK (
+                        referral_commission_percent >= 0
+                        AND referral_commission_percent <= 100
+                    );
+                END IF;
+            END
+            $$;
+        """))
+        conn.execute(text("""
             ALTER TABLE order_items
             ADD COLUMN IF NOT EXISTS key_id INTEGER,
             ADD COLUMN IF NOT EXISTS key_value TEXT,
             ADD COLUMN IF NOT EXISTS delivered_qty INTEGER NOT NULL DEFAULT 0
         """))
         conn.execute(text("""
+            ALTER TABLE keys
+            ADD COLUMN IF NOT EXISTS tariff_label VARCHAR(255)
+        """))
+        conn.execute(text("""
+            CREATE INDEX IF NOT EXISTS ix_keys_item_tariff_status
+            ON keys (item_alias, tariff_label, status)
+        """))
+        conn.execute(text("""
             ALTER TABLE orders
             ADD COLUMN IF NOT EXISTS email_sent_at TIMESTAMPTZ,
             ADD COLUMN IF NOT EXISTS email_attempts INTEGER NOT NULL DEFAULT 0,
             ADD COLUMN IF NOT EXISTS email_next_attempt_at TIMESTAMPTZ,
-            ADD COLUMN IF NOT EXISTS email_last_error TEXT
+            ADD COLUMN IF NOT EXISTS email_last_error TEXT,
+            ADD COLUMN IF NOT EXISTS instruction_notification_sent_at TIMESTAMPTZ
         """))
         conn.execute(text("""
             ALTER TABLE bot_orders
@@ -181,7 +219,8 @@ try:
             ADD COLUMN IF NOT EXISTS email_attempts INTEGER NOT NULL DEFAULT 0,
             ADD COLUMN IF NOT EXISTS email_next_attempt_at TIMESTAMPTZ,
             ADD COLUMN IF NOT EXISTS email_last_error TEXT,
-            ADD COLUMN IF NOT EXISTS notification_sent_at TIMESTAMPTZ
+            ADD COLUMN IF NOT EXISTS notification_sent_at TIMESTAMPTZ,
+            ADD COLUMN IF NOT EXISTS instruction_notification_sent_at TIMESTAMPTZ
         """))
         conn.execute(text("""
             ALTER TABLE bot_orders
@@ -280,6 +319,29 @@ try:
                     END
                 WHERE gallery IS NULL
             """))
+            if inspect(conn).has_table("categories"):
+                conn.execute(text("""
+                    CREATE TABLE IF NOT EXISTS item_games (
+                        item_id INTEGER NOT NULL REFERENCES items(id) ON DELETE CASCADE,
+                        game_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
+                        PRIMARY KEY (item_id, game_id)
+                    )
+                """))
+                conn.execute(text("""
+                    INSERT INTO item_games (item_id, game_id)
+                    SELECT i.id,
+                           substring(i."categoryData" from '"id"\\s*:\\s*([0-9]+)')::integer
+                    FROM items i
+                    JOIN categories c
+                      ON c.id = substring(
+                          i."categoryData" from '"id"\\s*:\\s*([0-9]+)'
+                      )::integer
+                    ON CONFLICT (item_id, game_id) DO NOTHING
+                """))
+                conn.execute(text("""
+                    CREATE INDEX IF NOT EXISTS ix_item_games_game_id
+                    ON item_games (game_id, item_id)
+                """))
         if inspect(conn).has_table("categories"):
             conn.execute(text("""
                 ALTER TABLE categories
@@ -328,6 +390,7 @@ app.add_middleware(
 
 @app.middleware("http")
 async def rate_limit_registration(request: Request, call_next):
+    global _last_registration_limiter_warning_at
     if request.method == "POST" and request.url.path.rstrip("/") == "/api/auth/register":
         client_address = request.headers.get("x-real-ip")
         if not client_address and request.client:
@@ -341,8 +404,14 @@ async def rate_limit_registration(request: Request, call_next):
         )
         try:
             allowed, retry_after = await check_registration_rate_limit(client_address)
-        except RedisError:
-            logger.exception("Registration rate limiter is unavailable")
+        except RedisError as exc:
+            now = time.monotonic()
+            if now - _last_registration_limiter_warning_at >= 60:
+                logger.warning(
+                    "Registration rate limiter unavailable (%s); rejecting registration",
+                    type(exc).__name__,
+                )
+                _last_registration_limiter_warning_at = now
             return JSONResponse(
                 status_code=503,
                 content={"detail": "Регистрация временно недоступна. Попробуйте позже."},
@@ -356,6 +425,35 @@ async def rate_limit_registration(request: Request, call_next):
                 headers=cors_headers,
             )
     return await call_next(request)
+
+
+@app.middleware("http")
+async def log_server_responses(request: Request, call_next):
+    try:
+        response = await call_next(request)
+    except Exception:
+        logger.exception(
+            "Unhandled server exception: method=%s path=%s",
+            request.method,
+            request.url.path,
+        )
+        raise
+
+    if response.status_code >= 500:
+        logger.error(
+            "Server 5xx response: method=%s path=%s status=%s",
+            request.method,
+            request.url.path,
+            response.status_code,
+        )
+    elif response.status_code < 400:
+        logger.info(
+            "HTTP request: method=%s path=%s status=%s",
+            request.method,
+            request.url.path,
+            response.status_code,
+        )
+    return response
 
 app.include_router(auth.router)
 app.include_router(catalog.router)

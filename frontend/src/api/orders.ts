@@ -21,6 +21,7 @@ export type Order = {
   items: OrderItem[];
   product?: string | null;
   period?: string | null;
+  instruction_links?: string[];
 };
 
 export const OrdersAPI = {

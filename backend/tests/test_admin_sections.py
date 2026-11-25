@@ -8,7 +8,12 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.api.deps import get_current_admin, get_current_user
+from app.api.deps import (
+    get_current_admin,
+    get_current_admin_or_support,
+    get_current_user,
+)
+from app.api.routes import auth as auth_routes
 from app.api.routes.admin import payouts
 from app.database import get_db
 from app.main import app
@@ -97,6 +102,8 @@ def admin_client():
                 status INTEGER,
                 vis INTEGER DEFAULT 1,
                 sort_order INTEGER NOT NULL DEFAULT 999,
+                security_status INTEGER NOT NULL DEFAULT 2,
+                undetected INTEGER NOT NULL DEFAULT 0,
                 seo_title TEXT,
                 seo_description TEXT,
                 seo_h1 TEXT,
@@ -140,6 +147,11 @@ def admin_client():
     previous_overrides = app.dependency_overrides.copy()
     app.dependency_overrides[get_db] = override_db
     app.dependency_overrides[get_current_admin] = lambda: SimpleNamespace(id=1)
+    app.dependency_overrides[get_current_admin_or_support] = lambda: SimpleNamespace(
+        id=1,
+        is_admin=True,
+        is_support=False,
+    )
     client = TestClient(app)
     try:
         yield client
@@ -216,6 +228,51 @@ def test_admin_can_hide_and_restore_item_in_catalog(admin_client):
     assert restored.json() == {"id": 1, "vis": 1}
 
 
+def test_support_can_view_orders_and_edit_prefix_but_not_balance(admin_client):
+    app.dependency_overrides.pop(get_current_admin, None)
+    app.dependency_overrides.pop(get_current_admin_or_support, None)
+    support_user = SimpleNamespace(
+        id=2,
+        is_active=True,
+        is_admin=False,
+        is_support=True,
+    )
+    app.dependency_overrides[get_current_user] = lambda: support_user
+    app.dependency_overrides[auth_routes.get_current_user] = lambda: support_user
+
+    orders = admin_client.get("/api/admin/orders")
+    assert orders.status_code == 200
+    assert orders.json()["total"] == 2
+
+    prefix = admin_client.patch(
+        "/api/catalog/admin/items/1/security-status",
+        json={"security_status": 3},
+    )
+    assert prefix.status_code == 200
+    assert prefix.json() == {"id": 1, "security_status": 3}
+
+    balance = admin_client.patch(
+        "/api/admin/users/1/balance",
+        json={"balance": "500"},
+    )
+    assert balance.status_code == 403
+
+    referral_commission = admin_client.patch(
+        "/api/admin/users/1/referral-commission",
+        json={"commission_percent": "20"},
+    )
+    assert referral_commission.status_code == 403
+
+    users = admin_client.get("/api/auth/users")
+    assert users.status_code == 403
+
+    games = admin_client.get("/api/catalog/admin/games")
+    assert games.status_code == 403
+
+    payouts = admin_client.get("/api/admin/payouts")
+    assert payouts.status_code == 403
+
+
 def test_admin_payout_is_logged_and_idempotent(admin_client, monkeypatch):
     provider = AsyncMock(return_value={
         "transactionId": "provider-123",
@@ -264,10 +321,12 @@ def test_ambiguous_payout_response_is_logged_without_automatic_retry(admin_clien
 
 def test_admin_endpoints_reject_non_admin(admin_client):
     app.dependency_overrides.pop(get_current_admin, None)
+    app.dependency_overrides.pop(get_current_admin_or_support, None)
     app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(
         id=2,
         is_active=True,
         is_admin=False,
+        is_support=False,
     )
 
     response = admin_client.get("/api/admin/orders")

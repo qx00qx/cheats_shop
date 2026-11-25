@@ -19,6 +19,7 @@ from app.models import (
     ReferralEarning,
     User,
 )
+from app.services.order_delivery import release_instruction_waiting_orders
 
 
 def make_balance_purchase_client(monkeypatch, *, balance="1000"):
@@ -43,12 +44,18 @@ def make_balance_purchase_client(monkeypatch, *, balance="1000"):
                 "categoryData" TEXT,
                 tabs TEXT,
                 prices TEXT,
-                status INTEGER
+                status INTEGER,
+                instruction_link TEXT
             )
         """))
         connection.execute(text("""
-            INSERT INTO items (id, name, alias, "categoryData", tabs, prices, status)
-            VALUES (1, 'Test product', 'test-product', :category_data, '["30 дней"]', '["100"]', 1)
+            INSERT INTO items (
+                id, name, alias, "categoryData", tabs, prices, status, instruction_link
+            )
+            VALUES (
+                1, 'Test product', 'test-product', :category_data,
+                '["30 дней"]', '["100"]', 1, '/blog/manual-test-product'
+            )
         """), {"category_data": '{"id":1}'})
 
     with session_factory() as db:
@@ -253,6 +260,7 @@ def test_guest_confirmed_payment_delivers_key_for_email_worker(monkeypatch):
         with session_factory() as db:
             db.add(Key(
                 item_alias="test-product",
+                tariff_label="30 дней",
                 key_value="GUEST-CHEAT-KEY",
                 status="free",
             ))
@@ -323,6 +331,7 @@ def test_referred_platega_purchase_credits_referrer_once(monkeypatch):
             referrer_id = referrer.id
             db.add(Key(
                 item_alias="test-product",
+                tariff_label="30 дней",
                 key_value="REFERRED-CHEAT-KEY",
                 status="free",
             ))
@@ -370,6 +379,7 @@ def test_balance_purchase_auto_delivers_stock_key(monkeypatch):
         with session_factory() as db:
             key = Key(
                 item_alias="test-product",
+                tariff_label="30 дней",
                 key_value="AVAILABLE-KEY",
                 status="free",
             )
@@ -394,6 +404,72 @@ def test_balance_purchase_auto_delivers_stock_key(monkeypatch):
             assert order.notification_sent_at is None
             assert key.status == "used"
             assert db.get(User, user_id).balance == "905.00"
+    finally:
+        client.close()
+        app.dependency_overrides.clear()
+        app.dependency_overrides.update(previous)
+        engine.dispose()
+
+
+def test_balance_purchase_holds_key_until_instruction_is_added(monkeypatch):
+    engine, session_factory, client, previous, user_id = make_balance_purchase_client(
+        monkeypatch
+    )
+    try:
+        with engine.begin() as connection:
+            connection.execute(text(
+                "UPDATE items SET instruction_link = NULL WHERE alias = 'test-product'"
+            ))
+        with session_factory() as db:
+            db.add(Key(
+                item_alias="test-product",
+                tariff_label="30 дней",
+                key_value="WAITING-FOR-GUIDE",
+                status="free",
+            ))
+            db.commit()
+
+        response = client.post("/api/payments/buy", json={
+            "item_alias": "test-product",
+            "tariff_id": 1,
+            "payment_method": "balance",
+        })
+
+        assert response.status_code == 200
+        assert response.json()["status"] == "awaiting_instruction"
+        delivery_url = urlparse(response.json()["delivery_url"])
+        token = parse_qs(delivery_url.query)["token"][0]
+        with session_factory() as db:
+            order = db.query(BotOrder).one()
+            assert order.status == "awaiting_instruction"
+            assert order.key_value == "WAITING-FOR-GUIDE"
+            order_id = order.external_order_id
+
+        delivery = client.get(
+            f"/api/payments/bot-orders/{order_id}/status",
+            headers={"X-Order-Access-Token": token},
+        )
+        assert delivery.status_code == 200
+        assert delivery.json()["status"] == "awaiting_instruction"
+        assert delivery.json()["key_value"] is None
+
+        with session_factory() as db:
+            db.execute(text("""
+                UPDATE items
+                SET instruction_link = '/blog/manual-test-product'
+                WHERE alias = 'test-product'
+            """))
+            release_instruction_waiting_orders(db, "test-product")
+            db.commit()
+
+        delivery = client.get(
+            f"/api/payments/bot-orders/{order_id}/status",
+            headers={"X-Order-Access-Token": token},
+        )
+        assert delivery.status_code == 200
+        assert delivery.json()["status"] == "completed"
+        assert delivery.json()["key_value"] == "WAITING-FOR-GUIDE"
+        assert delivery.json()["instruction_link"] == "/blog/manual-test-product"
     finally:
         client.close()
         app.dependency_overrides.clear()

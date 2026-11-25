@@ -823,7 +823,7 @@ async def platega_webhook(request: Request, db: Session = Depends(get_db)):
         logger.info("Acknowledged Platega order callback: transaction_id=%s status=%s", tx_id, status)
         return {"ok": True}
 
-    if order.status in {"paid", "completed", "paid_no_stock"}:
+    if order.status in {"paid", "completed", "paid_no_stock", "awaiting_instruction"}:
         db.commit()
         logger.info("Acknowledged duplicate Platega confirmation: transaction_id=%s", tx_id)
         return {"ok": True}
@@ -1095,15 +1095,23 @@ def get_bot_order_status(
         WHERE alias = :item_alias
         LIMIT 1
     """), {"item_alias": order.item_alias}).scalar_one_or_none()
+    instruction_ready = bool(instruction_link and instruction_link.strip())
+    waiting_for_instruction = bool(
+        order.status == "completed" and order.key_value and not instruction_ready
+    )
 
     return {
         "order_id": order.external_order_id,
-        "status": order.status,
+        "status": "awaiting_instruction" if waiting_for_instruction else order.status,
         "product": order.product,
         "period": order.period,
         "amount": float(order.amount) if order.amount is not None else None,
         "currency": "RUB",
-        "key_value": order.key_value if order.status == "completed" else None,
+        "key_value": (
+            order.key_value
+            if order.status == "completed" and instruction_ready
+            else None
+        ),
         "instruction_link": instruction_link,
     }
 

@@ -31,6 +31,15 @@ def _instruction_url(value: str | None) -> str | None:
     return f"https://millex.market{path}"
 
 
+def _instruction_urls(value: str | list[str] | None) -> list[str]:
+    values = value if isinstance(value, list) else [value]
+    return list(dict.fromkeys(
+        url
+        for entry in values
+        if (url := _instruction_url(entry))
+    ))
+
+
 def _key_delivery_html(
     *,
     order_id: int,
@@ -38,14 +47,20 @@ def _key_delivery_html(
     period: str | None,
     formatted_amount: str | None,
     delivery_text: str,
-    instruction_link: str | None,
+    instruction_link: str | list[str] | None,
 ) -> str:
     safe_product = html.escape(product)
     safe_key = html.escape(delivery_text)
-    instruction_url = _instruction_url(instruction_link)
-    if instruction_url:
+    instruction_urls = _instruction_urls(instruction_link)
+    instruction_cards = []
+    for index, instruction_url in enumerate(instruction_urls, start=1):
         safe_instruction_url = html.escape(instruction_url, quote=True)
-        instruction_card = f"""
+        link_label = (
+            f"Открыть инструкцию для {safe_product}"
+            if len(instruction_urls) == 1
+            else f"Открыть инструкцию {index} для {safe_product}"
+        )
+        instruction_cards.append(f"""
                     <tr>
                         <td style="padding-bottom:30px">
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
@@ -64,7 +79,7 @@ def _key_delivery_html(
                                                 </p>
                                                 <a href="{safe_instruction_url}"
                                                    style="font-size:16px;color:#4ade80;text-decoration:none;font-weight:500">
-                                                    Открыть инструкцию для {safe_product}
+                                                    {link_label}
                                                 </a>
                                             </td>
                                         </tr>
@@ -73,8 +88,8 @@ def _key_delivery_html(
                             </table>
                         </td>
                     </tr>"""
-    else:
-        instruction_card = ""
+        )
+    instruction_card = "".join(instruction_cards)
 
     order_details = []
     if period:
@@ -281,7 +296,7 @@ def send_delivery_email(
     period: str | None = None,
     amount: Decimal | int | float | str | None = None,
     delivery_text: str | None,
-    instruction_link: str | None = None,
+    instruction_link: str | list[str] | None = None,
     attachment: bytes | None = None,
     attachment_name: str | None = None,
 ) -> None:
@@ -291,6 +306,11 @@ def send_delivery_email(
     if amount is not None:
         formatted_amount = f"{Decimal(str(amount)):,.2f}".replace(",", " ")
         order_details.append(f"Стоимость: {formatted_amount} ₽")
+    instruction_urls = _instruction_urls(instruction_link)
+    if instruction_urls:
+        order_details.append(
+            "Инструкция:\n" + "\n".join(instruction_urls)
+        )
 
     message_body = (
         f"Здравствуйте!\n\n"

@@ -14,13 +14,14 @@ from sqlalchemy.dialects.postgresql import insert as postgresql_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
 from app.database import get_db
-from app.api.deps import get_current_admin
+from app.api.deps import get_current_admin, get_current_admin_or_support
 from app.models import BotOrder, CheatFeatureAssignment, CheatFeatureCategory, Key
 from app.services.cheat_promotion import (
     cheat_promotion_payload,
     cheat_promotion_public_fields,
 )
 from app.services.legacy_catalog import parse_legacy_tariffs
+from app.services.order_delivery import release_instruction_waiting_orders
 
 router = APIRouter(prefix="/api/catalog", tags=["catalog"])
 
@@ -91,7 +92,12 @@ class LegacyItemCreate(BaseModel):
     seo_text: str | None = Field(default=None, max_length=20000)
     seo_image: str | None = Field(default=None, max_length=2000)
     seo_noindex: bool = False
-    game_id: int = Field(..., gt=0)
+    game_id: int | None = Field(default=None, gt=0)
+    game_ids: list[Annotated[int, Field(gt=0)]] | None = Field(
+        default=None,
+        min_length=1,
+        max_length=50,
+    )
     systems: str | None = Field(default=None, max_length=1000)
     text: str | None = None
     instruction: str | None = None
@@ -206,6 +212,15 @@ class ItemSecurityStatusInput(BaseModel):
 
 class ItemKeysUploadInput(BaseModel):
     keys: str = Field(..., min_length=1, max_length=500000)
+    tariff_label: str = Field(..., min_length=1, max_length=255)
+
+    @field_validator("tariff_label")
+    @classmethod
+    def normalize_tariff_label(cls, value: str) -> str:
+        normalized = value.strip()
+        if not normalized:
+            raise ValueError("Выберите тариф")
+        return normalized
 
 
 def serialize_legacy_prices(tariffs: list[LegacyTariffInput]) -> str:
@@ -287,6 +302,139 @@ def _shared_feature_names(
             if normalized and normalized in candidate:
                 shared.setdefault(normalized, feature.strip())
     return list(shared.values())
+
+
+def _game_identity(category_data: object) -> tuple[str | None, str | None, str | None]:
+    if not isinstance(category_data, str):
+        return None, None, None
+    try:
+        parsed = json.loads(category_data)
+    except (TypeError, json.JSONDecodeError):
+        parsed = None
+    if not isinstance(parsed, dict):
+        return None, None, None
+
+    game_id = parsed.get("id")
+    alias = parsed.get("alias")
+    name = parsed.get("name")
+    return (
+        str(game_id) if game_id is not None else None,
+        str(alias).strip().casefold() if alias is not None and str(alias).strip() else None,
+        str(name).strip().casefold() if name is not None and str(name).strip() else None,
+    )
+
+
+def _item_game_ids_by_item(
+    db: Session,
+    item_ids: list[int],
+) -> dict[int, list[int]]:
+    if not item_ids or not inspect(db.get_bind()).has_table("item_games"):
+        return {}
+    rows = db.execute(
+        text("""
+            SELECT item_id, game_id
+            FROM item_games
+            WHERE item_id IN :item_ids
+            ORDER BY game_id
+        """).bindparams(bindparam("item_ids", expanding=True)),
+        {"item_ids": item_ids},
+    ).all()
+    game_ids: dict[int, list[int]] = {}
+    for item_id, game_id in rows:
+        game_ids.setdefault(int(item_id), []).append(int(game_id))
+    return game_ids
+
+
+def _game_ids_for_payload(payload: LegacyItemCreate) -> list[int]:
+    selected_ids = payload.game_ids or ([payload.game_id] if payload.game_id else [])
+    if not selected_ids:
+        raise HTTPException(422, "Выберите хотя бы одну игру")
+    if len(selected_ids) != len(set(selected_ids)):
+        raise HTTPException(422, "Игра не может быть выбрана несколько раз")
+    return selected_ids
+
+
+def _resolve_active_games(db: Session, game_ids: list[int]) -> list[dict]:
+    rows = db.execute(
+        text("""
+            SELECT id, name, alias, parent
+            FROM categories
+            WHERE id IN :game_ids AND vis = 1 AND parent = 0
+        """).bindparams(bindparam("game_ids", expanding=True)),
+        {"game_ids": game_ids},
+    ).mappings().all()
+    games_by_id = {int(row["id"]): dict(row) for row in rows}
+    if set(games_by_id) != set(game_ids):
+        raise HTTPException(404, "One or more games were not found or are inactive")
+    return [games_by_id[game_id] for game_id in game_ids]
+
+
+def _save_item_games(db: Session, item_id: int, game_ids: list[int]) -> None:
+    if not inspect(db.get_bind()).has_table("item_games"):
+        raise HTTPException(500, "Game associations are not initialized")
+    db.execute(
+        text("DELETE FROM item_games WHERE item_id = :item_id"),
+        {"item_id": item_id},
+    )
+    db.execute(
+        text("""
+            INSERT INTO item_games (item_id, game_id)
+            VALUES (:item_id, :game_id)
+        """),
+        [{"item_id": item_id, "game_id": game_id} for game_id in game_ids],
+    )
+
+
+def _item_game_identities(
+    db: Session,
+    item_id: int,
+    category_data: object,
+) -> list[tuple[str | None, str | None, str | None]]:
+    game_ids_by_item = _item_game_ids_by_item(db, [item_id])
+    game_ids = game_ids_by_item.get(item_id)
+    if not game_ids:
+        identity = _game_identity(category_data)
+        return [identity] if any(identity) else []
+
+    rows = db.execute(
+        text("""
+            SELECT id, alias, name
+            FROM categories
+            WHERE id IN :game_ids
+        """).bindparams(bindparam("game_ids", expanding=True)),
+        {"game_ids": game_ids},
+    ).mappings().all()
+    games_by_id = {int(row["id"]): row for row in rows}
+    return [
+        (
+            str(game_id),
+            str(games_by_id[game_id]["alias"]).strip().casefold(),
+            str(games_by_id[game_id]["name"]).strip().casefold(),
+        )
+        for game_id in game_ids
+        if game_id in games_by_id
+    ]
+
+
+def _game_membership_condition(db: Session) -> str:
+    if not inspect(db.get_bind()).has_table("item_games"):
+        return """substring(i."categoryData" from '"id"\\s*:\\s*([0-9]+)')
+                  = CAST(:cid AS TEXT)"""
+    return """EXISTS (
+        SELECT 1 FROM item_games ig
+        WHERE ig.item_id = i.id AND ig.game_id = :cid
+    )"""
+
+
+def _same_game(category_data: object, current_game: tuple[str | None, str | None, str | None]) -> bool:
+    candidate_game = _game_identity(category_data)
+    if current_game[0] and candidate_game[0]:
+        return current_game[0] == candidate_game[0]
+    if current_game[1] and candidate_game[1]:
+        return current_game[1] == candidate_game[1]
+    if current_game[2] and candidate_game[2]:
+        return current_game[2] == candidate_game[2]
+    return False
 
 
 def _save_feature_assignments(
@@ -383,23 +531,43 @@ def get_games(db: Session = Depends(get_db)):
             c.seo_h1,
             c.seo_text,
             c.seo_image,
-            c.seo_noindex,
-            COUNT(i.id)::integer AS product_count,
-            COALESCE(MIN(i.price), 0) AS min_price
+            c.seo_noindex
         FROM categories c
-        LEFT JOIN items i
-                      ON substring(i."categoryData" from '"id"\\s*:\\s*([0-9]+)') = c.id::text
-         AND i.status = 1
-         AND COALESCE(i.vis, 1) = 1
         WHERE c.vis = 1 AND c.parent = 0
-        GROUP BY c.id, c.name, c.alias, c.images_characters, c.seo_title,
-                 c.seo_description, c.seo_h1, c.seo_text, c.seo_image,
-                 c.seo_noindex, c.posled
         ORDER BY c.posled, c.id
     """)).mappings().all()
+    item_rows = db.execute(text("""
+        SELECT id, "categoryData", price
+        FROM items i
+        WHERE status = 1 AND COALESCE(vis, 1) = 1
+    """)).mappings().all()
+    linked_games = _item_game_ids_by_item(
+        db,
+        [int(item["id"]) for item in item_rows],
+    )
+    counts: dict[int, int] = {}
+    min_prices: dict[int, float] = {}
+    for item in item_rows:
+        item_game_ids = linked_games.get(int(item["id"]))
+        if not item_game_ids:
+            identity = _game_identity(item["categoryData"])
+            item_game_ids = [int(identity[0])] if identity[0] and identity[0].isdigit() else []
+        for game_id in item_game_ids:
+            counts[game_id] = counts.get(game_id, 0) + 1
+            if item["price"] is not None:
+                price = float(item["price"])
+                min_prices[game_id] = min(min_prices.get(game_id, price), price)
 
     promotion_fields = cheat_promotion_public_fields(db)
-    return [{**dict(row), **promotion_fields} for row in rows]
+    return [
+        {
+            **dict(row),
+            "product_count": counts.get(int(row["id"]), 0),
+            "min_price": min_prices.get(int(row["id"]), 0),
+            **promotion_fields,
+        }
+        for row in rows
+    ]
 
 
 @router.get("/search")
@@ -428,10 +596,43 @@ def search_catalog(
               OR i.alias ILIKE :pattern
               OR COALESCE(i.text, '') ILIKE :pattern
               OR COALESCE(c.name, '') ILIKE :pattern
+              {linked_game_search}
           )
         ORDER BY COALESCE(i.sort_order, 999), i.id DESC
         LIMIT 8
-    """), {"pattern": f"%{query}%"}).mappings().all()
+    """.format(
+        linked_game_search=(
+            """OR EXISTS (
+                  SELECT 1
+                  FROM item_games ig
+                  JOIN categories linked_category ON linked_category.id = ig.game_id
+                  WHERE ig.item_id = i.id
+                    AND linked_category.name ILIKE :pattern
+              )"""
+            if inspect(db.get_bind()).has_table("item_games")
+            else ""
+        )
+    )), {"pattern": f"%{query}%"}).mappings().all()
+    linked_games = _item_game_ids_by_item(db, [int(row["id"]) for row in rows])
+    game_titles: dict[int, list[str]] = {}
+    if linked_games:
+        rows_by_game = db.execute(
+            text("""
+                SELECT id, name
+                FROM categories
+                WHERE id IN :game_ids
+            """).bindparams(bindparam("game_ids", expanding=True)),
+            {"game_ids": sorted({
+                game_id
+                for game_ids in linked_games.values()
+                for game_id in game_ids
+            })},
+        ).mappings().all()
+        titles_by_id = {int(row["id"]): str(row["name"] or "") for row in rows_by_game}
+        game_titles = {
+            item_id: [titles_by_id[game_id] for game_id in game_ids if game_id in titles_by_id]
+            for item_id, game_ids in linked_games.items()
+        }
     return [
         {
             "id": int(row["id"]),
@@ -439,6 +640,7 @@ def search_catalog(
             "alias": str(row["alias"] or ""),
             "price": float(row["price"] or 0),
             "game_title": str(row["game_title"] or ""),
+            "game_titles": game_titles.get(int(row["id"]), [str(row["game_title"] or "")]),
         }
         for row in rows
     ]
@@ -502,28 +704,61 @@ def get_cheat_statuses(db: Session = Depends(get_db)):
           AND COALESCE(vis, 1) = 1
           AND security_status IN (1, 2, 3)
         ORDER BY name, id
-    """)).mappings()
+    """)).mappings().all()
 
     games: dict[str, dict] = {}
-    for row in rows:
-        try:
-            game = json.loads(row["categoryData"] or "{}")
-        except (TypeError, ValueError):
-            continue
-        if not isinstance(game, dict) or game.get("id") is None or not game.get("name"):
-            continue
+    linked_games = _item_game_ids_by_item(db, [int(row["id"]) for row in rows])
+    linked_ids = sorted({
+        game_id
+        for game_ids in linked_games.values()
+        for game_id in game_ids
+    })
+    categories_by_id = {}
+    if linked_ids:
+        categories_by_id = {
+            int(category["id"]): category
+            for category in db.execute(
+                text("SELECT id, name FROM categories WHERE id IN :game_ids")
+                .bindparams(bindparam("game_ids", expanding=True)),
+                {"game_ids": linked_ids},
+            ).mappings()
+        }
 
-        game_id = str(game["id"])
-        section = games.setdefault(
-            game_id,
-            {"id": game_id, "name": str(game["name"]), "cheats": []},
-        )
-        section["cheats"].append({
-            "id": str(row["id"]),
-            "alias": row["alias"],
-            "name": row["name"],
-            "status": row["security_status"],
-        })
+    for row in rows:
+        item_game_ids = linked_games.get(int(row["id"]))
+        if item_game_ids:
+            identities = [(str(game_id), None, None) for game_id in item_game_ids]
+        else:
+            legacy_identity = _game_identity(row["categoryData"])
+            identities = [legacy_identity] if any(legacy_identity) else []
+        for identity in identities:
+            game_id = identity[0]
+            if not game_id:
+                continue
+            category = categories_by_id.get(int(game_id))
+            legacy_game = {}
+            if not category:
+                try:
+                    legacy_game = json.loads(row["categoryData"] or "{}")
+                except (TypeError, ValueError):
+                    pass
+            game_name = (
+                str(category["name"])
+                if category
+                else str(legacy_game.get("name") or "")
+            )
+            if not game_name:
+                continue
+            section = games.setdefault(
+                game_id,
+                {"id": game_id, "name": game_name, "cheats": []},
+            )
+            section["cheats"].append({
+                "id": str(row["id"]),
+                "alias": row["alias"],
+                "name": row["name"],
+                "status": row["security_status"],
+            })
 
     return {"games": sorted(games.values(), key=lambda game: game["name"].casefold())}
 
@@ -569,12 +804,14 @@ def get_game_items(slug: str, db: Session = Depends(get_db)):
             COALESCE(win11, 0) AS win11,
             COALESCE(amd, 0) AS amd,
             COALESCE(intel, 0) AS intel
-        FROM items
-        WHERE substring("categoryData" from '"id"\\s*:\\s*([0-9]+)') = CAST(:cid AS TEXT)
+        FROM items i
+        WHERE {game_membership_condition}
           AND status = 1
           AND COALESCE(vis, 1) = 1
         ORDER BY COALESCE(sort_order, 999), id DESC
-    """), {"cid": game["id"]}).mappings().all()
+    """.format(game_membership_condition=_game_membership_condition(db))), {
+        "cid": game["id"],
+    }).mappings().all()
     feature_categories = _feature_assignments_by_item(
         db,
         [item["id"] for item in items],
@@ -634,16 +871,24 @@ def get_game_items(slug: str, db: Session = Depends(get_db)):
 
 @router.get("/similar-items/{alias}")
 def get_similar_items(alias: str, db: Session = Depends(get_db)):
-    current_item_id = db.execute(text("""
-        SELECT id
+    current_item = db.execute(text("""
+        SELECT id, "categoryData"
         FROM items
         WHERE alias = :alias
           AND status = 1
           AND COALESCE(vis, 1) = 1
         LIMIT 1
-    """), {"alias": alias}).scalar()
-    if current_item_id is None:
+    """), {"alias": alias}).mappings().first()
+    if current_item is None:
         raise HTTPException(status_code=404, detail="Item not found")
+    current_item_id = current_item["id"]
+    current_games = _item_game_identities(
+        db,
+        int(current_item_id),
+        current_item["categoryData"],
+    )
+    if not current_games:
+        return {"items": []}
 
     current_categories = _feature_assignments_by_item(db, [current_item_id]).get(
         current_item_id,
@@ -664,7 +909,7 @@ def get_similar_items(alias: str, db: Session = Depends(get_db)):
         ]
         if candidate_item_ids:
             active_candidates_query = text("""
-                SELECT id, name
+                SELECT id, name, "categoryData"
                 FROM items
                 WHERE id IN :item_ids
                   AND status = 1
@@ -674,6 +919,26 @@ def get_similar_items(alias: str, db: Session = Depends(get_db)):
                 active_candidates_query,
                 {"item_ids": candidate_item_ids},
             ).mappings().all()
+            active_candidates = [
+                row
+                for row in active_candidates
+                if any(
+                    _same_game(row["categoryData"], current_game)
+                    for current_game in current_games
+                )
+                or any(
+                    _same_game(
+                        json.dumps({"id": candidate_game[0]}),
+                        current_game,
+                    )
+                    for candidate_game in _item_game_identities(
+                        db,
+                        int(row["id"]),
+                        row["categoryData"],
+                    )
+                    for current_game in current_games
+                )
+            ]
             active_candidate_ids = [row["id"] for row in active_candidates]
             feature_categories = _feature_assignments_by_item(
                 db,
@@ -715,21 +980,40 @@ def get_similar_items(alias: str, db: Session = Depends(get_db)):
             for candidate_id in matches
         ]
     else:
-        rows = db.execute(text("""
-            SELECT id, name, alias, price, preview, video, gallery
+        candidate_rows = db.execute(text("""
+            SELECT id, name, alias, price, preview, video, gallery, "categoryData"
             FROM items
             WHERE alias != :alias
               AND status = 1
               AND COALESCE(vis, 1) = 1
             ORDER BY id DESC
-            LIMIT 12
         """), {"alias": alias}).mappings().all()
+        rows = [
+            row for row in candidate_rows
+            if any(
+                _same_game(row["categoryData"], current_game)
+                for current_game in current_games
+            )
+            or any(
+                _same_game(
+                    json.dumps({"id": candidate_game[0]}),
+                    current_game,
+                )
+                for candidate_game in _item_game_identities(
+                    db,
+                    int(row["id"]),
+                    row["categoryData"],
+                )
+                for current_game in current_games
+            )
+        ][:12]
 
     promotion_fields = cheat_promotion_public_fields(db)
 
     public_items = []
     for row in rows:
         item = dict(row)
+        item.pop("categoryData", None)
         gallery = [
             media
             for media in _item_gallery(
@@ -778,6 +1062,22 @@ def get_home_items(db: Session = Depends(get_db)):
         db,
         [row["id"] for row in rows],
     )
+    linked_games = _item_game_ids_by_item(db, [int(row["id"]) for row in rows])
+    all_game_ids = sorted({
+        game_id
+        for game_ids in linked_games.values()
+        for game_id in game_ids
+    })
+    titles_by_id = {}
+    if all_game_ids:
+        titles_by_id = {
+            int(game["id"]): str(game["name"] or "")
+            for game in db.execute(
+                text("SELECT id, name FROM categories WHERE id IN :game_ids")
+                .bindparams(bindparam("game_ids", expanding=True)),
+                {"game_ids": all_game_ids},
+            ).mappings()
+        }
     promotion_fields = cheat_promotion_public_fields(db)
     items = []
     for row in rows:
@@ -792,6 +1092,11 @@ def get_home_items(db: Session = Depends(get_db)):
             None,
         )
         item["feature_categories"] = assignments.get(item["id"], [])
+        item["game_titles"] = [
+            titles_by_id[game_id]
+            for game_id in linked_games.get(int(item["id"]), [])
+            if game_id in titles_by_id
+        ] or ([item["game_title"]] if item.get("game_title") else [])
         item.update(promotion_fields)
         items.append(item)
     return items
@@ -886,7 +1191,8 @@ def get_item(alias: str, db: Session = Depends(get_db)):
         item.get("preview"),
         item.get("video"),
     )
-    category_match = re.search(r'"id"\s*:\s*([0-9]+)', item.pop("categoryData") or "")
+    category_data = item.pop("categoryData") or ""
+    category_match = re.search(r'"id"\s*:\s*([0-9]+)', category_data)
     if category_match:
         category = db.execute(text("""
             SELECT alias, name
@@ -899,6 +1205,24 @@ def get_item(alias: str, db: Session = Depends(get_db)):
     else:
         item["game_alias"] = None
         item["game_title"] = None
+    related_game_ids = _item_game_ids_by_item(db, [int(item["id"])]).get(
+        int(item["id"]),
+        [],
+    )
+    if not related_game_ids and category_match:
+        related_game_ids = [int(category_match.group(1))]
+    item["games"] = [
+        dict(game)
+        for game in db.execute(
+            text("""
+                SELECT alias, name AS title
+                FROM categories
+                WHERE id IN :game_ids
+                ORDER BY posled, id
+            """).bindparams(bindparam("game_ids", expanding=True)),
+            {"game_ids": related_game_ids},
+        ).mappings()
+    ] if related_game_ids else []
     item["tariffs"] = parse_legacy_tariffs(item["tabs"], item.pop("prices"))
     item.update(cheat_promotion_public_fields(db))
     item["feature_categories"] = _feature_assignments_by_item(db, [item["id"]]).get(
@@ -944,12 +1268,19 @@ def list_admin_games(
         item_columns = {column["name"] for column in inspector.get_columns("items")}
         if "categoryData" in item_columns:
             status_filter = " WHERE status = 1" if "status" in item_columns else ""
-            for item in db.execute(text(
-                f'SELECT "categoryData" FROM items{status_filter}'
-            )).mappings():
-                match = re.search(r'"id"\s*:\s*([0-9]+)', item["categoryData"] or "")
-                if match:
-                    category_id = int(match.group(1))
+            item_rows = db.execute(text(
+                f'SELECT id, "categoryData" FROM items{status_filter}'
+            )).mappings().all()
+            linked_games = _item_game_ids_by_item(
+                db,
+                [int(item["id"]) for item in item_rows],
+            )
+            for item in item_rows:
+                item_game_ids = linked_games.get(int(item["id"]))
+                if not item_game_ids:
+                    identity = _game_identity(item["categoryData"])
+                    item_game_ids = [int(identity[0])] if identity[0] and identity[0].isdigit() else []
+                for category_id in item_game_ids:
                     product_counts[category_id] = product_counts.get(category_id, 0) + 1
     games = []
     for row in rows:
@@ -1053,7 +1384,7 @@ def update_admin_game(
 @router.get("/admin/items")
 def list_admin_items(
     db: Session = Depends(get_db),
-    admin=Depends(get_current_admin),
+    admin=Depends(get_current_admin_or_support),
 ):
     rows = db.execute(text("""
         SELECT
@@ -1094,15 +1425,43 @@ def list_admin_items(
             COALESCE(i.visuals_title, '') AS visuals_title, COALESCE(i.visuals, '') AS visuals,
             COALESCE(i.visuals_desc, '') AS visuals_desc, COALESCE(i.visuals_en_title, '') AS visuals_en_title,
             COALESCE(i.visuals_en_desc, '') AS visuals_en_desc,
-            COALESCE(c.id, 0) AS game_id, COALESCE(c.name, '') AS game_title
+            COALESCE(c.id, 0) AS game_id, COALESCE(c.name, '') AS game_title,
+            (SELECT count(*) FROM keys k
+             WHERE k.item_alias = i.alias AND k.status = 'free') AS available_keys,
+            (SELECT count(*) FROM keys k
+             WHERE k.item_alias = i.alias AND k.status = 'used') AS used_keys
         FROM items i
         LEFT JOIN categories c
           ON substring(i."categoryData" from '"id"\\s*:\\s*([0-9]+)') = c.id::text
         ORDER BY COALESCE(i.sort_order, 999), i.id DESC
     """)).mappings().all()
+    linked_games = _item_game_ids_by_item(db, [int(row["id"]) for row in rows])
+    all_game_ids = sorted({
+        game_id
+        for game_ids in linked_games.values()
+        for game_id in game_ids
+    })
+    game_titles_by_id = {}
+    if all_game_ids:
+        game_titles_by_id = {
+            int(game["id"]): str(game["name"] or "")
+            for game in db.execute(
+                text("SELECT id, name FROM categories WHERE id IN :game_ids")
+                .bindparams(bindparam("game_ids", expanding=True)),
+                {"game_ids": all_game_ids},
+            ).mappings()
+        }
     items = []
     for row in rows:
         item = dict(row)
+        item_game_ids = linked_games.get(int(item["id"]))
+        if not item_game_ids and item["game_id"]:
+            item_game_ids = [int(item["game_id"])]
+        item["game_ids"] = item_game_ids or []
+        item["game_titles"] = [
+            game_titles_by_id.get(game_id, item["game_title"] if game_id == item["game_id"] else "")
+            for game_id in item["game_ids"]
+        ]
         item["gallery"] = _item_gallery(
             item.get("gallery"),
             item.get("preview"),
@@ -1131,26 +1490,47 @@ def list_admin_items(
 @router.get("/admin/items/{item_id}/keys")
 def get_admin_item_keys(
     item_id: int,
+    tariff_label: str | None = Query(default=None, min_length=1, max_length=255),
     db: Session = Depends(get_db),
-    admin=Depends(get_current_admin),
+    admin=Depends(get_current_admin_or_support),
 ):
     item = db.execute(text(
-        "SELECT alias FROM items WHERE id = :item_id"
+        "SELECT alias, tabs, prices FROM items WHERE id = :item_id"
     ), {"item_id": item_id}).first()
     if item is None:
         raise HTTPException(404, "Item not found")
 
-    counts = dict(db.query(
+    tariff_label = tariff_label.strip() if tariff_label else None
+    tariff_labels = {
+        tariff["title"]
+        for tariff in parse_legacy_tariffs(item.tabs, item.prices)
+    }
+    if tariff_label is not None and tariff_label not in tariff_labels:
+        raise HTTPException(422, "Тариф не найден у этого товара")
+
+    total_counts = dict(db.query(
         Key.status,
         func.count(Key.id),
     ).filter(
         Key.item_alias == item.alias,
     ).group_by(Key.status).all())
+    counts = total_counts
+    if tariff_label is not None:
+        counts = dict(db.query(
+            Key.status,
+            func.count(Key.id),
+        ).filter(
+            Key.item_alias == item.alias,
+            Key.tariff_label == tariff_label,
+        ).group_by(Key.status).all())
     return {
         "item_id": item_id,
         "item_alias": item.alias,
+        "tariff_label": tariff_label,
         "available": counts.get("free", 0),
         "used": counts.get("used", 0),
+        "total_available": total_counts.get("free", 0),
+        "total_used": total_counts.get("used", 0),
     }
 
 
@@ -1159,13 +1539,19 @@ def upload_admin_item_keys(
     item_id: int,
     payload: ItemKeysUploadInput,
     db: Session = Depends(get_db),
-    admin=Depends(get_current_admin),
+    admin=Depends(get_current_admin_or_support),
 ):
     item = db.execute(text(
-        "SELECT alias FROM items WHERE id = :item_id"
+        "SELECT alias, tabs, prices FROM items WHERE id = :item_id"
     ), {"item_id": item_id}).first()
     if item is None:
         raise HTTPException(404, "Item not found")
+    tariff_labels = {
+        tariff["title"]
+        for tariff in parse_legacy_tariffs(item.tabs, item.prices)
+    }
+    if payload.tariff_label not in tariff_labels:
+        raise HTTPException(422, "Тариф не найден у этого товара")
 
     lines = [line.strip() for line in payload.keys.splitlines() if line.strip()]
     if not lines:
@@ -1198,6 +1584,7 @@ def upload_admin_item_keys(
             insert_statement(Key).values([
                 {
                     "item_alias": item.alias,
+                    "tariff_label": payload.tariff_label,
                     "key_value": value,
                     "status": "free",
                 }
@@ -1209,13 +1596,20 @@ def upload_admin_item_keys(
 
     available = db.query(func.count(Key.id)).filter(
         Key.item_alias == item.alias,
+        Key.tariff_label == payload.tariff_label,
+        Key.status == "free",
+    ).scalar()
+    total_available = db.query(func.count(Key.id)).filter(
+        Key.item_alias == item.alias,
         Key.status == "free",
     ).scalar()
     return {
         "item_id": item_id,
         "added": added,
         "duplicates": len(lines) - added,
+        "tariff_label": payload.tariff_label,
         "available": available,
+        "total_available": total_available,
     }
 
 
@@ -1224,7 +1618,7 @@ def update_admin_item_visibility(
     item_id: int,
     payload: ItemVisibilityInput,
     db: Session = Depends(get_db),
-    admin=Depends(get_current_admin),
+    admin=Depends(get_current_admin_or_support),
 ):
     row = db.execute(text("""
         UPDATE items
@@ -1243,7 +1637,7 @@ def update_admin_item_security_status(
     item_id: int,
     payload: ItemSecurityStatusInput,
     db: Session = Depends(get_db),
-    admin=Depends(get_current_admin),
+    admin=Depends(get_current_admin_or_support),
 ):
     row = db.execute(text("""
         UPDATE items
@@ -1267,16 +1661,11 @@ def update_admin_item(
     item_id: int,
     payload: LegacyItemCreate,
     db: Session = Depends(get_db),
-    admin=Depends(get_current_admin),
+    admin=Depends(get_current_admin_or_support),
 ):
-    category = db.execute(text("""
-        SELECT id, name, alias, parent
-        FROM categories
-        WHERE id = :game_id AND vis = 1 AND parent = 0
-        LIMIT 1
-    """), {"game_id": payload.game_id}).mappings().first()
-    if not category:
-        raise HTTPException(404, "Game not found")
+    game_ids = _game_ids_for_payload(payload)
+    categories = _resolve_active_games(db, game_ids)
+    category = categories[0]
 
     alias_exists = db.execute(
         text("SELECT 1 FROM items WHERE alias = :alias AND id != :item_id LIMIT 1"),
@@ -1294,7 +1683,7 @@ def update_admin_item(
     tabs = json.dumps([tariff.label for tariff in payload.tariffs], ensure_ascii=False)
     prices = serialize_legacy_prices(payload.tariffs)
     min_price = min(tariff.price for tariff in payload.tariffs)
-    values = payload.model_dump(exclude={"game_id", "tariffs"})
+    values = payload.model_dump(exclude={"game_id", "game_ids", "tariffs"})
     values.update({
         "item_id": item_id,
         "category_data": category_data,
@@ -1340,7 +1729,10 @@ def update_admin_item(
     if not result:
         raise HTTPException(404, "Item not found")
 
+    _save_item_games(db, item_id, game_ids)
     _save_feature_assignments(db, item_id, payload.feature_categories)
+    if payload.instruction_link:
+        release_instruction_waiting_orders(db, payload.alias)
     db.commit()
     return dict(result)
 
@@ -1349,16 +1741,11 @@ def update_admin_item(
 def create_legacy_item(
     payload: LegacyItemCreate,
     db: Session = Depends(get_db),
-    admin=Depends(get_current_admin),
+    admin=Depends(get_current_admin_or_support),
 ):
-    category = db.execute(text("""
-        SELECT id, name, alias, parent
-        FROM categories
-        WHERE id = :game_id AND vis = 1 AND parent = 0
-        LIMIT 1
-    """), {"game_id": payload.game_id}).mappings().first()
-    if not category:
-        raise HTTPException(404, "Game not found")
+    game_ids = _game_ids_for_payload(payload)
+    categories = _resolve_active_games(db, game_ids)
+    category = categories[0]
 
     alias_exists = db.execute(
         text("SELECT 1 FROM items WHERE alias = :alias LIMIT 1"),
@@ -1474,6 +1861,7 @@ def create_legacy_item(
         "min_price": min_price,
     }).mappings().one()
 
+    _save_item_games(db, int(result["id"]), game_ids)
     _save_feature_assignments(db, result["id"], payload.feature_categories)
     db.commit()
     return dict(result)

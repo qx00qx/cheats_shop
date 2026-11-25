@@ -5,10 +5,12 @@ from sqlalchemy import text
 
 from app.repositories.orders import (
     list_pending_guest_payment_notifications,
+    list_pending_instruction_notifications,
     list_pending_topup_notifications,
     list_pending_topup_request_notifications,
     list_pending_order_notifications,
     mark_guest_payment_notification_sent,
+    mark_instruction_notification_sent,
     mark_topup_notification_sent,
     mark_topup_request_notification_sent,
     mark_order_notification_sent,
@@ -17,6 +19,7 @@ from app.services.notifications import (
     notify_balance_topup,
     notify_balance_topup_request,
     notify_guest_payment_request,
+    notify_missing_instruction,
     notify_new_sale,
 )
 from app.services.email_delivery import send_delivery_email
@@ -32,8 +35,14 @@ from app.config import settings
 from app.db import init_db
 from app.dialogs.admin import admin_dialog, router as admin_router
 from app.routers.orders import router as orders_router
+from app.routers.server_logs import (
+    router as server_logs_router,
+    server_error_alert_worker,
+)
+from app.services.server_logging import configure_redis_logging
 
 logging.basicConfig(level=logging.INFO)
+configure_redis_logging()
 logger = logging.getLogger(__name__)
 
 
@@ -69,6 +78,27 @@ async def order_notification_worker(bot: Bot):
                             await mark_order_notification_sent(session, order.id)
                     except Exception:
                         logger.exception("Failed to notify admins about order %s", order.external_order_id)
+
+                instruction_orders = await list_pending_instruction_notifications(session)
+                for order in instruction_orders:
+                    try:
+                        sent = await notify_missing_instruction(bot, order)
+                        if sent:
+                            await mark_instruction_notification_sent(
+                                session,
+                                source=order["source"],
+                                order_id=order["id"],
+                            )
+                        else:
+                            logger.error(
+                                "Cannot notify admins about missing instruction for order %s: no admin IDs configured",
+                                order["external_order_id"],
+                            )
+                    except Exception:
+                        logger.exception(
+                            "Failed to notify admins about missing instruction for order %s",
+                            order["external_order_id"],
+                        )
         except Exception:
             logger.exception("Order notification worker failed")
 
@@ -148,7 +178,18 @@ async def send_next_pending_delivery_email() -> bool:
                           email_next_attempt_at IS NULL
                           OR email_next_attempt_at <= now()
                       )
-                      AND (key_value IS NOT NULL OR delivery_file IS NOT NULL)
+                      AND (
+                          delivery_file IS NOT NULL
+                          OR (
+                              key_value IS NOT NULL
+                              AND EXISTS (
+                                  SELECT 1
+                                  FROM items
+                                  WHERE items.alias = bot_orders.item_alias
+                                    AND NULLIF(BTRIM(items.instruction_link), '') IS NOT NULL
+                              )
+                          )
+                      )
                     ORDER BY id
                     LIMIT 1
                     FOR UPDATE SKIP LOCKED
@@ -260,6 +301,15 @@ async def send_next_pending_delivery_email() -> bool:
             store_order = (
                 await session.execute(text("""
                     SELECT o.id, u.email, o.key_value, o.total,
+                           (
+                               SELECT array_agg(DISTINCT i.instruction_link)
+                               FROM order_items instruction_oi
+                               JOIN products instruction_p
+                                 ON instruction_p.id = instruction_oi.product_id
+                               JOIN items i ON i.alias = instruction_p.slug
+                               WHERE instruction_oi.order_id = o.id
+                                 AND NULLIF(BTRIM(i.instruction_link), '') IS NOT NULL
+                           ) AS instruction_links,
                            COALESCE((
                                SELECT string_agg(
                                    p.title || CASE
@@ -279,6 +329,14 @@ async def send_next_pending_delivery_email() -> bool:
                     WHERE o.status = 'completed'
                       AND o.email_sent_at IS NULL
                       AND o.key_value IS NOT NULL
+                      AND NOT EXISTS (
+                          SELECT 1
+                          FROM order_items oi
+                          JOIN products p ON p.id = oi.product_id
+                          LEFT JOIN items i ON i.alias = p.slug
+                          WHERE oi.order_id = o.id
+                            AND NULLIF(BTRIM(i.instruction_link), '') IS NULL
+                      )
                       AND (
                           o.email_next_attempt_at IS NULL
                           OR o.email_next_attempt_at <= now()
@@ -304,6 +362,7 @@ async def send_next_pending_delivery_email() -> bool:
                     product=store_order["product"],
                     amount=store_order["total"],
                     delivery_text=store_order["key_value"],
+                    instruction_link=store_order["instruction_links"],
                 )
             except Exception as exc:
                 logger.exception(
@@ -371,18 +430,27 @@ async def main():
     dp.include_router(admin_router)
     dp.include_router(admin_dialog)
     dp.include_router(orders_router)
+    dp.include_router(server_logs_router)
     setup_dialogs(dp)
 
     worker = asyncio.create_task(order_notification_worker(bot))
     topup_worker = asyncio.create_task(topup_notification_worker(bot))
     email_worker = asyncio.create_task(order_delivery_email_worker())
+    log_alert_worker = asyncio.create_task(server_error_alert_worker(bot))
     try:
         await dp.start_polling(bot)
     finally:
         worker.cancel()
         topup_worker.cancel()
         email_worker.cancel()
-        await asyncio.gather(worker, topup_worker, email_worker, return_exceptions=True)
+        log_alert_worker.cancel()
+        await asyncio.gather(
+            worker,
+            topup_worker,
+            email_worker,
+            log_alert_worker,
+            return_exceptions=True,
+        )
         await bot.session.close()
 
 

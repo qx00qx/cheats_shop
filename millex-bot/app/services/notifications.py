@@ -33,6 +33,27 @@ async def notify_new_sale(bot: Bot, order):
     return True
 
 
+async def notify_missing_instruction(bot: Bot, order: dict) -> bool:
+    admin_ids = settings.admin_id_set
+    if not admin_ids:
+        return False
+
+    text = (
+        "📖 <b>Для покупки нужна инструкция</b>\n\n"
+        f"Заказ: <code>#{order['external_order_id']}</code>\n"
+        f"Товар: {escape(order['product'] or '-')}\n"
+        f"Alias: <code>{escape(order['item_alias'] or '-')}</code>\n\n"
+        "Добавь ссылку в админке: «Читы каталога» → «Изменить» → "
+        "«Ссылка на инструкцию в блоге». После сохранения клиенту автоматически "
+        "отправятся ключ и инструкция."
+    )
+
+    for admin_id in admin_ids:
+        await bot.send_message(admin_id, text, parse_mode="HTML")
+
+    return True
+
+
 async def notify_guest_payment_request(bot: Bot, order: dict) -> bool:
     admin_ids = settings.admin_id_set
     if not admin_ids:

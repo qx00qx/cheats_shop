@@ -6,7 +6,8 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.api.deps import get_current_user
+from app.api.deps import get_current_admin, get_current_user
+from app.api.routes import auth as auth_routes
 from app.database import Base, get_db
 from app.main import CORS_ALLOWED_ORIGINS, app
 from app.models import BalanceAudit, ReferralEarning, User
@@ -161,6 +162,7 @@ def test_referral_commission_is_idempotent_and_reversed_once():
                 username="referrer",
                 password_hash="hash",
                 balance="0",
+                referral_commission_percent=Decimal("12.50"),
             )
             buyer = User(
                 email="buyer@example.test",
@@ -178,7 +180,7 @@ def test_referral_commission_is_idempotent_and_reversed_once():
                 sale_amount=Decimal("100"),
                 source_type="bot_order",
                 source_id=123,
-            ) == Decimal("5.00")
+            ) == Decimal("12.50")
             assert award_referral_commission(
                 db,
                 buyer=buyer,
@@ -192,7 +194,7 @@ def test_referral_commission_is_idempotent_and_reversed_once():
                 db,
                 source_type="bot_order",
                 source_id=123,
-            ) == Decimal("5.00")
+            ) == Decimal("12.50")
             assert reverse_referral_commission(
                 db,
                 source_type="bot_order",
@@ -206,4 +208,48 @@ def test_referral_commission_is_idempotent_and_reversed_once():
             assert earning.reversed is True
             assert db.query(BalanceAudit).count() == 2
     finally:
+        engine.dispose()
+
+
+def test_admin_can_update_individual_referral_commission():
+    engine, session_factory, client, previous, referrer_id = make_referral_client()
+    app.dependency_overrides[get_current_admin] = lambda: SimpleNamespace(
+        id=91,
+        is_admin=True,
+    )
+    app.dependency_overrides[auth_routes.get_current_user] = lambda: SimpleNamespace(
+        id=91,
+        is_admin=True,
+    )
+    try:
+        response = client.patch(
+            f"/api/admin/users/{referrer_id}/referral-commission",
+            json={"commission_percent": "12.5"},
+        )
+        assert response.status_code == 200
+        assert response.json() == {
+            "id": referrer_id,
+            "referral_commission_percent": 12.5,
+        }
+
+        with session_factory() as db:
+            referrer = db.get(User, referrer_id)
+            assert referrer.referral_commission_percent == Decimal("12.50")
+
+        users = client.get("/api/auth/users")
+        assert users.status_code == 200
+        assert users.json()["items"][0]["referral_commission_percent"] == 12.5
+
+        summary = client.get("/api/referrals/me")
+        assert summary.json()["commission_percent"] == 12.5
+
+        invalid = client.patch(
+            f"/api/admin/users/{referrer_id}/referral-commission",
+            json={"commission_percent": "100.01"},
+        )
+        assert invalid.status_code == 422
+    finally:
+        client.close()
+        app.dependency_overrides.clear()
+        app.dependency_overrides.update(previous)
         engine.dispose()

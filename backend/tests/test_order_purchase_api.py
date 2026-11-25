@@ -2,7 +2,7 @@ from decimal import Decimal
 from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -44,10 +44,25 @@ def make_order_client(monkeypatch, *, with_stock_key):
     product = Product(slug="test-product", title="Test product", game_id=game.id)
     db.add(product)
     db.flush()
+    db.execute(text("""
+        CREATE TABLE items (
+            alias TEXT PRIMARY KEY,
+            instruction_link TEXT
+        )
+    """))
+    db.execute(
+        text("INSERT INTO items (alias, instruction_link) VALUES (:alias, :link)"),
+        {"alias": product.slug, "link": "/blog/test-manual"},
+    )
     plan = ProductPlan(product_id=product.id, label="30 дней", price=100)
     db.add(plan)
     if with_stock_key:
-        db.add(Key(item_alias=product.slug, key_value="LICENSE-123", status="free"))
+        db.add(Key(
+            item_alias=product.slug,
+            tariff_label="30 дней",
+            key_value="LICENSE-123",
+            status="free",
+        ))
     db.commit()
     user_id, product_id, plan_id = user.id, product.id, plan.id
     db.close()
@@ -104,6 +119,35 @@ def test_balance_purchase_assigns_key_and_tracks_spent_amount(monkeypatch):
             assert order.email_sent_at is None
             assert stock_key.status == "used"
             assert db.query(BotOrder).count() == 0
+    finally:
+        client.close()
+        app.dependency_overrides.clear()
+        app.dependency_overrides.update(previous)
+        engine.dispose()
+
+
+def test_balance_purchase_does_not_expose_key_before_instruction(monkeypatch):
+    engine, session_factory, client, previous, product_id, plan_id, _ = (
+        make_order_client(monkeypatch, with_stock_key=True)
+    )
+    try:
+        with engine.begin() as connection:
+            connection.execute(text(
+                "UPDATE items SET instruction_link = NULL WHERE alias = 'test-product'"
+            ))
+
+        response = client.post("/api/orders", json={
+            "items": [{"product_id": product_id, "plan_id": plan_id, "qty": 1}],
+            "payment_method": "balance",
+        })
+
+        assert response.status_code == 201
+        assert response.json()["status"] == "awaiting_instruction"
+        assert response.json()["key_value"] is None
+        assert response.json()["items"][0]["key_value"] is None
+        with session_factory() as db:
+            order = db.query(Order).one()
+            assert order.key_value == "LICENSE-123"
     finally:
         client.close()
         app.dependency_overrides.clear()

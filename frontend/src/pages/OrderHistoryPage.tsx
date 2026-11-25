@@ -34,6 +34,7 @@ export default function OrderHistoryPage() {
       new: "В обработке",
       paid: "Оплачен",
       paid_no_stock: "Оплачен, ключ готовится",
+      awaiting_instruction: "Добавляем инструкцию",
       completed: "Ключ выдан",
       cancelled: "Отменен",
       failed: "Ошибка оплаты",
@@ -61,6 +62,11 @@ export default function OrderHistoryPage() {
       hour: "2-digit",
       minute: "2-digit",
     });
+  };
+
+  const getInstructionPath = (value: string) => {
+    const path = value.trim().replace(/^\/blogs?(?=\/|$)/i, "/blog");
+    return /^\/blog\/[A-Za-z0-9_-]+$/.test(path) ? path : null;
   };
 
   const downloadAccountFile = async (orderId: number) => {
@@ -175,6 +181,14 @@ export default function OrderHistoryPage() {
                   </code>
                 </div>
               )}
+              {order.status === "completed" && order.instruction_links?.map((link, index) => {
+                const path = getInstructionPath(link);
+                return path ? (
+                  <p key={`${order.id}-instruction-${index}`} style={{ margin: "8px 0 0" }}>
+                    <Link to={path}>Открыть инструкцию</Link>
+                  </p>
+                ) : null;
+              })}
               {order.delivery_file_available && (
                 <button
                   type="button"

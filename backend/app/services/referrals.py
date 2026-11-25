@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session, aliased
 
 from app.models import BalanceAudit, ReferralEarning, User
 
-REFERRAL_COMMISSION_RATE = Decimal("0.05")
+DEFAULT_REFERRAL_COMMISSION_PERCENT = Decimal("5.00")
 
 
 def ensure_referral_code(db: Session, user: User) -> str:
@@ -36,13 +36,6 @@ def award_referral_commission(
     if amount <= 0 or not buyer.referred_by or buyer.referred_by == buyer.id:
         return Decimal("0.00")
 
-    commission = (amount * REFERRAL_COMMISSION_RATE).quantize(
-        Decimal("0.01"),
-        rounding=ROUND_HALF_UP,
-    )
-    if commission <= 0:
-        return Decimal("0.00")
-
     existing = (
         db.query(ReferralEarning)
         .filter(
@@ -63,6 +56,18 @@ def award_referral_commission(
     )
     if referrer is None:
         raise RuntimeError("Referral owner no longer exists")
+
+    commission_percent = Decimal(str(
+        referrer.referral_commission_percent
+        if referrer.referral_commission_percent is not None
+        else DEFAULT_REFERRAL_COMMISSION_PERCENT
+    ))
+    commission = (amount * commission_percent / Decimal("100")).quantize(
+        Decimal("0.01"),
+        rounding=ROUND_HALF_UP,
+    )
+    if commission <= 0:
+        return Decimal("0.00")
 
     old_balance = Decimal(str(referrer.balance or 0))
     new_balance = old_balance + commission

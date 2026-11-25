@@ -152,6 +152,7 @@ export default function PurchaseDeliveryPage() {
     if (!order) return "Проверяем статус платежа";
     if (order.status === "pending_payment") return "Ваш платеж проверяется";
     if (order.status === "new") return "Оплата подтверждена";
+    if (order.status === "awaiting_instruction") return "Готовим инструкцию";
     if (order.status === "completed" && order.key_value) return "Ключ готов";
     if (order.status === "failed") return "Платёж не подтверждён";
     if (order.status === "chargeback") return "Платёж отменён";
@@ -162,6 +163,7 @@ export default function PurchaseDeliveryPage() {
     !order ||
     order.status === "pending_payment" ||
     order.status === "new" ||
+    order.status === "awaiting_instruction" ||
     order.status === "completed"
   ) && !order?.key_value;
 
@@ -175,6 +177,9 @@ export default function PurchaseDeliveryPage() {
     }
     if (order?.status === "new") {
       return "Платёж подтверждён. Ключ активации будет выдан автоматически в течение 5 минут после подтверждения платёжным агрегатором.";
+    }
+    if (order?.status === "awaiting_instruction") {
+      return "Администратор добавляет инструкцию для этого чита. Как только она будет готова, здесь появятся ключ и ссылка, а данные также придут на почту.";
     }
     if (order?.status === "completed" && order.key_value) {
       return "Ключ активации выдан. Скопируйте его и следуйте инструкции по установке.";

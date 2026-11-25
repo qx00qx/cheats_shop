@@ -28,21 +28,28 @@ local retries = {
     3600 - (now % 3600),
     60 - (now % 60)
 }
-local allowed = 1
 local retry_after = 1
+local blocked = 0
 
 for i = 1, 3 do
-    local count = redis.call('INCR', keys[i])
-    if count == 1 then
-        redis.call('EXPIRE', keys[i], ttls[i])
-    end
-    if count > limits[i] then
-        allowed = 0
+    local count = tonumber(redis.call('GET', keys[i]) or '0')
+    if count >= limits[i] then
+        blocked = 1
         retry_after = math.max(retry_after, retries[i])
     end
 end
 
-return {allowed, retry_after}
+if blocked == 1 then
+    return {0, retry_after}
+end
+
+for i = 1, 3 do
+    if redis.call('INCR', keys[i]) == 1 then
+        redis.call('EXPIRE', keys[i], ttls[i])
+    end
+end
+
+return {1, retry_after}
 """
 
 _redis = Redis.from_url(

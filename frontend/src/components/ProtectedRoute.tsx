@@ -13,7 +13,9 @@ export default function ProtectedRoute({
   const { user } = useAuth();
 
   if (!user) return <Navigate to="/login" replace />;
-  if (adminOnly && !user.is_admin) return <Navigate to="/" replace />;
+  if (adminOnly && !user.is_admin && !user.is_support) {
+    return <Navigate to="/" replace />;
+  }
 
   return (
     <>

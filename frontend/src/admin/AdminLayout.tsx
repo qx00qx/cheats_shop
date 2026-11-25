@@ -1,4 +1,4 @@
-import { NavLink, Link, Routes, Route } from "react-router-dom";
+import { NavLink, Link, Navigate, Routes, Route } from "react-router-dom";
 import AdminDashboard from "./AdminDashboard";
 import AdminGames from "./AdminGames";
 import AdminProducts from "./AdminProducts";
@@ -10,9 +10,12 @@ import AdminHomepage from "./AdminHomepage";
 import AdminArticles from "./AdminArticles";
 import AdminAccounting from "./AdminAccounting";
 import AdminSeo from "./AdminSeo";
+import { useAuth } from "../store/auth";
 
 export default function AdminLayout() {
-  const navigation = [
+  const { user } = useAuth();
+  const supportOnly = Boolean(user?.is_support && !user.is_admin);
+  const adminNavigation = [
     { to: "/asdnrwe", label: "Дашборд", end: true },
     { to: "/asdnrwe/games", label: "Игры" },
     { to: "/asdnrwe/products", label: "Читы и товары" },
@@ -25,6 +28,12 @@ export default function AdminLayout() {
     { to: "/asdnrwe/articles", label: "Статьи" },
     { to: "/asdnrwe/seo", label: "SEO" },
   ];
+  const navigation = supportOnly
+    ? [
+        { to: "/asdnrwe/products", label: "Читы и товары" },
+        { to: "/asdnrwe/orders", label: "История покупок" },
+      ]
+    : adminNavigation;
 
   return (
     <div className="container admin-shell">
@@ -51,17 +60,24 @@ export default function AdminLayout() {
         </aside>
         <section>
           <Routes>
-            <Route index element={<AdminDashboard />} />
-            <Route path="games" element={<AdminGames />} />
+            <Route
+              index
+              element={supportOnly ? <Navigate to="/asdnrwe/products" replace /> : <AdminDashboard />}
+            />
+            {!supportOnly && <Route path="games" element={<AdminGames />} />}
             <Route path="products" element={<AdminProducts />} />
             <Route path="orders" element={<AdminOrders />} />
-            <Route path="users" element={<AdminUsers />} />
-            <Route path="payouts" element={<AdminPayouts />} />
-            <Route path="accounting" element={<AdminAccounting />} />
-            <Route path="emailer" element={<AdminEmailer />} />
-            <Route path="homepage" element={<AdminHomepage />} />
-            <Route path="articles" element={<AdminArticles />} />
-            <Route path="seo" element={<AdminSeo />} />
+            {!supportOnly && <Route path="users" element={<AdminUsers />} />}
+            {!supportOnly && <Route path="payouts" element={<AdminPayouts />} />}
+            {!supportOnly && <Route path="accounting" element={<AdminAccounting />} />}
+            {!supportOnly && <Route path="emailer" element={<AdminEmailer />} />}
+            {!supportOnly && <Route path="homepage" element={<AdminHomepage />} />}
+            {!supportOnly && <Route path="articles" element={<AdminArticles />} />}
+            {!supportOnly && <Route path="seo" element={<AdminSeo />} />}
+            <Route
+              path="*"
+              element={<Navigate to={supportOnly ? "/asdnrwe/products" : "/asdnrwe"} replace />}
+            />
           </Routes>
         </section>
       </div>

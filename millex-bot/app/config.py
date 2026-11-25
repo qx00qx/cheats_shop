@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     bot_token: str = Field(alias="BOT_TOKEN")
     database_url: str = Field(alias="DATABASE_URL")
     admin_ids: str = Field(default="", alias="BOT_ADMIN_IDS")
+    redis_url: str = Field(default="redis://redis:6379/0", alias="REDIS_URL")
     smtp_host: str = Field(default="", alias="SMTP_HOST")
     smtp_port: int = Field(default=587, alias="SMTP_PORT")
     smtp_username: str = Field(default="", alias="SMTP_USERNAME")

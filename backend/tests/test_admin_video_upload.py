@@ -3,7 +3,7 @@ from uuid import uuid4
 
 from fastapi.testclient import TestClient
 
-from app.api.deps import get_current_admin
+from app.api.deps import get_current_admin, get_current_admin_or_support
 from app.api.routes import uploads as uploads_route
 from app.main import app
 
@@ -13,6 +13,11 @@ def make_video_upload_client(monkeypatch, tmp_path):
     app.dependency_overrides[get_current_admin] = lambda: SimpleNamespace(
         id=1,
         is_admin=True,
+    )
+    app.dependency_overrides[get_current_admin_or_support] = lambda: SimpleNamespace(
+        id=1,
+        is_admin=True,
+        is_support=False,
     )
     monkeypatch.setattr(uploads_route, "VIDEO_UPLOAD_DIR", tmp_path)
     monkeypatch.setattr(uploads_route, "VIDEO_CHUNKS_DIR", tmp_path / "chunks")
@@ -92,10 +97,11 @@ def test_admin_video_upload_rejects_oversized_file(monkeypatch, tmp_path):
         app.dependency_overrides.update(previous)
 
 
-def test_admin_video_upload_requires_admin(monkeypatch, tmp_path):
+def test_admin_video_upload_requires_authenticated_operator(monkeypatch, tmp_path):
     client, previous = make_video_upload_client(monkeypatch, tmp_path)
     try:
         app.dependency_overrides.pop(get_current_admin, None)
+        app.dependency_overrides.pop(get_current_admin_or_support, None)
         response = client.post(
             f"/api/admin/uploads/videos/finalize/{uuid4()}",
             json={"filename": "video.mp4", "total_chunks": 1},

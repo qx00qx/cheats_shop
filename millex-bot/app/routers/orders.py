@@ -106,7 +106,11 @@ async def on_try_stock(
             await callback.answer()
             return
 
-        key = await get_free_key_by_alias(session, order.item_alias)
+        key = await get_free_key_by_alias(
+            session,
+            order.item_alias,
+            order.period or "",
+        )
         if not key:
             await callback.message.answer("Свободных ключей нет.")
             await callback.answer()

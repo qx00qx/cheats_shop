@@ -9,6 +9,7 @@ export type User = {
   total_spent: number;
   referral_discount_available: boolean;
   is_admin: boolean;
+  is_support: boolean;
   is_active: boolean;
 };
 

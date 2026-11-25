@@ -9,7 +9,7 @@ from uuid import UUID, uuid4
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 
-from app.api.deps import get_current_admin
+from app.api.deps import get_current_admin, get_current_admin_or_support
 from app.models import User
 from app.storage import MAX_IMAGE_SIZE, UPLOADS_DIR, image_extension
 
@@ -100,7 +100,7 @@ async def upload_video_chunk(
     chunk_index: int,
     total_chunks: int,
     request: Request,
-    _: User = Depends(get_current_admin),
+    _: User = Depends(get_current_admin_or_support),
 ):
     if total_chunks < 1 or total_chunks > MAX_VIDEO_CHUNKS:
         raise HTTPException(status_code=400, detail="Недопустимое количество частей видео")
@@ -138,7 +138,7 @@ async def upload_video_chunk(
 def finalize_video_upload(
     upload_id: UUID,
     payload: FinalizeVideoUpload,
-    _: User = Depends(get_current_admin),
+    _: User = Depends(get_current_admin_or_support),
 ):
     upload_dir = VIDEO_CHUNKS_DIR / str(upload_id)
     if not upload_dir.is_dir():
@@ -211,7 +211,7 @@ def finalize_video_upload(
 @router.delete("/videos/chunks/{upload_id}")
 def cancel_video_upload(
     upload_id: UUID,
-    _: User = Depends(get_current_admin),
+    _: User = Depends(get_current_admin_or_support),
 ):
     upload_dir = VIDEO_CHUNKS_DIR / str(upload_id)
     try:

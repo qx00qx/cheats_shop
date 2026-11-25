@@ -12,6 +12,10 @@ class User(Base):
             "discount_percent >= 0 AND discount_percent <= 10",
             name="ck_users_discount_percent",
         ),
+        CheckConstraint(
+            "referral_commission_percent >= 0 AND referral_commission_percent <= 100",
+            name="ck_users_referral_commission_percent",
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -22,6 +26,11 @@ class User(Base):
     discount_percent: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     total_spent: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=0, server_default="0")
     referral_discount_used: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    referral_commission_percent: Mapped[Decimal] = mapped_column(
+        Numeric(5, 2),
+        default=Decimal("5.00"),
+        server_default="5.00",
+    )
     referral_code: Mapped[str | None] = mapped_column(String(32), unique=True, nullable=True)
     referred_by: Mapped[int | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL"),
@@ -30,6 +39,7 @@ class User(Base):
     )
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False)
+    is_support: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     totp_secret: Mapped[str | None] = mapped_column(String(64), nullable=True)
     token_version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

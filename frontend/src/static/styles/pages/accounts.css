@@ -46,6 +46,7 @@
 .acc-card-icon { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 14px; background: rgba(0,0,0,0.35); color: #00ff8c; }
 .acc-card-icon svg { width: 24px; height: 24px; }
 .acc-nfa-tag { position: absolute; top: 10px; left: 12px; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.08em; color: #00ff8c; background: rgba(0,0,0,0.4); border: 1px solid rgba(0,255,140,0.4); padding: 3px 8px; border-radius: 6px; }
+.acc-game-tag { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 24px); padding: 4px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; background: rgba(0,0,0,0.68); border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
 .acc-badge { position: absolute; top: 10px; right: 12px; padding: 4px 10px; border-radius: 7px; font-size: 0.68rem; font-weight: 700; }
 .acc-badge-out { background: #ff6b6b; color: #2a0000; }
 .acc-card-body { padding: 16px 16px 18px; display: flex; flex-direction: column; flex: 1; }

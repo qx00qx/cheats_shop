@@ -1,6 +1,7 @@
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { api } from "../api/client";
+import { useAuth } from "../store/auth";
 import "../static/styles/admin/admin.css";
 
 type Game = {
@@ -15,14 +16,19 @@ type VideoUploadResponse = { filename: string; url: string };
 type ItemKeyInventory = {
   item_id: number;
   item_alias: string;
+  tariff_label: string | null;
   available: number;
   used: number;
+  total_available: number;
+  total_used: number;
 };
 type ItemKeyUploadResponse = {
   item_id: number;
   added: number;
   duplicates: number;
+  tariff_label: string;
   available: number;
+  total_available: number;
 };
 const VIDEO_CHUNK_SIZE = 512 * 1024;
 type FeatureCategory = { id: number; title: string };
@@ -42,7 +48,7 @@ type ItemDraft = {
   seo_text: string;
   seo_image: string;
   seo_noindex: boolean;
-  game_id: number;
+  game_ids: number[];
   sort_order: number;
   systems: string;
   text: string;
@@ -97,7 +103,11 @@ type ItemDraft = {
 
 type AdminItem = Omit<ItemDraft, "feature_categories"> & {
   id: number;
+  game_id: number;
   game_title: string | null;
+  game_titles: string[];
+  available_keys: number;
+  used_keys: number;
   feature_categories?: AssignedFeatureCategory[];
 };
 
@@ -132,7 +142,7 @@ const emptyDraft = (): ItemDraft => ({
   seo_text: "",
   seo_image: "",
   seo_noindex: false,
-  game_id: 0,
+  game_ids: [],
   sort_order: 999,
   systems: "",
   text: "",
@@ -185,7 +195,7 @@ const emptyDraft = (): ItemDraft => ({
   tariffs: [{ label: "1 day", price: "" }],
 });
 
-const textFields: { key: Exclude<keyof ItemDraft, "game_id" | "tariffs" | "gallery" | "feature_categories" | "status" | "vis" | "home" | "top" | "hit" | "undetected" | "win10" | "win11" | "amd" | "intel" | "seo_noindex">; label: string; rows?: number }[] = [
+const textFields: { key: Exclude<keyof ItemDraft, "game_ids" | "tariffs" | "gallery" | "feature_categories" | "status" | "vis" | "home" | "top" | "hit" | "undetected" | "win10" | "win11" | "amd" | "intel" | "seo_noindex">; label: string; rows?: number }[] = [
   { key: "systems", label: "Поддерживаемые системы" },
   { key: "preview", label: "Ссылка на обложку" },
   { key: "text", label: "Описание", rows: 5 },
@@ -264,6 +274,8 @@ function getApiError(error: unknown): string {
 }
 
 export default function AdminProducts() {
+  const { user } = useAuth();
+  const supportOnly = Boolean(user?.is_support && !user.is_admin);
   const [games, setGames] = useState<Game[]>([]);
   const [featureCategories, setFeatureCategories] = useState<FeatureCategory[]>([]);
   const [items, setItems] = useState<AdminItem[]>([]);
@@ -288,6 +300,7 @@ export default function AdminProducts() {
   const videoFileInput = useRef<HTMLInputElement>(null);
   const [keyManagerItem, setKeyManagerItem] = useState<AdminItem | null>(null);
   const [keyInventory, setKeyInventory] = useState<ItemKeyInventory | null>(null);
+  const [keyManagerTariff, setKeyManagerTariff] = useState("");
   const [keyText, setKeyText] = useState("");
   const [keyManagerLoading, setKeyManagerLoading] = useState(false);
   const [keyUploadLoading, setKeyUploadLoading] = useState(false);
@@ -307,7 +320,11 @@ export default function AdminProducts() {
       case "name":
         return left.name.localeCompare(right.name, "ru", { sensitivity: "base" }) || newestFirst;
       case "game":
-        return (left.game_title || "").localeCompare(right.game_title || "", "ru", { sensitivity: "base" }) || newestFirst;
+        return (left.game_titles.join(", ") || left.game_title || "").localeCompare(
+          right.game_titles.join(", ") || right.game_title || "",
+          "ru",
+          { sensitivity: "base" },
+        ) || newestFirst;
       case "price-asc":
       case "price-desc": {
         const leftPrice = getMinPrice(left);
@@ -435,6 +452,11 @@ export default function AdminProducts() {
     setDraft({
       ...emptyDraft(),
       ...item,
+      game_ids: item.game_ids?.length
+        ? item.game_ids
+        : item.game_id
+          ? [item.game_id]
+          : [],
       gallery: item.gallery ?? [],
       feature_categories: (item.feature_categories ?? []).map((category) => ({
         category_id: category.category_id,
@@ -452,23 +474,56 @@ export default function AdminProducts() {
     setShowModal(true);
   };
 
-  const openKeyManager = async (item: AdminItem) => {
-    setKeyManagerItem(item);
+  const loadKeyInventory = async (item: AdminItem, tariffLabel: string) => {
     setKeyInventory(null);
-    setKeyText("");
-    setKeyManagerError("");
-    setKeyManagerNotice("");
     setKeyManagerLoading(true);
+    setKeyManagerError("");
     try {
       const response = await api.get<ItemKeyInventory>(
         `/catalog/admin/items/${item.id}/keys`,
+        { params: tariffLabel ? { tariff_label: tariffLabel } : undefined },
       );
       setKeyInventory(response.data);
+      setItems((current) => current.map((entry) => entry.id === item.id
+        ? {
+            ...entry,
+            available_keys: response.data.total_available,
+            used_keys: response.data.total_used,
+          }
+        : entry));
+      setKeyManagerItem((current) => current?.id === item.id
+        ? {
+            ...current,
+            available_keys: response.data.total_available,
+            used_keys: response.data.total_used,
+          }
+        : current);
     } catch (loadError) {
       console.error("Failed to load item key inventory:", loadError);
       setKeyManagerError(getApiError(loadError));
     } finally {
       setKeyManagerLoading(false);
+    }
+  };
+
+  const openKeyManager = async (item: AdminItem) => {
+    const firstTariff = item.tariffs[0]?.label ?? "";
+    setKeyManagerItem(item);
+    setKeyManagerTariff(firstTariff);
+    setKeyText("");
+    setKeyManagerNotice("");
+    if (!firstTariff) {
+      setKeyInventory(null);
+      setKeyManagerError("Сначала добавьте товару хотя бы один тариф.");
+      return;
+    }
+    await loadKeyInventory(item, firstTariff);
+  };
+
+  const selectKeyManagerTariff = async (tariffLabel: string) => {
+    setKeyManagerTariff(tariffLabel);
+    if (keyManagerItem) {
+      await loadKeyInventory(keyManagerItem, tariffLabel);
     }
   };
 
@@ -491,21 +546,28 @@ export default function AdminProducts() {
 
   const uploadItemKeys = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!keyManagerItem || !keyText.trim()) return;
+    if (!keyManagerItem || !keyManagerTariff || !keyText.trim()) return;
     setKeyUploadLoading(true);
     setKeyManagerError("");
     setKeyManagerNotice("");
     try {
       const response = await api.post<ItemKeyUploadResponse>(
         `/catalog/admin/items/${keyManagerItem.id}/keys`,
-        { keys: keyText },
+        { keys: keyText, tariff_label: keyManagerTariff },
       );
       setKeyInventory((current) => current ? {
         ...current,
         available: response.data.available,
+        total_available: response.data.total_available,
       } : current);
+      setItems((current) => current.map((item) => item.id === keyManagerItem.id
+        ? { ...item, available_keys: response.data.total_available }
+        : item));
+      setKeyManagerItem((current) => current
+        ? { ...current, available_keys: response.data.total_available }
+        : current);
       setKeyManagerNotice(
-        `Добавлено: ${response.data.added}. Пропущено повторов: ${response.data.duplicates}.`,
+        `Тариф «${response.data.tariff_label}». Добавлено: ${response.data.added}. Пропущено повторов: ${response.data.duplicates}.`,
       );
       setKeyText("");
     } catch (uploadError) {
@@ -518,6 +580,10 @@ export default function AdminProducts() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (draft.game_ids.length === 0) {
+      setError("Выберите хотя бы одну игру.");
+      return;
+    }
     setLoading(true);
     setError("");
     const payload = {
@@ -749,13 +815,29 @@ export default function AdminProducts() {
             <label style={labelStyle} htmlFor="item-alias">Alias *</label>
             <input id="item-alias" className="input" value={draft.alias} onChange={(event) => setDraft({ ...draft, alias: event.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, "") })} pattern="(-|[a-z0-9_])+" required />
           </div>
-          <div style={fieldStyle}>
-            <label style={labelStyle} htmlFor="item-game">Игра *</label>
-            <select id="item-game" className="input" value={draft.game_id || ""} onChange={(event) => setDraft({ ...draft, game_id: Number(event.target.value) })} required>
-              <option value="">Выберите игру</option>
-              {games.map((game) => <option key={game.id} value={game.id}>{game.title}</option>)}
-            </select>
-          </div>
+          <fieldset style={{ ...fieldStyle, border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, padding: 12 }}>
+            <legend style={labelStyle}>Игры *</legend>
+            {games.length === 0 ? (
+              <span className="muted">Нет доступных игр</span>
+            ) : games.map((game) => (
+              <label key={game.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 0" }}>
+                <input
+                  type="checkbox"
+                  checked={draft.game_ids.includes(game.id)}
+                  onChange={(event) => setDraft((current) => ({
+                    ...current,
+                    game_ids: event.target.checked
+                      ? [...current.game_ids, game.id]
+                      : current.game_ids.filter((id) => id !== game.id),
+                  }))}
+                />
+                {game.title}
+              </label>
+            ))}
+            {draft.game_ids.length === 0 && (
+              <span role="alert" className="muted">Выберите хотя бы одну игру</span>
+            )}
+          </fieldset>
           <div style={fieldStyle}>
             <label style={labelStyle} htmlFor="item-sort-order">Порядок на витрине</label>
             <input
@@ -861,38 +943,46 @@ export default function AdminProducts() {
 
           <fieldset style={{ border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: 14 }}>
             <legend>Категории и функционал чита</legend>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
-              <input
-                className="input"
-                style={{ flex: "1 1 220px" }}
-                maxLength={120}
-                value={editorCategoryTitle}
-                onChange={(event) => setEditorCategoryTitle(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    event.preventDefault();
-                    void createFeatureCategoryForItem();
-                  }
-                }}
-                placeholder="Название новой категории"
-                aria-label="Название новой категории функционала"
-              />
-              <button
-                type="button"
-                className="btn-ghost"
-                disabled={editorCategorySaving || !editorCategoryTitle.trim()}
-                onClick={() => void createFeatureCategoryForItem()}
-              >
-                {editorCategorySaving ? "Создание..." : "+ Создать и добавить"}
-              </button>
-            </div>
-            {editorCategoryError && (
-              <p role="alert" style={{ color: "#ff8a8a", marginTop: 0 }}>
-                {editorCategoryError}
-              </p>
+            {!supportOnly && (
+              <>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
+                  <input
+                    className="input"
+                    style={{ flex: "1 1 220px" }}
+                    maxLength={120}
+                    value={editorCategoryTitle}
+                    onChange={(event) => setEditorCategoryTitle(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        void createFeatureCategoryForItem();
+                      }
+                    }}
+                    placeholder="Название новой категории"
+                    aria-label="Название новой категории функционала"
+                  />
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    disabled={editorCategorySaving || !editorCategoryTitle.trim()}
+                    onClick={() => void createFeatureCategoryForItem()}
+                  >
+                    {editorCategorySaving ? "Создание..." : "+ Создать и добавить"}
+                  </button>
+                </div>
+                {editorCategoryError && (
+                  <p role="alert" style={{ color: "#ff8a8a", marginTop: 0 }}>
+                    {editorCategoryError}
+                  </p>
+                )}
+              </>
             )}
             {featureCategories.length === 0 ? (
-              <p className="muted">Создайте категорию выше, затем перечислите её функции через запятую.</p>
+              <p className="muted">
+                {supportOnly
+                  ? "Категории функционала ещё не настроены."
+                  : "Создайте категорию выше, затем перечислите её функции через запятую."}
+              </p>
             ) : (
               <div style={{ display: "grid", gap: 12 }}>
                 {featureCategories.map((category) => {
@@ -1196,11 +1286,29 @@ export default function AdminProducts() {
         <h2 id="admin-item-keys-title" style={{ marginTop: 0 }}>
           Ключи: {keyManagerItem.name}
         </h2>
+        <label htmlFor="item-keys-tariff" style={{ display: "grid", gap: 6, marginBottom: 12 }}>
+          Тариф, для которого загружаются ключи
+          <select
+            id="item-keys-tariff"
+            className="input"
+            value={keyManagerTariff}
+            disabled={keyUploadLoading}
+            onChange={(event) => void selectKeyManagerTariff(event.target.value)}
+          >
+            {keyManagerItem.tariffs.map((tariff) => (
+              <option key={`${tariff.label}-${tariff.price}`} value={tariff.label}>
+                {tariff.label} · {tariff.price} ₽
+              </option>
+            ))}
+          </select>
+        </label>
         {keyManagerLoading ? (
           <p className="muted">Загрузка остатков...</p>
         ) : keyInventory ? (
           <p className="muted" aria-live="polite">
-            В наличии: {keyInventory.available} · Выдано: {keyInventory.used}
+            {keyInventory.tariff_label
+              ? `Тариф «${keyInventory.tariff_label}» · `
+              : ""}В наличии: {keyInventory.available} · Выдано: {keyInventory.used}
           </p>
         ) : null}
         {keyManagerError && <p role="alert" style={{ color: "#ff8a8a" }}>{keyManagerError}</p>}
@@ -1240,7 +1348,7 @@ export default function AdminProducts() {
             <button
               type="submit"
               className="btn-primary"
-              disabled={keyUploadLoading || keyManagerLoading || !keyText.trim()}
+              disabled={keyUploadLoading || keyManagerLoading || !keyManagerTariff || !keyText.trim()}
             >
               {keyUploadLoading ? "Загрузка..." : "Добавить ключи"}
             </button>
@@ -1257,7 +1365,7 @@ export default function AdminProducts() {
         <h1 className="page-title">Читы каталога</h1>
         <button className="btn-primary" onClick={openCreate}>+ Добавить чит</button>
       </div>
-      <section style={{ padding: 16, marginBottom: 20, border: "1px solid rgba(255,255,255,0.08)", borderRadius: 12 }}>
+      {!supportOnly && <section style={{ padding: 16, marginBottom: 20, border: "1px solid rgba(255,255,255,0.08)", borderRadius: 12 }}>
         <h2 style={{ marginTop: 0 }}>Категории функционала</h2>
         <p className="muted">Создайте категории, например «Аимбот», «Визуалы — игроки» или «Лут и фарм», затем назначьте их читам.</p>
         <form onSubmit={createFeatureCategory} style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -1283,7 +1391,7 @@ export default function AdminProducts() {
             ))}
           </div>
         )}
-      </section>
+      </section>}
       {listError && <p role="alert" style={{ color: "#ff8a8a", marginBottom: 16 }}>{listError}</p>}
       {!listLoading && items.length > 0 && (
         <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 12 }}>
@@ -1311,11 +1419,11 @@ export default function AdminProducts() {
             <div key={item.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: 14, border: "1px solid rgba(255,255,255,0.08)", borderRadius: 10 }}>
               <div style={{ minWidth: 0 }}>
                 <strong>{item.name}</strong>
-                <div className="muted">{item.game_title || "Игра не указана"} · порядок {item.sort_order} · {item.alias} · {item.vis ? "В каталоге" : "Скрыт"} · {item.status ? "Активен" : "Отключен"}</div>
+                <div className="muted">{item.game_titles?.length ? item.game_titles.join(", ") : item.game_title || "Игра не указана"} · порядок {item.sort_order} · {item.alias} · {item.vis ? "В каталоге" : "Скрыт"} · {item.status ? "Активен" : "Отключен"}</div>
               </div>
               <div style={{ display: "flex", flex: "0 0 auto", gap: 8 }}>
                 <button type="button" className="btn-ghost" onClick={() => void openKeyManager(item)}>
-                  Ключи
+                  Ключи в наличии: {item.available_keys}
                 </button>
                 <select
                   className="input"

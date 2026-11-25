@@ -98,7 +98,11 @@ def user_to_dict(user: User) -> dict:
         "discount_percent": user.discount_percent,
         "total_spent": float(user.total_spent or 0),
         "referral_discount_available": referral_first_purchase_available(user),
+        "referral_commission_percent": float(
+            user.referral_commission_percent or 0
+        ),
         "is_admin": user.is_admin,
+        "is_support": user.is_support,
         "is_active": user.is_active,
         "created_at": _serialize_created_at(user.__dict__.get("created_at")),
     }
@@ -401,6 +405,7 @@ def get_recent_users(db: Session = Depends(get_db), current_user: User = Depends
         _user_projection(user_columns, "username", "NULL"),
         _user_projection(user_columns, "balance", "0"),
         _user_projection(user_columns, "is_admin", "FALSE"),
+        _user_projection(user_columns, "is_support", "FALSE"),
         _user_projection(user_columns, "is_active", "TRUE"),
         _user_projection(user_columns, "created_at", "NULL"),
     ))
@@ -418,6 +423,7 @@ def get_recent_users(db: Session = Depends(get_db), current_user: User = Depends
             "username": row["username"],
             "balance": _serialize_balance(row["balance"]),
             "is_admin": row["is_admin"],
+            "is_support": row["is_support"],
             "is_active": row["is_active"],
             "created_at": _serialize_created_at(row["created_at"]),
         }
@@ -493,7 +499,9 @@ def list_users(
         _user_projection(user_columns, "username", "NULL"),
         _user_projection(user_columns, "balance", "0"),
         _user_projection(user_columns, "discount_percent", "0"),
+        _user_projection(user_columns, "referral_commission_percent", "5"),
         _user_projection(user_columns, "is_admin", "FALSE"),
+        _user_projection(user_columns, "is_support", "FALSE"),
         _user_projection(user_columns, "is_active", "TRUE"),
         _user_projection(user_columns, "created_at", "NULL"),
     ))
@@ -531,7 +539,11 @@ def list_users(
             "username": row["username"],
             "balance": balance,
             "discount_percent": int(row["discount_percent"] or 0),
+            "referral_commission_percent": float(
+                row["referral_commission_percent"] or 0
+            ),
             "is_admin": row["is_admin"],
+            "is_support": row["is_support"],
             "is_active": row["is_active"],
             "created_at": _serialize_created_at(row["created_at"]),
         })

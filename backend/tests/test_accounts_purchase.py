@@ -116,3 +116,127 @@ def test_account_purchase_saves_exe_and_supports_authorized_download(monkeypatch
         app.dependency_overrides.clear()
         app.dependency_overrides.update(previous)
         engine.dispose()
+
+
+def test_account_catalog_reports_provider_auth_error_when_table_is_empty(monkeypatch):
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(engine)
+    with engine.begin() as connection:
+        connection.execute(text("""
+            CREATE TABLE accounts (
+                id INTEGER PRIMARY KEY,
+                name TEXT,
+                alias TEXT,
+                price NUMERIC,
+                meta_data TEXT,
+                vis INTEGER
+            )
+        """))
+        connection.execute(text("""
+            CREATE TABLE global_promotions (
+                campaign_key TEXT PRIMARY KEY,
+                starts_at TIMESTAMP
+            )
+        """))
+        connection.execute(text("""
+            INSERT INTO global_promotions (campaign_key, starts_at)
+            VALUES ('launch_week_15', '2026-11-18 12:00:00')
+        """))
+
+    session_factory = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+
+    def override_db():
+        session = session_factory()
+        try:
+            yield session
+        finally:
+            session.close()
+
+    monkeypatch.setattr(
+        accounts_route.nfa,
+        "get_stock",
+        AsyncMock(side_effect=RuntimeError(
+            "NFA отклонил API-ключ (HTTP 401); проверьте NFA_API_KEY"
+        )),
+    )
+    previous = app.dependency_overrides.copy()
+    app.dependency_overrides[get_db] = override_db
+    try:
+        with TestClient(app) as client:
+            response = client.get("/api/accounts")
+            assert response.status_code == 502
+            assert "NFA_API_KEY" in response.json()["detail"]
+    finally:
+        app.dependency_overrides.clear()
+        app.dependency_overrides.update(previous)
+        engine.dispose()
+
+
+def test_account_catalog_is_built_from_live_provider_stock(monkeypatch):
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(engine)
+    with engine.begin() as connection:
+        connection.execute(text("""
+            CREATE TABLE accounts (
+                id INTEGER PRIMARY KEY,
+                name TEXT,
+                alias TEXT,
+                price NUMERIC,
+                meta_data TEXT,
+                vis INTEGER
+            )
+        """))
+        connection.execute(text("""
+            CREATE TABLE global_promotions (
+                campaign_key TEXT PRIMARY KEY,
+                starts_at TIMESTAMP
+            )
+        """))
+        connection.execute(text("""
+            INSERT INTO global_promotions (campaign_key, starts_at)
+            VALUES ('launch_week_15', '2026-11-18 12:00:00')
+        """))
+
+    session_factory = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+
+    def override_db():
+        session = session_factory()
+        try:
+            yield session
+        finally:
+            session.close()
+
+    monkeypatch.setattr(
+        accounts_route.nfa,
+        "get_stock",
+        AsyncMock(return_value={
+            "cs2": {"stock": 4, "game": "Counter-Strike 2"},
+            "valorant": {"stock": 0, "game": "Valorant"},
+        }),
+    )
+    previous = app.dependency_overrides.copy()
+    app.dependency_overrides[get_db] = override_db
+    try:
+        with TestClient(app) as client:
+            response = client.get("/api/accounts")
+            assert response.status_code == 200
+            accounts = response.json()
+            assert {account["type"] for account in accounts} == {"cs2", "valorant"}
+            by_type = {account["type"]: account for account in accounts}
+            assert by_type["cs2"]["stock"] == 4
+            assert by_type["cs2"]["in_stock"] is True
+            assert by_type["cs2"]["game_name"] == "Counter-Strike 2"
+            assert by_type["valorant"]["stock"] == 0
+            assert by_type["valorant"]["in_stock"] is False
+    finally:
+        app.dependency_overrides.clear()
+        app.dependency_overrides.update(previous)
+        engine.dispose()

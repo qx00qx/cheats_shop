@@ -113,3 +113,33 @@ def test_key_email_escapes_user_data_and_ignores_untrusted_instruction_link(monk
     assert "&lt;script&gt;secret&lt;/script&gt;" in html_body
     assert "https://example.invalid" not in html_body
     assert "Инструкция по использованию" not in html_body
+
+
+def test_key_email_includes_each_valid_instruction_link(monkeypatch):
+    monkeypatch.setattr(email_delivery.smtplib, "SMTP", FakeSMTP)
+    monkeypatch.setattr(email_delivery.settings, "smtp_host", "smtp.example.test")
+    monkeypatch.setattr(email_delivery.settings, "smtp_port", 587)
+    monkeypatch.setattr(email_delivery.settings, "smtp_from_email", "shop@example.test")
+    monkeypatch.setattr(email_delivery.settings, "smtp_use_tls", True)
+    monkeypatch.setattr(email_delivery.settings, "smtp_use_ssl", False)
+
+    email_delivery.send_delivery_email(
+        to_email="buyer@example.test",
+        order_id=45,
+        product="Two cheats",
+        delivery_text="KEY-ONE\nKEY-TWO",
+        instruction_link=[
+            "/blog/guide-one",
+            "/blog/guide-two",
+            "https://example.invalid/blog/fake",
+        ],
+    )
+
+    message = FakeSMTP.message
+    html_body = message.get_body(preferencelist=("html",)).get_content()
+    text_body = message.get_body(preferencelist=("plain",)).get_content()
+    assert 'href="https://millex.market/blog/guide-one"' in html_body
+    assert 'href="https://millex.market/blog/guide-two"' in html_body
+    assert "https://example.invalid" not in html_body
+    assert "https://millex.market/blog/guide-one" in text_body
+    assert "https://millex.market/blog/guide-two" in text_body

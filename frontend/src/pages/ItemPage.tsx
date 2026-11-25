@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import DOMPurify from "dompurify";
 import { useModalStore } from "../hooks/useModal";
@@ -60,6 +60,7 @@ type Item = {
   gallery?: GalleryMedia[];
   tariffs?: Tariff[];
   feature_categories?: FeatureCategory[];
+  games?: { alias: string; title: string }[];
   game_alias?: string | null;
   game_title?: string | null;
   promo_discount_percent?: number;
@@ -340,6 +341,11 @@ export default function ItemPage() {
     ...(item.amd === 1 ? ["AMD"] : []),
   ];
   const supportedClients = item.platforms?.trim();
+  const relatedGames = item.games?.length
+    ? item.games
+    : item.game_title
+      ? [{ alias: item.game_alias || "", title: item.game_title }]
+      : [];
   const hasSimilarFeatureMatches = similarCheats.some(
     ({ sharedFeatures }) => sharedFeatures.length > 0,
   );
@@ -360,17 +366,15 @@ export default function ItemPage() {
             itemListElement: [
               { "@type": "ListItem", position: 1, name: "Главная", item: "https://millex.market/" },
               { "@type": "ListItem", position: 2, name: "Каталог", item: "https://millex.market/catalog" },
-              ...(item.game_title
-                ? [{
+              ...relatedGames.map((game, index) => ({
                     "@type": "ListItem",
-                    position: 3,
-                    name: item.game_title,
-                    item: `https://millex.market/catalog/${encodeURIComponent(item.game_alias || "")}`,
-                  }]
-                : []),
+                    position: index + 3,
+                    name: game.title,
+                    item: `https://millex.market/catalog/${encodeURIComponent(game.alias)}`,
+                  })),
               {
                 "@type": "ListItem",
-                position: item.game_title ? 4 : 3,
+                position: relatedGames.length + 3,
                 name: item.name,
                 item: `https://millex.market/item/${encodeURIComponent(item.alias)}`,
               },
@@ -392,14 +396,14 @@ export default function ItemPage() {
           <Link to="/">Главная</Link>
           <span className="item-page__breadcrumbs__separator">/</span>
           <Link to="/catalog">Каталог</Link>
-          {item.game_title && (
-            <>
+          {relatedGames.map((game) => (
+            <Fragment key={game.alias}>
               <span className="item-page__breadcrumbs__separator">/</span>
-              <Link to={`/catalog/${encodeURIComponent(item.game_alias || "")}`}>
-                {item.game_title}
+              <Link to={`/catalog/${encodeURIComponent(game.alias)}`}>
+                {game.title}
               </Link>
-            </>
-          )}
+            </Fragment>
+          ))}
           <span className="item-page__breadcrumbs__separator">/</span>
           <span className="item-page__breadcrumbs__current">{item.name}</span>
         </nav>

@@ -5,6 +5,7 @@ from app.services.notifications import (
     notify_balance_topup,
     notify_balance_topup_request,
     notify_guest_payment_request,
+    notify_missing_instruction,
 )
 
 
@@ -136,3 +137,22 @@ def test_guest_payment_notification_escapes_user_data(monkeypatch):
     assert "Cheat &amp; tool" in message
     assert "guest&amp;test@example.test" in message
     assert "&lt;transaction&gt;" in message
+
+
+def test_missing_instruction_notification_asks_admin_to_add_link(monkeypatch):
+    monkeypatch.setattr(settings, "admin_ids", "101")
+    bot = FakeBot()
+
+    sent = asyncio.run(notify_missing_instruction(bot, {
+        "external_order_id": 73143,
+        "product": "Test cheat",
+        "item_alias": "test-cheat",
+    }))
+
+    assert sent is True
+    message = bot.messages[0][1]
+    assert "Для покупки нужна инструкция" in message
+    assert "#73143" in message
+    assert "test-cheat" in message
+    assert "Ссылка на инструкцию в блоге" in message
+    assert "ключ и инструкция" in message

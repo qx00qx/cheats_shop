@@ -7,7 +7,9 @@ type AdminUser = {
   username: string | null;
   balance: number;
   discount_percent: number;
+  referral_commission_percent: number;
   is_admin: boolean;
+  is_support: boolean;
   is_active: boolean;
   created_at: string | null;
 };
@@ -36,6 +38,12 @@ export default function AdminUsers() {
   const [discountDraft, setDiscountDraft] = useState("");
   const [savingDiscountUserId, setSavingDiscountUserId] = useState<number | null>(null);
   const [discountError, setDiscountError] = useState("");
+  const [editingReferralCommissionUserId, setEditingReferralCommissionUserId] = useState<number | null>(null);
+  const [referralCommissionDraft, setReferralCommissionDraft] = useState("");
+  const [savingReferralCommissionUserId, setSavingReferralCommissionUserId] = useState<number | null>(null);
+  const [referralCommissionError, setReferralCommissionError] = useState("");
+  const [supportRoleSavingId, setSupportRoleSavingId] = useState<number | null>(null);
+  const [supportRoleError, setSupportRoleError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -162,6 +170,71 @@ export default function AdminUsers() {
     }
   };
 
+  const saveReferralCommission = async (userId: number) => {
+    const commissionPercent = Number(referralCommissionDraft);
+    if (
+      !Number.isFinite(commissionPercent)
+      || commissionPercent < 0
+      || commissionPercent > 100
+      || !/^\d+(?:\.\d{1,2})?$/.test(referralCommissionDraft.trim())
+    ) {
+      setReferralCommissionError("Введите процент от 0 до 100 с точностью до двух знаков.");
+      return;
+    }
+
+    setSavingReferralCommissionUserId(userId);
+    setReferralCommissionError("");
+    try {
+      const response = await api.patch<{
+        id: number;
+        referral_commission_percent: number;
+      }>(`/admin/users/${userId}/referral-commission`, {
+        commission_percent: commissionPercent,
+      });
+      setUsers((current) => current.map((user) =>
+        user.id === response.data.id
+          ? {
+              ...user,
+              referral_commission_percent: response.data.referral_commission_percent,
+            }
+          : user,
+      ));
+      setEditingReferralCommissionUserId(null);
+    } catch (saveError: any) {
+      console.error("Failed to update referral commission:", saveError);
+      setReferralCommissionError(
+        saveError?.response?.data?.detail ??
+        "Не удалось изменить реферальную комиссию.",
+      );
+    } finally {
+      setSavingReferralCommissionUserId(null);
+    }
+  };
+
+  const updateSupportRole = async (userId: number, isSupport: boolean) => {
+    setSupportRoleSavingId(userId);
+    setSupportRoleError("");
+    try {
+      const response = await api.patch<{ id: number; is_support: boolean }>(
+        `/admin/users/${userId}/support-role`,
+        { is_support: isSupport },
+      );
+      setUsers((current) => current.map((user) =>
+        user.id === response.data.id
+          ? { ...user, is_support: response.data.is_support }
+          : user,
+      ));
+    } catch (saveError: any) {
+      console.error("Failed to update user support role:", saveError);
+      setSupportRoleError(
+        saveError?.response?.data?.detail ??
+        "Не удалось изменить роль саппорта. Проверьте доступ и повторите попытку.",
+      );
+    } finally {
+      setSupportRoleSavingId(null);
+    }
+  };
+
   const formatDate = (value: string | null) => {
     if (!value) return "—";
 
@@ -175,6 +248,9 @@ export default function AdminUsers() {
 
       <p className="muted" style={{ marginBottom: 16 }}>
         Всего пользователей: {total}
+      </p>
+      <p className="muted" style={{ marginBottom: 16 }}>
+        Индивидуальная реферальная комиссия применяется к будущим начислениям; по умолчанию — 5%.
       </p>
 
       <form
@@ -216,10 +292,20 @@ export default function AdminUsers() {
           {discountError}
         </p>
       )}
+      {referralCommissionError && (
+        <p role="alert" style={{ color: "#ff8a8a", marginBottom: 16 }}>
+          {referralCommissionError}
+        </p>
+      )}
+      {supportRoleError && (
+        <p role="alert" style={{ color: "#ff8a8a", marginBottom: 16 }}>
+          {supportRoleError}
+        </p>
+      )}
 
       <div
       >
-        <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 850 }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 1200 }}>
           <thead>
             <tr
               style={{
@@ -227,7 +313,7 @@ export default function AdminUsers() {
                 textAlign: "left",
               }}
             >
-              {["ID", "Email", "Имя пользователя", "Баланс", "Накопительная скидка", "Статус", "Регистрация"].map(
+              {["ID", "Email", "Имя пользователя", "Баланс", "Накопительная скидка", "Реферальная комиссия", "Роль", "Статус", "Регистрация"].map(
                 (heading) => (
                   <th
                     key={heading}
@@ -246,14 +332,14 @@ export default function AdminUsers() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={7} style={{ padding: 24, textAlign: "center" }}>
+                <td colSpan={9} style={{ padding: 24, textAlign: "center" }}>
                   Загрузка...
                 </td>
               </tr>
             ) : users.length === 0 ? (
               <tr>
                 <td
-                  colSpan={7}
+                  colSpan={9}
                   style={{
                     padding: 24,
                     textAlign: "center",
@@ -405,11 +491,102 @@ export default function AdminUsers() {
                     )}
                   </td>
                   <td style={{ padding: "12px 16px" }}>
-                    {user.is_admin
-                      ? "Администратор"
-                      : user.is_active
-                        ? "Активен"
-                        : "Неактивен"}
+                    {editingReferralCommissionUserId === user.id ? (
+                      <form
+                        style={{ display: "flex", alignItems: "center", gap: 6 }}
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          void saveReferralCommission(user.id);
+                        }}
+                      >
+                        <input
+                          aria-label={`Комиссия реферальной программы пользователя ${user.email || user.id}`}
+                          type="number"
+                          min="0"
+                          max="100"
+                          step="0.01"
+                          value={referralCommissionDraft}
+                          onChange={(event) => setReferralCommissionDraft(event.target.value)}
+                          style={{
+                            width: 78,
+                            padding: "7px 8px",
+                            color: "#fff",
+                            background: "rgba(255,255,255,0.04)",
+                            border: "1px solid rgba(255,255,255,0.12)",
+                            borderRadius: 6,
+                          }}
+                        />
+                        <span>%</span>
+                        <button
+                          type="submit"
+                          className="btn-primary"
+                          disabled={savingReferralCommissionUserId === user.id}
+                          aria-label="Сохранить реферальную комиссию"
+                        >
+                          {savingReferralCommissionUserId === user.id ? "…" : "✓"}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-ghost"
+                          disabled={savingReferralCommissionUserId === user.id}
+                          aria-label="Отменить изменение реферальной комиссии"
+                          onClick={() => {
+                            setEditingReferralCommissionUserId(null);
+                            setReferralCommissionError("");
+                          }}
+                        >
+                          ×
+                        </button>
+                      </form>
+                    ) : (
+                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <span>{user.referral_commission_percent ?? 5}%</span>
+                        <button
+                          type="button"
+                          className="btn-ghost"
+                          style={{ padding: "5px 8px", fontSize: 12 }}
+                          aria-label={`Изменить реферальную комиссию пользователя ${user.email || user.id}`}
+                          onClick={() => {
+                            setEditingReferralCommissionUserId(user.id);
+                            setReferralCommissionDraft(
+                              String(user.referral_commission_percent ?? 5),
+                            );
+                            setReferralCommissionError("");
+                          }}
+                        >
+                          Изменить
+                        </button>
+                      </div>
+                    )}
+                  </td>
+                  <td style={{ padding: "12px 16px" }}>
+                    <div style={{ display: "grid", gap: 6 }}>
+                      <span>
+                        {user.is_admin
+                          ? "Администратор"
+                          : user.is_support
+                            ? "Саппорт"
+                            : "Пользователь"}
+                      </span>
+                      {!user.is_admin && (
+                        <button
+                          type="button"
+                          className="btn-ghost"
+                          style={{ padding: "5px 8px", fontSize: 12, justifySelf: "start" }}
+                          disabled={supportRoleSavingId === user.id}
+                          onClick={() => void updateSupportRole(user.id, !user.is_support)}
+                        >
+                          {supportRoleSavingId === user.id
+                            ? "Сохранение..."
+                            : user.is_support
+                              ? "Снять роль саппорта"
+                              : "Назначить саппортом"}
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                  <td style={{ padding: "12px 16px" }}>
+                    {user.is_active ? "Активен" : "Неактивен"}
                   </td>
                   <td style={{ padding: "12px 16px" }}>
                     {formatDate(user.created_at)}

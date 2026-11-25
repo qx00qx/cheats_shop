@@ -19,6 +19,8 @@ class Key(Base):
     # если удобнее работать по alias/slug товара
     item_alias: Mapped[str] = mapped_column(String(255), index=True)
 
+    tariff_label: Mapped[str | None] = mapped_column(String(255), nullable=True)
+
     # сам ключ
     key_value: Mapped[str] = mapped_column(Text, unique=True, nullable=False)
 
@@ -79,6 +81,10 @@ class Order(Base):
         nullable=True,
     )
     notification_sent_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    instruction_notification_sent_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
     )

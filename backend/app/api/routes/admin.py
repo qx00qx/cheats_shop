@@ -10,7 +10,7 @@ from sqlalchemy import inspect, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_admin
+from app.api.deps import get_current_admin, get_current_admin_or_support
 from app.config import settings
 from app.database import get_db
 from app.models import AdminPayout, BalanceAudit, User
@@ -32,6 +32,74 @@ class UserBalanceUpdate(BaseModel):
 
 class UserDiscountUpdate(BaseModel):
     discount_percent: int = Field(..., ge=0, le=10)
+
+
+class UserReferralCommissionUpdate(BaseModel):
+    commission_percent: Decimal = Field(
+        ...,
+        ge=0,
+        le=100,
+        max_digits=5,
+        decimal_places=2,
+    )
+
+
+class SupportRoleUpdate(BaseModel):
+    is_support: bool
+
+
+@router.patch("/users/{user_id}/support-role")
+def update_user_support_role(
+    user_id: int,
+    payload: SupportRoleUpdate,
+    db: Session = Depends(get_db),
+    admin: User = Depends(get_current_admin),
+):
+    user = db.query(User).filter(User.id == user_id).with_for_update().first()
+    if user is None:
+        raise HTTPException(404, "User not found")
+    if user.is_admin and payload.is_support:
+        raise HTTPException(409, "Administrators cannot be assigned the support role")
+
+    user.is_support = payload.is_support
+    db.commit()
+    db.refresh(user)
+    logger.info(
+        "Admin updated user support role: admin_id=%s user_id=%s is_support=%s",
+        admin.id,
+        user.id,
+        user.is_support,
+    )
+    return {"id": user.id, "is_support": user.is_support}
+
+
+@router.patch("/users/{user_id}/referral-commission")
+def update_user_referral_commission(
+    user_id: int,
+    payload: UserReferralCommissionUpdate,
+    db: Session = Depends(get_db),
+    admin: User = Depends(get_current_admin),
+):
+    user = db.query(User).filter(User.id == user_id).with_for_update().first()
+    if user is None:
+        raise HTTPException(404, "User not found")
+
+    old_rate = Decimal(str(user.referral_commission_percent or 0))
+    new_rate = payload.commission_percent.quantize(Decimal("0.01"))
+    user.referral_commission_percent = new_rate
+    db.commit()
+    db.refresh(user)
+    logger.info(
+        "Admin updated user referral commission: admin_id=%s user_id=%s old=%s new=%s",
+        admin.id,
+        user.id,
+        old_rate,
+        new_rate,
+    )
+    return {
+        "id": user.id,
+        "referral_commission_percent": float(new_rate),
+    }
 
 
 @router.patch("/users/{user_id}/balance")
@@ -196,7 +264,7 @@ def list_admin_orders(
     q: str | None = Query(default=None, max_length=255),
     source: str = Query(default="all", pattern="^(all|store|catalog)$"),
     db: Session = Depends(get_db),
-    admin: User = Depends(get_current_admin),
+    admin: User = Depends(get_current_admin_or_support),
 ):
     inspector = inspect(db.get_bind())
     merge_limit = page * page_size

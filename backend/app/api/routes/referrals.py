@@ -32,9 +32,9 @@ def get_my_referral(
     return {
         "code": code,
         "link": f"{settings.SITE_URL.rstrip('/')}/register?ref={quote(code)}",
-        "commission_percent": 5,
         "first_purchase_discount_percent": 5 if user.referred_by else 0,
         "first_purchase_discount_available": referral_first_purchase_available(user),
         "first_purchase_discount_used": bool(user.referral_discount_used),
+        "commission_percent": float(user.referral_commission_percent or 0),
         **referral_summary(db, user.id),
     }

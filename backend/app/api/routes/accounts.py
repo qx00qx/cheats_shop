@@ -1,5 +1,6 @@
 import base64
 import binascii
+import hashlib
 import json
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import PurePosixPath
@@ -44,18 +45,32 @@ def _account_metadata(raw: Any) -> dict[str, Any]:
 
 
 def _game_for_account(account_type: str, metadata: dict[str, Any]) -> tuple[str, str]:
-    game = str(metadata.get("game") or "").strip()
+    game = str(
+        metadata.get("game")
+        or metadata.get("game_name")
+        or metadata.get("category")
+        or ""
+    ).strip()
     if game:
-        return game.lower().replace(" ", "-"), game
+        normalized_game = game.lower().replace(" ", "-")
+        normalized_game = normalized_game.replace("_", "-")
+        return normalized_game, game
 
     prefix_map = {
         "battlefield_6": ("battlefield-6", "Battlefield 6"),
+        "battlefield6": ("battlefield-6", "Battlefield 6"),
+        "bf6": ("battlefield-6", "Battlefield 6"),
         "escape_from_tarkov": ("escape-from-tarkov", "Escape from Tarkov"),
+        "eft": ("escape-from-tarkov", "Escape from Tarkov"),
         "gta5": ("gta5", "GTA 5"),
+        "gta_5": ("gta5", "GTA 5"),
         "cs2": ("cs2", "CS2"),
+        "cs_2": ("cs2", "CS2"),
+        "counter_strike_2": ("cs2", "CS2"),
         "dayz": ("dayz", "DayZ"),
         "rust": ("rust", "Rust"),
         "valorant": ("valorant", "Valorant"),
+        "val": ("valorant", "Valorant"),
     }
     normalized_type = account_type.lower()
     for prefix, result in prefix_map.items():
@@ -69,6 +84,41 @@ def _stock_count(metadata: dict[str, Any]) -> int:
         return max(0, int(metadata.get("stock", 0)))
     except (TypeError, ValueError):
         return 0
+
+
+def _provider_stock_count(value: Any) -> int:
+    if isinstance(value, dict):
+        value = value.get("stock", value.get("count", value.get("available", 0)))
+    try:
+        return max(0, int(value))
+    except (TypeError, ValueError):
+        return 0
+
+
+def _provider_stock_title(account_type: str, value: Any) -> str:
+    if isinstance(value, dict):
+        for key in ("title", "name", "label"):
+            title = str(value.get(key) or "").strip()
+            if title:
+                return title
+    _, game_name = _game_for_account(account_type, {})
+    return f"{game_name} — Аккаунт" if game_name else account_type
+
+
+def _provider_stock_price(value: Any) -> float:
+    if not isinstance(value, dict):
+        return 0
+    for key in ("price", "price_rub", "amount"):
+        try:
+            return max(0, float(value[key]))
+        except (KeyError, TypeError, ValueError):
+            continue
+    return 0
+
+
+def _dynamic_account_id(account_type: str) -> int:
+    digest = hashlib.sha256(account_type.encode("utf-8")).digest()
+    return 1_000_000_000 + int.from_bytes(digest[:4], "big") % 1_000_000_000
 
 
 def _catalog_item(row: Any) -> dict[str, Any]:
@@ -155,18 +205,51 @@ async def get_accounts(
     promotion_fields = _account_promotion_fields(db)
     try:
         live_stock = await nfa.get_stock()
-    except (NfaConfigurationError, RuntimeError):
+    except NfaConfigurationError as exc:
+        if not rows:
+            raise HTTPException(503, str(exc)) from exc
+        live_stock = {}
+    except RuntimeError as exc:
+        if not rows:
+            raise HTTPException(502, str(exc)) from exc
         live_stock = {}
 
+    db_by_type = {
+        str(row["type"] or "").strip(): dict(row)
+        for row in rows
+        if str(row["type"] or "").strip()
+    }
     accounts = []
-    for row in rows:
+    for account_type, stock_value in live_stock.items():
+        account_type = str(account_type).strip()
+        if not account_type:
+            continue
+        row = db_by_type.get(account_type)
+        if row is None:
+            row = {
+                "id": _dynamic_account_id(account_type),
+                "title": _provider_stock_title(account_type, stock_value),
+                "type": account_type,
+                "price": _provider_stock_price(stock_value),
+                "meta_data": json.dumps({}, ensure_ascii=False),
+            }
         metadata = _account_metadata(row["meta_data"])
+        metadata["stock"] = _provider_stock_count(stock_value)
+        if isinstance(stock_value, dict):
+            for key in ("game", "game_name", "category"):
+                value = stock_value.get(key)
+                if value is not None and str(value).strip():
+                    metadata[key] = str(value).strip()
+        row_dict = dict(row)
+        row_dict["meta_data"] = json.dumps(metadata, ensure_ascii=False)
+        accounts.append({**_catalog_item(row_dict), **promotion_fields})
+
+    for row in rows:
         account_type = str(row["type"] or "").strip()
-        if account_type and account_type in live_stock:
-            try:
-                metadata["stock"] = max(0, int(live_stock[account_type]))
-            except (TypeError, ValueError):
-                pass
+        if account_type in live_stock:
+            continue
+        metadata = _account_metadata(row["meta_data"])
+        metadata["stock"] = 0
         row_dict = dict(row)
         row_dict["meta_data"] = json.dumps(metadata, ensure_ascii=False)
         accounts.append({**_catalog_item(row_dict), **promotion_fields})
@@ -215,7 +298,30 @@ async def purchase_account(
         FOR UPDATE
     """), {"account_id": account_id}).mappings().first()
     if not account_row:
-        raise HTTPException(404, "Аккаунт не найден")
+        try:
+            live_stock = await nfa.get_stock()
+        except (NfaConfigurationError, RuntimeError):
+            live_stock = {}
+        account_type = next(
+            (
+                str(type_name).strip()
+                for type_name in live_stock
+                if _dynamic_account_id(str(type_name).strip()) == account_id
+            ),
+            None,
+        )
+        if account_type is None:
+            raise HTTPException(404, "Аккаунт не найден")
+        stock_value = live_stock[account_type]
+        account_row = {
+            "id": account_id,
+            "name": _provider_stock_title(account_type, stock_value),
+            "alias": account_type,
+            "price": _provider_stock_price(stock_value),
+            "meta_data": json.dumps({
+                "stock": _provider_stock_count(stock_value),
+            }, ensure_ascii=False),
+        }
 
     metadata = _account_metadata(account_row["meta_data"])
     if _stock_count(metadata) <= 0:
@@ -227,11 +333,7 @@ async def purchase_account(
 
     try:
         live_stock = await nfa.get_stock()
-        live_count = live_stock.get(account_type)
-        try:
-            live_count = int(live_count)
-        except (TypeError, ValueError):
-            live_count = 0
+        live_count = _provider_stock_count(live_stock.get(account_type))
         if live_count <= 0:
             raise HTTPException(409, "Аккаунт закончился")
     except HTTPException:

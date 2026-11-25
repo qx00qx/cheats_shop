@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy import inspect
@@ -28,8 +30,10 @@ def load_user_by_id(db: Session, user_id: int) -> User | None:
         "total_spent",
         "referral_discount_used",
         "referred_by",
+        "referral_commission_percent",
         "is_active",
         "is_admin",
+        "is_support",
         "totp_secret",
         "token_version",
     )
@@ -56,8 +60,10 @@ def load_user_by_id(db: Session, user_id: int) -> User | None:
         "total_spent": 0,
         "referral_discount_used": False,
         "referred_by": None,
+        "referral_commission_percent": Decimal("5.00"),
         "is_active": True,
         "is_admin": False,
+        "is_support": False,
         "totp_secret": None,
         "token_version": 0,
         "created_at": None,
@@ -86,6 +92,14 @@ def get_current_user(token: str = Depends(oauth2), db: Session = Depends(get_db)
 def get_current_admin(user: User = Depends(get_current_user)) -> User:
     if not user.is_admin:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Admin only")
+    return user
+
+
+def get_current_admin_or_support(
+    user: User = Depends(get_current_user),
+) -> User:
+    if not user.is_admin and not user.is_support:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Admin or support only")
     return user
 
 

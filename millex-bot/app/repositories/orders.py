@@ -6,6 +6,19 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models import Key, Order
 
 
+async def _has_instruction_link(session: AsyncSession, item_alias: str) -> bool:
+    instruction_link = await session.scalar(
+        text("""
+            SELECT NULLIF(BTRIM(instruction_link), '')
+            FROM items
+            WHERE alias = :item_alias
+            LIMIT 1
+        """),
+        {"item_alias": item_alias},
+    )
+    return bool(instruction_link)
+
+
 async def get_order_by_id(session: AsyncSession, order_id: int) -> Order | None:
     return await session.get(Order, order_id)
 
@@ -29,6 +42,92 @@ async def mark_order_notification_sent(session: AsyncSession, order_id: int) -> 
     if order:
         order.notification_sent_at = datetime.now(timezone.utc)
         await session.commit()
+
+
+async def list_pending_instruction_notifications(
+    session: AsyncSession,
+    *,
+    limit: int = 25,
+) -> list[dict]:
+    bot_orders = await session.execute(
+        text("""
+            SELECT 'catalog' AS source, bot_orders.id, bot_orders.external_order_id,
+                   bot_orders.item_alias, bot_orders.product
+            FROM bot_orders
+            LEFT JOIN items ON items.alias = bot_orders.item_alias
+            WHERE bot_orders.status IN ('awaiting_instruction', 'completed')
+              AND bot_orders.key_value IS NOT NULL
+              AND bot_orders.instruction_notification_sent_at IS NULL
+              AND NULLIF(BTRIM(items.instruction_link), '') IS NULL
+            ORDER BY bot_orders.id
+            LIMIT :limit
+        """),
+        {"limit": limit},
+    )
+    store_orders = await session.execute(
+        text("""
+            SELECT 'store' AS source, o.id, o.id AS external_order_id,
+                   string_agg(DISTINCT p.slug, ', ' ORDER BY p.slug) AS item_alias,
+                   string_agg(DISTINCT p.title, ', ' ORDER BY p.title) AS product
+            FROM orders o
+            JOIN order_items oi ON oi.order_id = o.id
+            JOIN products p ON p.id = oi.product_id
+            WHERE o.status IN ('awaiting_instruction', 'completed')
+              AND o.key_value IS NOT NULL
+              AND o.instruction_notification_sent_at IS NULL
+              AND EXISTS (
+                  SELECT 1
+                  FROM order_items missing_oi
+                  JOIN products missing_p ON missing_p.id = missing_oi.product_id
+                  LEFT JOIN items missing_i ON missing_i.alias = missing_p.slug
+                  WHERE missing_oi.order_id = o.id
+                    AND NULLIF(BTRIM(missing_i.instruction_link), '') IS NULL
+              )
+              AND NOT EXISTS (
+                  SELECT 1 FROM bot_orders b
+                  WHERE b.source_order_id = o.id
+                    AND b.status = 'awaiting_instruction'
+              )
+            GROUP BY o.id
+            ORDER BY o.id
+            LIMIT :limit
+        """),
+        {"limit": limit},
+    )
+    return [dict(row) for row in bot_orders.mappings()] + [
+        dict(row) for row in store_orders.mappings()
+    ]
+
+
+async def mark_instruction_notification_sent(
+    session: AsyncSession,
+    *,
+    source: str,
+    order_id: int,
+) -> None:
+    if source == "catalog":
+        await session.execute(
+            text("""
+                UPDATE bot_orders
+                SET instruction_notification_sent_at = now()
+                WHERE id = :id
+                  AND instruction_notification_sent_at IS NULL
+            """),
+            {"id": order_id},
+        )
+    elif source == "store":
+        await session.execute(
+            text("""
+                UPDATE orders
+                SET instruction_notification_sent_at = now()
+                WHERE id = :id
+                  AND instruction_notification_sent_at IS NULL
+            """),
+            {"id": order_id},
+        )
+    else:
+        raise ValueError(f"Unknown instruction notification source: {source}")
+    await session.commit()
 
 
 async def list_pending_guest_payment_notifications(
@@ -171,10 +270,23 @@ async def _sync_site_order_key(
             {"order_id": order.source_order_id},
         )
         if incomplete_items == 0:
+            missing_instruction = await session.scalar(
+                text("""
+                    SELECT EXISTS (
+                        SELECT 1
+                        FROM order_items oi
+                        JOIN products p ON p.id = oi.product_id
+                        LEFT JOIN items i ON i.alias = p.slug
+                        WHERE oi.order_id = :order_id
+                          AND NULLIF(BTRIM(i.instruction_link), '') IS NULL
+                    )
+                """),
+                {"order_id": order.source_order_id},
+            )
             await session.execute(
                 text("""
                     UPDATE orders
-                    SET status = 'completed',
+                    SET status = :status,
                         key_id = (
                             SELECT key_id FROM order_items
                             WHERE order_id = :order_id AND key_id IS NOT NULL
@@ -188,7 +300,10 @@ async def _sync_site_order_key(
                         completed_at = now()
                     WHERE id = :order_id
                 """),
-                {"order_id": order.source_order_id},
+                {
+                    "order_id": order.source_order_id,
+                    "status": "awaiting_instruction" if missing_instruction else "completed",
+                },
             )
 
 
@@ -208,7 +323,11 @@ async def attach_manual_key_to_order(
         raise ValueError("ORDER_ALREADY_PROCESSED")
 
     order.key_value = key_value.strip()
-    order.status = "completed"
+    order.status = (
+        "completed"
+        if await _has_instruction_link(session, order.item_alias)
+        else "awaiting_instruction"
+    )
     order.updated_at = datetime.now(timezone.utc)
     await _sync_site_order_key(session, order=order)
     await session.commit()
@@ -231,7 +350,11 @@ async def assign_key_to_order(
         raise ValueError("ORDER_OR_KEY_NOT_FOUND")
     if order.status != "new" or key.status != "free":
         raise ValueError("ORDER_OR_KEY_ALREADY_PROCESSED")
-    if order.item_alias != key.item_alias:
+    if (
+        not order.period
+        or order.item_alias != key.item_alias
+        or order.period != key.tariff_label
+    ):
         raise ValueError("KEY_ITEM_MISMATCH")
 
     now = datetime.now(timezone.utc)
@@ -239,7 +362,11 @@ async def assign_key_to_order(
     key.used_at = now
     order.key_id = key.id
     order.key_value = key.key_value
-    order.status = "completed"
+    order.status = (
+        "completed"
+        if await _has_instruction_link(session, order.item_alias)
+        else "awaiting_instruction"
+    )
     order.updated_at = now
 
     await _sync_site_order_key(session, order=order)

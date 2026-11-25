@@ -1,5 +1,5 @@
 from datetime import datetime
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class OrderItemIn(BaseModel):
@@ -41,6 +41,20 @@ class OrderOut(BaseModel):
     class Config:
         from_attributes = True
 
+    @model_validator(mode="after")
+    def hide_key_until_completed(self):
+        if self.status != "completed":
+            self.key_value = None
+        return self
+
+    @model_validator(mode="after")
+    def hide_keys_until_completed(self):
+        if self.status != "completed":
+            self.key_value = None
+            for item in self.items:
+                item.key_value = None
+        return self
+
 
 class OrderHistoryOut(BaseModel):
     id: int
@@ -54,4 +68,5 @@ class OrderHistoryOut(BaseModel):
     delivery_file_available: bool = False
     product: str | None = None
     period: str | None = None
+    instruction_links: list[str] = []
     items: list[OrderItemOut] = []

@@ -127,3 +127,62 @@ def test_admin_can_set_user_loyalty_discount_within_limit():
         app.dependency_overrides.clear()
         app.dependency_overrides.update(previous)
         engine.dispose()
+
+
+def test_admin_can_assign_and_revoke_support_role():
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(engine)
+    session_factory = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+    with session_factory() as db:
+        user = User(
+            email="support-candidate@example.test",
+            username="support-candidate",
+            password_hash="hash",
+        )
+        db.add(user)
+        db.commit()
+        user_id = user.id
+
+    def override_db():
+        session = session_factory()
+        try:
+            yield session
+        finally:
+            session.close()
+
+    previous = app.dependency_overrides.copy()
+    app.dependency_overrides[get_db] = override_db
+    app.dependency_overrides[get_current_admin] = lambda: SimpleNamespace(id=91)
+    client = TestClient(app)
+    try:
+        assigned = client.patch(
+            f"/api/admin/users/{user_id}/support-role",
+            json={"is_support": True},
+        )
+        assert assigned.status_code == 200
+        assert assigned.json() == {"id": user_id, "is_support": True}
+
+        with session_factory() as db:
+            assert db.get(User, user_id).is_support is True
+
+        revoked = client.patch(
+            f"/api/admin/users/{user_id}/support-role",
+            json={"is_support": False},
+        )
+        assert revoked.status_code == 200
+        assert revoked.json()["is_support"] is False
+
+        missing_user = client.patch(
+            "/api/admin/users/9999/support-role",
+            json={"is_support": True},
+        )
+        assert missing_user.status_code == 404
+    finally:
+        client.close()
+        app.dependency_overrides.clear()
+        app.dependency_overrides.update(previous)
+        engine.dispose()

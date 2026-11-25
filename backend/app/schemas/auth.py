@@ -20,7 +20,9 @@ class UserOut(BaseModel):
     discount_percent: int = 0
     total_spent: float = 0
     referral_discount_available: bool = False
+    referral_commission_percent: float = 5
     is_admin: bool
+    is_support: bool = False
 
     class Config:
         from_attributes = True

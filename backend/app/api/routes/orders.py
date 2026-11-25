@@ -194,6 +194,7 @@ def my_orders(db: Session = Depends(get_db), user: User = Depends(get_current_us
         BotOrder.payment,
         BotOrder.created_at,
         BotOrder.key_value,
+        BotOrder.item_alias,
         BotOrder.product,
         BotOrder.period,
         BotOrder.delivery_file.is_not(None).label("delivery_file_available"),
@@ -201,38 +202,81 @@ def my_orders(db: Session = Depends(get_db), user: User = Depends(get_current_us
         BotOrder.site_user_id == user.id
     ).order_by(BotOrder.created_at.desc()).all()
 
-    history = [
-        {
+    history = []
+    for order in regular_orders:
+        status = order["status"]
+        instruction_links = []
+        if status == "completed" and order.get("key_value"):
+            missing_instruction = db.execute(text("""
+                SELECT EXISTS (
+                    SELECT 1
+                    FROM order_items oi
+                    JOIN products p ON p.id = oi.product_id
+                    LEFT JOIN items i ON i.alias = p.slug
+                    WHERE oi.order_id = :order_id
+                      AND NULLIF(BTRIM(i.instruction_link), '') IS NULL
+                )
+            """), {"order_id": order["id"]}).scalar()
+            if missing_instruction:
+                status = "awaiting_instruction"
+            else:
+                instruction_links = db.execute(text("""
+                    SELECT DISTINCT TRIM(i.instruction_link)
+                    FROM order_items oi
+                    JOIN products p ON p.id = oi.product_id
+                    JOIN items i ON i.alias = p.slug
+                    WHERE oi.order_id = :order_id
+                      AND NULLIF(TRIM(i.instruction_link), '') IS NOT NULL
+                """), {"order_id": order["id"]}).scalars().all()
+        history.append({
             "id": order["id"],
             "source": "store",
-            "status": order["status"],
+            "status": status,
             "total": float(order["total"] or 0),
             "payment_method": order["payment_method"],
             "created_at": order["created_at"],
             "platega_url": order.get("platega_url"),
-            "key_value": order.get("key_value"),
+            "key_value": (
+                order.get("key_value")
+                if status == "completed"
+                else None
+            ),
             "product": None,
             "period": None,
+            "instruction_links": instruction_links,
             "items": [],
-        }
-        for order in regular_orders
-    ]
-    history.extend(
-        {
+        })
+
+    for order in catalog_orders:
+        status = order.status
+        instruction_link = None
+        if status == "completed" and order.key_value:
+            instruction_link = db.execute(text("""
+                SELECT NULLIF(TRIM(instruction_link), '')
+                FROM items
+                WHERE alias = :item_alias
+                LIMIT 1
+            """), {"item_alias": order.item_alias}).scalar_one_or_none()
+            if not instruction_link:
+                status = "awaiting_instruction"
+        history.append({
             "id": order.external_order_id,
             "source": "catalog",
-            "status": order.status,
+            "status": status,
             "total": float(order.amount or 0),
             "payment_method": order.payment or "",
             "created_at": order.created_at,
             "platega_url": None,
-            "key_value": order.key_value,
+            "key_value": order.key_value if status == "completed" else None,
             "delivery_file_available": bool(order.delivery_file_available),
             "product": order.product,
             "period": order.period,
+            "instruction_links": (
+                [instruction_link]
+                if status == "completed" and instruction_link
+                else []
+            ),
             "items": [],
-        }
-        for order in catalog_orders
-    )
+        })
     history.sort(key=lambda order: order["created_at"], reverse=True)
     return history

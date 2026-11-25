@@ -3,7 +3,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_admin
+from app.api.deps import get_current_admin, get_current_admin_or_support
 from app.database import get_db
 from app.models import CheatFeatureAssignment, CheatFeatureCategory, User
 
@@ -17,7 +17,7 @@ class FeatureCategoryInput(BaseModel):
 @router.get("")
 def list_feature_categories(
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_admin),
+    _: User = Depends(get_current_admin_or_support),
 ):
     return [
         {"id": category.id, "title": category.title}
