@@ -29,12 +29,13 @@ except Exception:
 try:
     with engine.begin() as conn:
         conn.execute(text("SELECT pg_advisory_xact_lock(741205190)"))
-        if inspect(conn).has_table("balance_topups") and inspect(conn).has_table("users"):
-            conn.execute(text(
-                "LOCK TABLE balance_topups, users IN ACCESS EXCLUSIVE MODE"
-            ))
         Base.metadata.create_all(bind=conn)
-        # Keep lock order aligned with the bot's balance_topups -> users join.
+except Exception:
+    logger.exception("Database table creation failed")
+
+try:
+    with engine.begin() as conn:
+        conn.execute(text("SELECT pg_advisory_xact_lock(741205190)"))
         if inspect(conn).has_table("balance_topups"):
             conn.execute(text("""
                 ALTER TABLE balance_topups
@@ -62,6 +63,110 @@ try:
                 CREATE UNIQUE INDEX IF NOT EXISTS ix_balance_topups_transaction_id
                 ON balance_topups (transaction_id)
             """))
+except Exception:
+    logger.exception("Balance top-up schema initialization failed")
+
+try:
+    with engine.begin() as conn:
+        conn.execute(text("SELECT pg_advisory_xact_lock(741205190)"))
+        ensure_bot_order_site_user_id(conn)
+except Exception:
+    logger.exception("Bot order user reference migration failed")
+
+try:
+    with engine.begin() as conn:
+        conn.execute(text("SELECT pg_advisory_xact_lock(741205190)"))
+        if inspect(conn).has_table("users"):
+            conn.execute(text("""
+                ALTER TABLE users
+                ADD COLUMN IF NOT EXISTS discount_percent INTEGER NOT NULL DEFAULT 0,
+                ADD COLUMN IF NOT EXISTS total_spent NUMERIC(14, 2) NOT NULL DEFAULT 0,
+                ADD COLUMN IF NOT EXISTS referral_discount_used BOOLEAN NOT NULL DEFAULT FALSE,
+                ADD COLUMN IF NOT EXISTS referral_commission_percent NUMERIC(5, 2) NOT NULL DEFAULT 5.00,
+                ADD COLUMN IF NOT EXISTS is_support BOOLEAN NOT NULL DEFAULT FALSE,
+                ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0,
+                ADD COLUMN IF NOT EXISTS referral_code VARCHAR(32),
+                ADD COLUMN IF NOT EXISTS referred_by INTEGER REFERENCES users(id) ON DELETE SET NULL
+            """))
+except Exception:
+    logger.exception("User schema initialization failed")
+
+try:
+    with engine.begin() as conn:
+        conn.execute(text("SELECT pg_advisory_xact_lock(741205190)"))
+        required_tables = {"users", "orders", "bot_orders"}
+        if required_tables.issubset(inspect(conn).get_table_names()):
+            conn.execute(text("""
+                UPDATE users u
+                SET total_spent = (
+                    SELECT COALESCE(SUM(o.total), 0)
+                    FROM orders o
+                    WHERE o.user_id = u.id
+                      AND o.status IN ('paid', 'completed', 'paid_no_stock')
+                ) + (
+                    SELECT COALESCE(SUM(bo.amount), 0)
+                    FROM bot_orders bo
+                    WHERE bo.site_user_id = u.id
+                      AND bo.status IN ('new', 'paid', 'completed', 'paid_no_stock')
+                )
+            """))
+            conn.execute(text("""
+                UPDATE users
+                SET discount_percent = LEAST(10, FLOOR(total_spent / 1000))::INTEGER,
+                    referral_discount_used = CASE
+                        WHEN total_spent > 0 THEN TRUE
+                        ELSE referral_discount_used
+                    END
+            """))
+            conn.execute(text("""
+                CREATE UNIQUE INDEX IF NOT EXISTS ix_users_referral_code
+                ON users (referral_code)
+            """))
+            conn.execute(text("""
+                CREATE INDEX IF NOT EXISTS ix_users_referred_by
+                ON users (referred_by)
+            """))
+            conn.execute(text("""
+                DO $$
+                BEGIN
+                    IF NOT EXISTS (
+                        SELECT 1
+                        FROM pg_constraint
+                        WHERE conname = 'ck_users_discount_percent'
+                          AND conrelid = 'users'::regclass
+                    ) THEN
+                        ALTER TABLE users
+                        ADD CONSTRAINT ck_users_discount_percent
+                        CHECK (discount_percent >= 0 AND discount_percent <= 10);
+                    END IF;
+                END
+                $$;
+            """))
+            conn.execute(text("""
+                DO $$
+                BEGIN
+                    IF NOT EXISTS (
+                        SELECT 1
+                        FROM pg_constraint
+                        WHERE conname = 'ck_users_referral_commission_percent'
+                          AND conrelid = 'users'::regclass
+                    ) THEN
+                        ALTER TABLE users
+                        ADD CONSTRAINT ck_users_referral_commission_percent
+                        CHECK (
+                            referral_commission_percent >= 0
+                            AND referral_commission_percent <= 100
+                        );
+                    END IF;
+                END
+                $$;
+            """))
+except Exception:
+    logger.exception("User purchase statistics migration failed")
+
+try:
+    with engine.begin() as conn:
+        conn.execute(text("SELECT pg_advisory_xact_lock(741205190)"))
         conn.execute(text("""
             ALTER TABLE seo_pages
             ADD COLUMN IF NOT EXISTS h1 VARCHAR(255) NOT NULL DEFAULT '',
@@ -77,48 +182,6 @@ try:
             INSERT INTO global_promotions (campaign_key, starts_at)
             VALUES ('launch_week_15', now())
             ON CONFLICT (campaign_key) DO NOTHING
-        """))
-        conn.execute(text("""
-            ALTER TABLE users
-            ADD COLUMN IF NOT EXISTS discount_percent INTEGER NOT NULL DEFAULT 0,
-            ADD COLUMN IF NOT EXISTS total_spent NUMERIC(14, 2) NOT NULL DEFAULT 0,
-            ADD COLUMN IF NOT EXISTS referral_discount_used BOOLEAN NOT NULL DEFAULT FALSE,
-            ADD COLUMN IF NOT EXISTS referral_commission_percent NUMERIC(5, 2) NOT NULL DEFAULT 5.00,
-            ADD COLUMN IF NOT EXISTS is_support BOOLEAN NOT NULL DEFAULT FALSE,
-            ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0,
-            ADD COLUMN IF NOT EXISTS referral_code VARCHAR(32),
-            ADD COLUMN IF NOT EXISTS referred_by INTEGER REFERENCES users(id) ON DELETE SET NULL
-        """))
-        ensure_bot_order_site_user_id(conn)
-        conn.execute(text("""
-            UPDATE users u
-            SET total_spent = (
-                SELECT COALESCE(SUM(o.total), 0)
-                FROM orders o
-                WHERE o.user_id = u.id
-                  AND o.status IN ('paid', 'completed', 'paid_no_stock')
-            ) + (
-                SELECT COALESCE(SUM(bo.amount), 0)
-                FROM bot_orders bo
-                WHERE bo.site_user_id = u.id
-                  AND bo.status IN ('new', 'paid', 'completed', 'paid_no_stock')
-            )
-        """))
-        conn.execute(text("""
-            UPDATE users
-            SET discount_percent = LEAST(10, FLOOR(total_spent / 1000))::INTEGER,
-                referral_discount_used = CASE
-                    WHEN total_spent > 0 THEN TRUE
-                    ELSE referral_discount_used
-                END
-        """))
-        conn.execute(text("""
-            CREATE UNIQUE INDEX IF NOT EXISTS ix_users_referral_code
-            ON users (referral_code)
-        """))
-        conn.execute(text("""
-            CREATE INDEX IF NOT EXISTS ix_users_referred_by
-            ON users (referred_by)
         """))
         conn.execute(text("""
             ALTER TABLE emailer
@@ -150,41 +213,6 @@ try:
                     'Backend restarted before the campaign finished.'
                 )
             WHERE send_status = 'sending'
-        """))
-        conn.execute(text("""
-            DO $$
-            BEGIN
-                IF NOT EXISTS (
-                    SELECT 1
-                    FROM pg_constraint
-                    WHERE conname = 'ck_users_discount_percent'
-                      AND conrelid = 'users'::regclass
-                ) THEN
-                    ALTER TABLE users
-                    ADD CONSTRAINT ck_users_discount_percent
-                    CHECK (discount_percent >= 0 AND discount_percent <= 10);
-                END IF;
-            END
-            $$;
-        """))
-        conn.execute(text("""
-            DO $$
-            BEGIN
-                IF NOT EXISTS (
-                    SELECT 1
-                    FROM pg_constraint
-                    WHERE conname = 'ck_users_referral_commission_percent'
-                      AND conrelid = 'users'::regclass
-                ) THEN
-                    ALTER TABLE users
-                    ADD CONSTRAINT ck_users_referral_commission_percent
-                    CHECK (
-                        referral_commission_percent >= 0
-                        AND referral_commission_percent <= 100
-                    );
-                END IF;
-            END
-            $$;
         """))
         conn.execute(text("""
             ALTER TABLE order_items

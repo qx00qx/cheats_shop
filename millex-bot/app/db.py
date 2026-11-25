@@ -20,13 +20,6 @@ SessionMaker = async_sessionmaker(
 async def init_db() -> None:
     async with engine.begin() as conn:
         await conn.execute(text("SELECT pg_advisory_xact_lock(741205190)"))
-        tables = await conn.execute(text(
-            "SELECT to_regclass('balance_topups'), to_regclass('users')"
-        ))
-        if all(table is not None for table in tables.one()):
-            await conn.execute(text(
-                "LOCK TABLE balance_topups, users IN ACCESS EXCLUSIVE MODE"
-            ))
         await conn.run_sync(Base.metadata.create_all)
         await conn.execute(text("""
             ALTER TABLE keys
