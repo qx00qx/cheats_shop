@@ -15,6 +15,10 @@ import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import ProfilePage from "./pages/ProfilePage";
 import ReferralPage from "./pages/ReferralPage";
+import ReferralProgramPage from "./pages/ReferralProgramPage";
+import PartnershipPage from "./pages/PartnershipPage";
+import LoyaltyPage from "./pages/LoyaltyPage";
+import BonusesPage from "./pages/BonusesPage";
 import BalancePage from "./pages/BalancePage";
 import OrderHistoryPage from "./pages/OrderHistoryPage";
 import PaymentSuccessPage from "./pages/PaymentSuccessPage";
@@ -114,6 +118,14 @@ export default function App() {
             }
           />
           <Route
+            path="/profile/bonuses"
+            element={
+              <ProtectedRoute>
+                <BonusesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/profile/referrals"
             element={
               <ProtectedRoute>
@@ -121,6 +133,9 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+          <Route path="/referrals" element={<ReferralProgramPage />} />
+          <Route path="/partnership" element={<PartnershipPage />} />
+          <Route path="/loyalty" element={<LoyaltyPage />} />
           <Route
             path="/2fa"
             element={
