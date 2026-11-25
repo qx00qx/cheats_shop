@@ -13,6 +13,7 @@ from app import models
 from app.api.routes import accounting, auth, catalog, products, orders, payments, reviews, blog, emailer, accounts, admin, homepage, uploads, feature_categories, seo, referrals, bonuses
 from app.services.registration_rate_limit import check_registration_rate_limit, close_registration_rate_limiter
 from app.services.server_logging import configure_server_logging
+from app.services.schema_migrations import ensure_bot_order_site_user_id
 from app.storage import UPLOADS_DIR
 
 logger = logging.getLogger(__name__)
@@ -23,8 +24,8 @@ configure_server_logging()
 try:
     with engine.connect() as conn:
         print("Database connection successful")
-except Exception as e:
-    print(f"Database connection failed: {e}")
+except Exception:
+    logger.exception("Database connection failed")
 try:
     with engine.begin() as conn:
         conn.execute(text("SELECT pg_advisory_xact_lock(741205190)"))
@@ -88,6 +89,7 @@ try:
             ADD COLUMN IF NOT EXISTS referral_code VARCHAR(32),
             ADD COLUMN IF NOT EXISTS referred_by INTEGER REFERENCES users(id) ON DELETE SET NULL
         """))
+        ensure_bot_order_site_user_id(conn)
         conn.execute(text("""
             UPDATE users u
             SET total_spent = (
@@ -360,9 +362,9 @@ try:
                 ADD COLUMN IF NOT EXISTS seo_text TEXT,
                 ADD COLUMN IF NOT EXISTS seo_noindex BOOLEAN NOT NULL DEFAULT FALSE
             """))
-    print("Tables created successfully")
-except Exception as e:
-    print(f"Failed to create tables: {e}")
+    logger.info("Database schema initialized successfully")
+except Exception:
+    logger.exception("Database schema initialization failed")
 
 app = FastAPI(title=settings.APP_NAME, version="2.0")
 logger.info(
