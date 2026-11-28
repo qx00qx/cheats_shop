@@ -9,8 +9,8 @@ PROMOTION_CAMPAIGN_KEY = "launch_week_15"
 CHEAT_PROMOTION_DISCOUNT_PERCENT = 20
 CHEAT_PROMOTION_ENDS_AT = datetime(
     2026,
-    11,
-    15,
+    12,
+    1,
     0,
     0,
     tzinfo=timezone(timedelta(hours=3)),

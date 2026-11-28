@@ -1,22 +1,188 @@
 import logging
+import re
+from html import escape
+from urllib.parse import urlsplit
 
 from aiogram import Router, F
 from aiogram.fsm.context import FSMContext
-from aiogram.types import CallbackQuery, Message
+from aiogram.types import CallbackQuery, Message, ReplyParameters
 
 from app.db import SessionMaker
+from app.callbacks.instruction import InstructionCb
 from app.callbacks.order import OrderCb
+from app.config import settings
 from app.states.order import OrderSG
 from app.repositories.orders import (
     attach_manual_key_to_order,
+    get_missing_instruction_aliases,
     get_order_by_id,
     assign_key_to_order,
+    save_instruction_link_and_release_orders,
     set_order_status,
 )
 from app.repositories.promo_keys import get_free_key_by_alias
 
 router = Router()
 logger = logging.getLogger(__name__)
+
+INSTRUCTION_HOSTS = {
+    "millex.market",
+    "www.millex.market",
+    "millex.xyz",
+    "www.millex.xyz",
+}
+
+
+def normalize_instruction_link(value: str) -> str:
+    candidate = value.strip()
+    if not candidate or len(candidate) > 1000:
+        raise ValueError("Укажи ссылку на статью блога MILLEX.")
+
+    if candidate.startswith("/") and not candidate.startswith("//"):
+        parsed = urlsplit(candidate)
+    elif candidate.startswith(("http://", "https://")):
+        parsed = urlsplit(candidate)
+        if parsed.hostname not in INSTRUCTION_HOSTS:
+            raise ValueError("Ссылка должна вести на сайт MILLEX.")
+    else:
+        parsed = urlsplit(f"/{candidate.lstrip('/')}")
+
+    match = re.fullmatch(r"/blogs?/([a-zA-Z0-9_-]+)/?", parsed.path)
+    if not match or parsed.query or parsed.fragment:
+        raise ValueError("Формат ссылки: https://millex.market/blog/alias")
+    return f"/blog/{match.group(1)}"
+
+
+@router.callback_query(InstructionCb.filter())
+async def on_instruction_link_request(
+    callback: CallbackQuery,
+    callback_data: InstructionCb,
+    state: FSMContext,
+):
+    if callback.from_user.id not in settings.admin_id_set:
+        await callback.answer("Доступ только для администраторов.", show_alert=True)
+        return
+    if not isinstance(callback.message, Message):
+        await callback.answer("Сообщение недоступно.", show_alert=True)
+        return
+
+    try:
+        async with SessionMaker() as session:
+            aliases = await get_missing_instruction_aliases(
+                session,
+                source=callback_data.source,
+                order_id=callback_data.order_id,
+            )
+    except Exception:
+        logger.exception(
+            "Failed to get missing instruction aliases: source=%s order_id=%s",
+            callback_data.source,
+            callback_data.order_id,
+        )
+        await callback.answer("Не удалось загрузить заказ.", show_alert=True)
+        return
+
+    if not aliases:
+        await callback.answer(
+            "У этого заказа больше нет товаров без инструкции.",
+            show_alert=True,
+        )
+        return
+
+    await state.update_data(
+        instruction_source=callback_data.source,
+        instruction_order_id=callback_data.order_id,
+        instruction_aliases=aliases,
+    )
+    await state.set_state(OrderSG.wait_instruction_link)
+
+    if len(aliases) == 1:
+        prompt = (
+            f"Отправь ссылку на статью блога для товара "
+            f"<code>{escape(aliases[0])}</code> ответом на это сообщение."
+        )
+    else:
+        alias_list = "\n".join(
+            f"• <code>{escape(alias)}</code>" for alias in aliases
+        )
+        prompt = (
+            "В заказе несколько товаров без инструкции:\n"
+            f"{alias_list}\n\n"
+            "Отправь ответом одну строку в формате:\n"
+            "<code>alias | https://millex.market/blog/alias</code>"
+        )
+
+    await callback.message.answer(
+        prompt,
+        reply_parameters=ReplyParameters(message_id=callback.message.message_id),
+        parse_mode="HTML",
+    )
+    await callback.answer()
+
+
+@router.message(OrderSG.wait_instruction_link)
+async def on_instruction_link_input(message: Message, state: FSMContext):
+    if message.from_user.id not in settings.admin_id_set:
+        await state.clear()
+        await message.answer("Доступ только для администраторов.")
+        return
+
+    data = await state.get_data()
+    aliases = data.get("instruction_aliases", [])
+    value = (message.text or "").strip()
+    if not value:
+        await message.answer("Отправь ссылку обычным текстовым сообщением.")
+        return
+
+    if len(aliases) == 1:
+        item_alias = aliases[0]
+        raw_link = value
+    else:
+        if "|" not in value:
+            await message.answer("Формат: <code>alias | ссылка</code>")
+            return
+        item_alias, raw_link = (part.strip() for part in value.split("|", 1))
+        if item_alias not in aliases:
+            await message.answer("Этот alias не относится к заказу.")
+            return
+
+    try:
+        instruction_link = normalize_instruction_link(raw_link)
+    except ValueError as exc:
+        await message.answer(str(exc))
+        return
+
+    try:
+        async with SessionMaker() as session:
+            await save_instruction_link_and_release_orders(
+                session,
+                item_alias=item_alias,
+                instruction_link=instruction_link,
+            )
+    except ValueError as exc:
+        if str(exc) == "ITEM_NOT_FOUND":
+            await message.answer("Товар не найден в каталоге.")
+            await state.clear()
+            return
+        logger.exception("Unexpected instruction-link validation error")
+        await message.answer("Не удалось сохранить ссылку. Попробуй ещё раз.")
+        return
+    except Exception:
+        logger.exception(
+            "Failed to save instruction link for item_alias=%s",
+            item_alias,
+        )
+        await message.answer(
+            "Не удалось сохранить ссылку. Проверь логи бота и попробуй ещё раз."
+        )
+        return
+
+    await message.answer(
+        f"✅ Ссылка сохранена для <code>{escape(item_alias)}</code>. "
+        "Ожидающие заказы готовы к автоматической отправке ключа и инструкции.",
+        parse_mode="HTML",
+    )
+    await state.clear()
 
 
 @router.callback_query(OrderCb.filter(F.action == "manual"))

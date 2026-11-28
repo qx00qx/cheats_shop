@@ -1,6 +1,7 @@
 import asyncio
 
 from app.config import settings
+from app.callbacks.instruction import InstructionCb
 from app.services.notifications import (
     notify_balance_topup,
     notify_balance_topup_request,
@@ -144,6 +145,8 @@ def test_missing_instruction_notification_asks_admin_to_add_link(monkeypatch):
     bot = FakeBot()
 
     sent = asyncio.run(notify_missing_instruction(bot, {
+        "id": 13,
+        "source": "catalog",
         "external_order_id": 73143,
         "product": "Test cheat",
         "item_alias": "test-cheat",
@@ -154,5 +157,11 @@ def test_missing_instruction_notification_asks_admin_to_add_link(monkeypatch):
     assert "Для покупки нужна инструкция" in message
     assert "#73143" in message
     assert "test-cheat" in message
-    assert "Ссылка на инструкцию в блоге" in message
+    keyboard = bot.messages[0][2]["reply_markup"]
+    callback = InstructionCb.unpack(
+        keyboard.inline_keyboard[0][0].callback_data
+    )
+    assert keyboard.inline_keyboard[0][0].text == "🔗 Ввести ссылку на инструкцию"
+    assert callback.source == "catalog"
+    assert callback.order_id == 13
     assert "ключ и инструкция" in message

@@ -15,14 +15,14 @@ from app.services.user_discount import (
 )
 
 
-def test_cheat_promotion_ends_after_november_14_in_moscow():
+def test_cheat_promotion_ends_after_november_30_in_moscow():
     starts_at = datetime(2026, 11, 5, 10, 0, tzinfo=timezone.utc)
     _, ends_at = promotion_window(starts_at)
     assert ends_at == CHEAT_PROMOTION_ENDS_AT
     assert ends_at.astimezone(timezone.utc) == datetime(
         2026,
         11,
-        14,
+        30,
         21,
         0,
         tzinfo=timezone.utc,

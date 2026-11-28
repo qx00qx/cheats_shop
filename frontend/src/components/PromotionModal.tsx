@@ -74,14 +74,14 @@ export default function PromotionModal() {
         >
           ×
         </button>
-        <span className="home-promo-kicker">Только до 14 ноября!</span>
+        <span className="home-promo-kicker">Только до 30 ноября!</span>
         <div className="home-promo-value">−{promotion.discount_percent}%</div>
-        <h2 id="home-promo-title">−20% В ЧЁРНУЮ ПЯТНИЦУ ДЛЯ ВСЕХ!</h2>
+        <h2 id="home-promo-title">−20% ДЛЯ ВСЕХ!</h2>
         <p>
           Скидка действует на ВСЁ, включая аккаунты! Твоя накопительная скидка сохраняется и
           продолжит расти, но применится уже после окончания акции.
         </p>
-        <span className="home-promo-until">до 14.11.2026</span>
+        <span className="home-promo-until">до 30.11.2026</span>
         <Link to="/catalog" className="home-promo-action" onClick={dismiss}>
           Выбрать товар
         </Link>

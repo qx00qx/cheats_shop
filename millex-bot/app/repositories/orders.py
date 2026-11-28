@@ -130,6 +130,113 @@ async def mark_instruction_notification_sent(
     await session.commit()
 
 
+async def get_missing_instruction_aliases(
+    session: AsyncSession,
+    *,
+    source: str,
+    order_id: int,
+) -> list[str]:
+    if source == "catalog":
+        result = await session.execute(
+            text("""
+                SELECT bot_orders.item_alias
+                FROM bot_orders
+                LEFT JOIN items ON items.alias = bot_orders.item_alias
+                WHERE bot_orders.id = :id
+                  AND bot_orders.status IN ('awaiting_instruction', 'completed')
+                  AND bot_orders.key_value IS NOT NULL
+                  AND NULLIF(BTRIM(items.instruction_link), '') IS NULL
+            """),
+            {"id": order_id},
+        )
+    elif source == "store":
+        result = await session.execute(
+            text("""
+                SELECT DISTINCT p.slug
+                FROM orders o
+                JOIN order_items oi ON oi.order_id = o.id
+                JOIN products p ON p.id = oi.product_id
+                LEFT JOIN items ON items.alias = p.slug
+                WHERE o.id = :id
+                  AND o.status IN ('awaiting_instruction', 'completed')
+                  AND o.key_value IS NOT NULL
+                  AND NULLIF(BTRIM(items.instruction_link), '') IS NULL
+                ORDER BY p.slug
+            """),
+            {"id": order_id},
+        )
+    else:
+        raise ValueError(f"Unknown instruction notification source: {source}")
+
+    return [alias for alias in result.scalars().all() if alias]
+
+
+async def save_instruction_link_and_release_orders(
+    session: AsyncSession,
+    *,
+    item_alias: str,
+    instruction_link: str,
+) -> None:
+    updated_alias = await session.scalar(
+        text("""
+            UPDATE items
+            SET instruction_link = :instruction_link
+            WHERE alias = :item_alias
+            RETURNING alias
+        """),
+        {"item_alias": item_alias, "instruction_link": instruction_link},
+    )
+    if updated_alias is None:
+        raise ValueError("ITEM_NOT_FOUND")
+
+    await session.execute(
+        text("""
+            UPDATE bot_orders
+            SET status = 'completed',
+                updated_at = now()
+            WHERE item_alias = :item_alias
+              AND status = 'awaiting_instruction'
+              AND key_value IS NOT NULL
+        """),
+        {"item_alias": item_alias},
+    )
+    await session.execute(
+        text("""
+            UPDATE orders o
+            SET status = 'completed',
+                completed_at = now(),
+                key_id = (
+                    SELECT oi.key_id
+                    FROM order_items oi
+                    WHERE oi.order_id = o.id
+                      AND oi.key_id IS NOT NULL
+                    ORDER BY oi.id
+                    LIMIT 1
+                ),
+                key_value = (
+                    SELECT string_agg(oi.key_value, E'\\n\\n' ORDER BY oi.id)
+                    FROM order_items oi
+                    WHERE oi.order_id = o.id
+                      AND oi.key_value IS NOT NULL
+                )
+            WHERE o.status = 'awaiting_instruction'
+              AND o.key_value IS NOT NULL
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM order_items oi
+                  JOIN products p ON p.id = oi.product_id
+                  LEFT JOIN items i ON i.alias = p.slug
+                  WHERE oi.order_id = o.id
+                    AND (
+                        oi.delivered_qty < oi.qty
+                        OR NULLIF(BTRIM(i.instruction_link), '') IS NULL
+                    )
+              )
+        """)
+    )
+    await session.commit()
+
+
 async def list_pending_guest_payment_notifications(
     session: AsyncSession,
     *,

@@ -1,6 +1,9 @@
 # app/services/notifications.py
 from html import escape
 from aiogram import Bot
+from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+
+from app.callbacks.instruction import InstructionCb
 from app.config import settings
 from app.keyboards.order import sale_keyboard
 
@@ -43,13 +46,25 @@ async def notify_missing_instruction(bot: Bot, order: dict) -> bool:
         f"Заказ: <code>#{order['external_order_id']}</code>\n"
         f"Товар: {escape(order['product'] or '-')}\n"
         f"Alias: <code>{escape(order['item_alias'] or '-')}</code>\n\n"
-        "Добавь ссылку в админке: «Читы каталога» → «Изменить» → "
-        "«Ссылка на инструкцию в блоге». После сохранения клиенту автоматически "
-        "отправятся ключ и инструкция."
+        "Нажми кнопку и отправь ссылку на статью блога ответом на сообщение. "
+        "После сохранения клиенту автоматически отправятся ключ и инструкция."
     )
 
     for admin_id in admin_ids:
-        await bot.send_message(admin_id, text, parse_mode="HTML")
+        await bot.send_message(
+            admin_id,
+            text,
+            reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
+                InlineKeyboardButton(
+                    text="🔗 Ввести ссылку на инструкцию",
+                    callback_data=InstructionCb(
+                        source=order["source"],
+                        order_id=order["id"],
+                    ).pack(),
+                )
+            ]]),
+            parse_mode="HTML",
+        )
 
     return True
 
