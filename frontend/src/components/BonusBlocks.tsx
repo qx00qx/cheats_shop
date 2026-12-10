@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { PointerEvent, ReactNode } from "react";
 
 type Stat = {
   value: string;
@@ -17,6 +17,23 @@ type HeroEvent = {
   text: string;
   reward: string;
 };
+
+function handleVisualPointerMove(event: PointerEvent<HTMLDivElement>) {
+  if (event.pointerType === "touch") return;
+
+  const bounds = event.currentTarget.getBoundingClientRect();
+  if (!bounds.width || !bounds.height) return;
+
+  const x = (event.clientX - bounds.left) / bounds.width;
+  const y = (event.clientY - bounds.top) / bounds.height;
+  event.currentTarget.style.setProperty("--bonus-tilt-x", `${(0.5 - y) * 8}deg`);
+  event.currentTarget.style.setProperty("--bonus-tilt-y", `${(x - 0.5) * 12}deg`);
+}
+
+function resetVisualTilt(event: PointerEvent<HTMLDivElement>) {
+  event.currentTarget.style.setProperty("--bonus-tilt-x", "0deg");
+  event.currentTarget.style.setProperty("--bonus-tilt-y", "0deg");
+}
 
 export function BonusHero({
   kicker,
@@ -41,7 +58,13 @@ export function BonusHero({
         <p className="bonus-hero__lead">{lead}</p>
         <div className="bonus-hero__actions">{actions}</div>
       </div>
-      {visual}
+      <div
+        className="bonus-hero__visual"
+        onPointerMove={handleVisualPointerMove}
+        onPointerLeave={resetVisualTilt}
+      >
+        {visual}
+      </div>
       <div className="bonus-hero__stats">
         {stats.map((stat) => (
           <div key={stat.label}>

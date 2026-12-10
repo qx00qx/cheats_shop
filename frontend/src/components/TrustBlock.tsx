@@ -56,7 +56,7 @@ export default function TrustBlock() {
           <div className="trust-block__feature-icon" aria-hidden="true">☆</div>
           <a
             className="trust-block__action"
-            href="https://t.me/Millex"
+            href="https://t.me/magiccheat"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -76,7 +76,7 @@ export default function TrustBlock() {
                 <path d="M8 26v-4a16 16 0 0 1 32 0v4" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
                 <path d="M8 25h5v11h-2a3 3 0 0 1-3-3v-8Zm32 0h-5v11h2a3 3 0 0 0 3-3v-8Z" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
                 <path d="M35 37a7 7 0 0 1-7 5h-4" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-                <circle cx="21" cy="42" r="2" fill="#00e98a" />
+                <circle cx="21" cy="42" r="2" fill="#d49a7b" />
               </svg>
             </div>
             <Link className="trust-block__action" to="/catalog">
@@ -119,7 +119,7 @@ export default function TrustBlock() {
           </div>
           <a
             className="trust-block__action"
-            href="https://discord.gg/millex"
+            href="https://t.me/magiccheat"
             target="_blank"
             rel="noopener noreferrer"
           >

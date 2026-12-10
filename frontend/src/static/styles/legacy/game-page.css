@@ -22,7 +22,7 @@
 }
 
 .game-page__breadcrumbs a:hover {
-  color: #10f2b3;
+  color: #d49a7b;
 }
 
 .game-page__breadcrumbs__separator {
@@ -41,7 +41,7 @@
   position: relative;
   overflow: hidden;
   border-radius: 1.5rem;
-  background: linear-gradient(90deg, #0a0a0a 0%, #0d1410 50%, #0a0a0a 100%);
+  background: linear-gradient(90deg, #0a0a0a 0%, #17191b 50%, #0a0a0a 100%);
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
   height: 400px;
 }
@@ -68,10 +68,10 @@
 .game-hero-badge {
   display: inline-block;
   padding: 0.5rem 1rem;
-  background-color: rgba(0, 255, 140, 0.1);
-  border: 1px solid rgba(0, 255, 140, 0.3);
+  background-color: rgba(212, 154, 123, 0.1);
+  border: 1px solid rgba(212, 154, 123, 0.3);
   border-radius: 0.5rem;
-  color: #00ff8c;
+  color: #d49a7b;
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -119,7 +119,7 @@
 }
 
 .game-hero-icon {
-  color: #00ff8c;
+  color: #d49a7b;
   width: 20px;
   height: 20px;
   flex-shrink: 0;
@@ -215,7 +215,7 @@
   color: rgba(244, 248, 246, 0.86);
   font-size: 11px;
   line-height: 1.2;
-  background: rgba(5, 13, 10, 0.62);
+  background: rgba(24, 26, 28, 0.62);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 5px;
 }
@@ -229,7 +229,7 @@
   color: rgba(255, 255, 255, 0.08);
   white-space: nowrap;
   line-height: 1;
-  text-shadow: 0 0 80px rgba(0, 255, 140, 0.3), 0 0 120px rgba(0, 255, 140, 0.2);
+  text-shadow: 0 0 80px rgba(212, 154, 123, 0.3), 0 0 120px rgba(212, 154, 123, 0.2);
 }
 
 @media (min-width: 768px) {
@@ -325,7 +325,7 @@
 }
 
 .product-card {
-  background-color: #111111;
+  background-color: #1a1b1c;
   border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 0.5rem;
   overflow: hidden;
@@ -337,7 +337,7 @@
 }
 
 .product-card:hover {
-  border-color: rgba(0, 255, 140, 0.3);
+  border-color: rgba(212, 154, 123, 0.3);
 }
 
 .product-image-wrapper {
@@ -360,7 +360,7 @@
 .product-image-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, #111111, transparent, transparent);
+  background: linear-gradient(to top, #1a1b1c, transparent, transparent);
   opacity: 0.6;
 }
 
@@ -390,8 +390,8 @@
 
 .product-badge.undetected {
   background-color: rgba(0, 40, 24, 0.78);
-  color: #00ff8c;
-  border: 1px solid rgba(0, 255, 140, 0.55);
+  color: #d49a7b;
+  border: 1px solid rgba(212, 154, 123, 0.55);
 }
 
 .product-badge.on-update {
@@ -466,7 +466,7 @@
 }
 
 .product-card:hover .product-title {
-  color: #00ff8c;
+  color: #d49a7b;
 }
 
 .product-game {
@@ -487,14 +487,14 @@
 
 .product-tag {
   padding: 0.125rem 0.375rem;
-  background-color: rgba(0, 255, 140, 0.1);
+  background-color: rgba(212, 154, 123, 0.1);
   border-radius: 0.25rem;
   font-size: 0.5625rem;
   font-weight: 700;
-  color: #00ff8c;
+  color: #d49a7b;
   text-transform: uppercase;
   letter-spacing: -0.025em;
-  border: 1px solid rgba(0, 255, 140, 0.2);
+  border: 1px solid rgba(212, 154, 123, 0.2);
 }
 
 .product-tag.more {
@@ -523,11 +523,11 @@
 }
 
 .product-price-value {
-  color: #00ff8c;
+  color: #d49a7b;
   font-weight: 900;
   font-size: 0.875rem;
   line-height: 1;
-  text-shadow: 0 0 15px rgba(0, 255, 140, 0.6), 0 0 30px rgba(0, 255, 140, 0.3);
+  text-shadow: 0 0 15px rgba(212, 154, 123, 0.6), 0 0 30px rgba(212, 154, 123, 0.3);
 }
 
 .product-button {
@@ -543,7 +543,7 @@
 }
 
 .product-button:hover {
-  background-color: #00ff8c;
+  background-color: #d49a7b;
   color: #000000;
 }
 
@@ -569,7 +569,7 @@
 
 .search-input {
   width: 100%;
-  background-color: #111111;
+  background-color: #1a1b1c;
   border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 1rem;
   padding: 1.5rem 1.5rem 1.5rem 4rem;
@@ -581,11 +581,11 @@
 }
 
 .search-input:focus {
-  border-color: rgba(0, 255, 140, 0.3);
+  border-color: rgba(212, 154, 123, 0.3);
 }
 
 .search-input:focus + .search-icon {
-  color: #00ff8c;
+  color: #d49a7b;
 }
 
 .search-input::placeholder {
@@ -724,7 +724,7 @@
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 0.85rem;
-  background: #0d0f0e;
+  background: #17191b;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -733,8 +733,8 @@
 }
 
 .catalog-faq__item.is-open {
-  border-color: rgba(0, 255, 148, 0.35);
-  box-shadow: 0 0 20px rgba(0, 255, 148, 0.12);
+  border-color: rgba(212, 154, 123, 0.35);
+  box-shadow: 0 0 20px rgba(212, 154, 123, 0.12);
 }
 
 .catalog-faq__question {
@@ -755,7 +755,7 @@
 }
 
 .catalog-faq__item.is-open .catalog-faq__question {
-  color: #00ff94;
+  color: #d49a7b;
 }
 
 .catalog-faq__arrow {
@@ -766,7 +766,7 @@
 
 .catalog-faq__item.is-open .catalog-faq__arrow {
   transform: rotate(90deg);
-  color: #00ff94;
+  color: #d49a7b;
 }
 
 .catalog-faq__answer {
@@ -842,15 +842,15 @@
   max-width: 15.5rem;
   padding: 0.85rem 1.6rem;
   border-radius: 999px;
-  border: 1px solid rgba(0, 255, 148, 0.45);
-  background: rgba(0, 255, 148, 0.08);
-  color: #00ff94;
+  border: 1px solid rgba(212, 154, 123, 0.45);
+  background: rgba(212, 154, 123, 0.08);
+  color: #d49a7b;
   font-size: 0.82rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   text-decoration: none;
-  box-shadow: 0 0 18px rgba(0, 255, 148, 0.1);
+  box-shadow: 0 0 18px rgba(212, 154, 123, 0.1);
   transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -860,10 +860,10 @@
 }
 
 .catalog-faq__blog-btn:hover {
-  border-color: rgba(0, 255, 148, 0.7);
-  background: rgba(0, 255, 148, 0.14);
+  border-color: rgba(212, 154, 123, 0.7);
+  background: rgba(212, 154, 123, 0.14);
   color: #fff;
-  box-shadow: 0 0 22px rgba(0, 255, 148, 0.2);
+  box-shadow: 0 0 22px rgba(212, 154, 123, 0.2);
 }
 
 .catalog-faq__blog-btn:hover svg {

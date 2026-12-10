@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 
-const TELEGRAM_URL = "https://t.me/Millex";
+const TELEGRAM_URL = "https://t.me/magiccheat";
 const VISIBLE_UNTIL_KEY = "contact-promo-visible-until";
 const DISMISSED_KEY = "contact-promo-dismissed";
 const DISPLAY_DURATION_MS = 5 * 60 * 1000;
@@ -49,7 +49,10 @@ export default function ContactPromoBanner() {
   }, []);
 
   const isExcludedPage =
-    pathname.startsWith("/asdnrwe") || pathname === "/login" || pathname === "/register";
+    pathname === "/" ||
+    pathname.startsWith("/asdnrwe") ||
+    pathname === "/login" ||
+    pathname === "/register";
 
   if (!isVisible || isDismissed || isExcludedPage) {
     return null;
@@ -64,8 +67,8 @@ export default function ContactPromoBanner() {
         </svg>
       </span>
       <p className="contact-promo__message">
-        Кусается комиссия или нету нужного метода? Напишите администратору:{" "}
-        <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">@Millex</a>
+        Нужен другой способ оплаты? Напишите нам:{" "}
+        <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">Telegram-консультант</a>
       </p>
       <a
         className="contact-promo__button"

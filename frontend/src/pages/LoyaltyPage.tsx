@@ -57,13 +57,13 @@ export default function LoyaltyPage() {
       <Seo
         pageKey="loyalty"
         title="Накопительная скидка"
-        description="Каждые 1 000 ₽ покупок в Millex добавляют 1% к накопительной скидке. Максимум 10% при тратах от 10 000 ₽."
+        description="Каждые 1 000 ₽ покупок добавляют 1% к накопительной скидке. Максимум 10% при тратах от 10 000 ₽."
         canonicalPath="/loyalty"
       />
 
       <BonusHero
-        kicker="Millex loyalty"
-        title={<>Больше покупок.<br /><span>Больше скидка</span></>}
+        kicker="MAGICCHEAT loyalty"
+        title={<>Покупайте чаще.<br /><span>Экономьте больше</span></>}
         lead="Каждые 1 000 ₽, потраченные на заказы, добавляют 1% к вашей скидке. Она растёт до 10% и автоматически применяется к новым покупкам."
         actions={(
           <>
@@ -122,7 +122,7 @@ export default function LoyaltyPage() {
             <article className="loyalty-level" key={level.name}>
               <div className="loyalty-level__top">
                 <span>{level.number}</span>
-                <span className="loyalty-level__mark" aria-hidden="true">◆</span>
+                <span className="loyalty-level__mark" aria-hidden="true">↗</span>
               </div>
               <h3>{level.name}</h3>
               <p>{level.threshold}</p>

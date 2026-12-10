@@ -12,42 +12,42 @@ import {
 const mediaSteps = [
   {
     number: "01",
-    title: "Напиши в @millex",
-    text: "Отправь нам сообщение в Telegram и расскажи, что хочешь создавать контент вместе с Millex.",
+    title: "Оставь заявку",
+    text: "Напиши в Telegram и кратко опиши канал, площадку и формат контента.",
   },
   {
     number: "02",
-    title: "Покажи свои работы",
-    text: "Укажи ссылку на канал или соцсети и добавь примеры работ. Мы свяжемся с каждым кандидатом.",
+    title: "Покажи контент",
+    text: "Пришли ссылку на канал и примеры публикаций, чтобы мы оценили тематику и формат.",
   },
   {
     number: "03",
-    title: "Создавай и зарабатывай",
-    text: "Получай ключи для записи видео, оплату за просмотры на YouTube и привилегии участника медиа-команды.",
+    title: "Согласуй условия",
+    text: "До публикации мы подтвердим продукт, требования к материалу и порядок расчёта вознаграждения.",
   },
 ];
 
 const mediaEvents = [
-  { number: "01", title: "Ключи для записи видео", text: "Продукты Millex для твоего контента", reward: "0 ₽" },
-  { number: "02", title: "Скидка на весь каталог", text: "Персональная выгода для участников", reward: "25%" },
-  { number: "03", title: "Выделение в Telegram", text: "Кастомная роль в нашем чате", reward: "Роль" },
+  { number: "01", title: "Ключи для обзора", text: "Для подготовки контента", reward: "Бесплатно" },
+  { number: "02", title: "Скидка на каталог", text: "Для участников медиа-программы", reward: "25%" },
+  { number: "03", title: "Роль в Telegram", text: "Отметка в сообществе MAGICCHEAT", reward: "Роль" },
 ];
 
 const applicationDetails = [
   {
     number: "01",
-    title: "Личное сообщение",
-    text: "Напиши нам в Telegram: @millex. Расскажи, почему хочешь вступить в медиа-команду Millex.",
+    title: "Напиши нам",
+    text: "Расскажи в Telegram, почему хочешь вступить в медиа-программу MAGICCHEAT.",
   },
   {
     number: "02",
-    title: "Канал или соцсети",
-    text: "Добавь ссылку на свой YouTube-канал или другую площадку, где публикуешь контент.",
+    title: "Поделись каналом",
+    text: "Добавь ссылку на YouTube-канал или другую площадку, где публикуешь контент.",
   },
   {
     number: "03",
-    title: "Примеры работ",
-    text: "Покажи несколько своих материалов. Мы посмотрим заявку и свяжемся с каждым кандидатом.",
+    title: "Покажи примеры",
+    text: "Пришли несколько своих материалов. Мы рассмотрим заявку и свяжемся с тобой.",
   },
 ];
 
@@ -61,8 +61,8 @@ const priorityGames = [
 ];
 
 const applicationLink = (
-  <a href="https://t.me/millex" target="_blank" rel="noreferrer" className="bonus-text-link">
-    Подать заявку в @millex <span aria-hidden="true">↗</span>
+  <a href="https://t.me/magiccheat" target="_blank" rel="noreferrer" className="bonus-text-link">
+    Подать заявку <span aria-hidden="true">↗</span>
   </a>
 );
 
@@ -72,17 +72,17 @@ export default function PartnershipPage() {
       <Seo
         pageKey="partnership"
         title="Партнёрство и медиа-команда"
-        description="Вступай в медиа-команду Millex: бесплатные ключи для видео, оплата от 750 до 1 000 ₽ за 1 000 просмотров на YouTube и скидка 25%."
+        description="Медиа-программа MAGICCHEAT: продукты для записи контента, вознаграждение за просмотры и скидка на цифровые предложения."
         canonicalPath="/partnership"
       />
 
       <BonusHero
-        kicker="Millex media team"
-        title={<>Медиа-команда<br /><span>Millex</span></>}
-        lead="Создавай контент о любимых играх вместе с Millex. Мы даём продукты для записи видео, платим за просмотры и открываем особые привилегии для авторов."
+        kicker="MAGICCHEAT media team"
+        title={<>Медиа-программа<br /><span>MAGICCHEAT</span></>}
+        lead="Создавай контент о любимых играх вместе с MAGICCHEAT. Мы предоставляем продукты для записи видео и вознаграждение за просмотры."
         actions={(
           <>
-            <a href="https://t.me/millex" target="_blank" rel="noreferrer" className="catalog-hero-button">
+            <a href="https://t.me/magiccheat" target="_blank" rel="noreferrer" className="catalog-hero-button">
               Подать заявку <span aria-hidden="true">↗</span>
             </a>
             <a href="#media-team" className="bonus-button btn-ghost">Что мы предлагаем</a>
@@ -96,13 +96,13 @@ export default function PartnershipPage() {
             rate="750–1 000 ₽"
             rateText={<>за каждые 1 000 просмотров<br />на YouTube</>}
             events={mediaEvents}
-            ariaLabel="Условия для медиа-команды Millex"
+            ariaLabel="Условия для медиа-программы MAGICCHEAT"
           />
         )}
         stats={[
           { value: "750–1 000 ₽", label: "за 1 000 просмотров на YouTube" },
           { value: "Ключи", label: "бесплатно для записи видео" },
-          { value: "25%", label: "скидка на весь каталог Millex" },
+          { value: "25%", label: "скидка на весь каталог MAGICCHEAT" },
         ]}
       />
 
@@ -119,28 +119,28 @@ export default function PartnershipPage() {
         <BonusSectionHeading
           kicker="Что мы предлагаем"
           title="Условия для авторов"
-          description="Поддержка для твоего контента и выгода как для участника команды Millex."
+          description="Поддержка для твоего контента и дополнительные условия для авторов."
         />
         <div className="bonus-program-grid">
           <BonusProgramCard
             accent
             label="Доход и продукты"
             title="Зарабатывай на своём контенте"
-            text="Записывай видео о продуктах Millex и получай оплату за просмотры на YouTube."
+            text="Записывай видео о продуктах MAGICCHEAT и получай оплату за просмотры на YouTube."
             highlight={<><strong>750–1 000 ₽</strong><span>за каждые 1 000 просмотров<br />на YouTube</span></>}
             items={[
               "Бесплатные ключи на продукты для записи видео",
-              "Оплата от 750 до 1 000 ₽ за каждую 1 000 просмотров на YouTube",
+              "Оплата от 750 до 1 000 ₽ за каждые 1 000 просмотров на YouTube",
             ]}
             link={applicationLink}
           />
           <BonusProgramCard
             label="Привилегии команды"
-            title="Больше выгоды с Millex"
-            text="Участники медиа-команды получают постоянную скидку и особое выделение в сообществе."
-            highlight={<><strong>25%</strong><span>скидка на весь каталог<br />Millex</span></>}
+            title="Дополнительные условия"
+            text="Участники медиа-программы получают постоянную скидку и выделение в сообществе."
+            highlight={<><strong>25%</strong><span>скидка на весь каталог<br />MAGICCHEAT</span></>}
             items={[
-              "Скидка 25% на весь каталог Millex",
+              "Скидка 25% на весь каталог MAGICCHEAT",
               "Кастомная роль с выделением в нашем Telegram-чате",
             ]}
             link={(
@@ -169,12 +169,12 @@ export default function PartnershipPage() {
       </section>
 
       <BonusBottomCta
-        kicker="Millex media"
+        kicker="MAGICCHEAT media"
         title={<>Создавай контент.<br />Зарабатывай на том, что любишь.</>}
         text="Отправь ссылку на канал и примеры работ — мы рассмотрим заявку и свяжемся с тобой."
         action={(
-          <a href="https://t.me/millex" target="_blank" rel="noreferrer" className="catalog-hero-button">
-            Написать @millex <span aria-hidden="true">↗</span>
+          <a href="https://t.me/magiccheat" target="_blank" rel="noreferrer" className="catalog-hero-button">
+            Написать в Telegram <span aria-hidden="true">↗</span>
           </a>
         )}
       />

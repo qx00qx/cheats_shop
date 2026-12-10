@@ -81,7 +81,7 @@ export default function PromotionModal() {
           Скидка действует на ВСЁ, включая аккаунты! Твоя накопительная скидка сохраняется и
           продолжит расти, но применится уже после окончания акции.
         </p>
-        <span className="home-promo-until">до 30.11.2026</span>
+        <span className="home-promo-until">Р Т'Р С• 30.11.2026</span>
         <Link to="/catalog" className="home-promo-action" onClick={dismiss}>
           Выбрать товар
         </Link>

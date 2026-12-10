@@ -98,7 +98,7 @@ export default function RecentPurchaseToast() {
         <strong className="recent-purchase-toast__product">{purchase.product}</strong>
         <span className="recent-purchase-toast__details">
           {purchase.email}
-          <span aria-hidden="true"> · </span>
+          <span aria-hidden="true"> Р'В· </span>
           {formatPurchaseAge(purchase.created_at)}
         </span>
       </div>

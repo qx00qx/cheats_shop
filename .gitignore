@@ -30,3 +30,6 @@ frontend/public/uploads/*
 
 # Docker volumes
 pgdata/
+
+# Database dumps may contain production data
+*.dump

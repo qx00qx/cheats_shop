@@ -1,7 +1,3 @@
-/* Шрифты из старого проекта */
-@import './fonts.css';
-@import './local-fonts.css';
-
 /* Основные стили */
 @import './variables.css';
 @import './base.css';
@@ -15,6 +11,7 @@
 @import './components/ItemPage.css';
 @import './components/forms.css';
 @import './components/support-modal.css';
+@import './components/demo-mode.css';
 
 /* Страница продукта */
 @import './product/layout.css';
@@ -31,6 +28,7 @@
 @import './pages/status.css';
 @import './pages/profile.css';
 @import './pages/bonuses.css';
+@import './pages/ranks.css';
 
 /* Homepage styles */
 @import './homepage.css';
@@ -48,3 +46,9 @@
 @import './legacy/product-details.css';
 @import './legacy/add.css';
 @import './responsive.css';
+
+/* MAGICCHEAT design language */
+@import './noir.css';
+@import './maison-noir.css';
+@import './magic-system.css';
+@import './font-system.css';

@@ -29,16 +29,16 @@ def test_send_email_uses_ses_v2_and_keeps_recipients_individual(monkeypatch):
 
     message_id = amazon_ses.send_email(
         subject="Campaign",
-        from_email="news@millex.market",
+        from_email="news@magiccheat.market",
         to_email="user@example.com",
         body_html="<h1>Hello</h1>",
-        cc_email="archive@millex.market",
+        cc_email="archive@magiccheat.market",
     )
 
     assert message_id == "ses-message-id"
     assert request_data["Destination"] == {
         "ToAddresses": ["user@example.com"],
-        "CcAddresses": ["archive@millex.market"],
+        "CcAddresses": ["archive@magiccheat.market"],
     }
     assert request_data["Content"]["Simple"]["Subject"] == {
         "Data": "Campaign",
@@ -56,7 +56,7 @@ def test_send_email_rejects_incomplete_credentials(monkeypatch):
     with pytest.raises(amazon_ses.AmazonSESConfigurationError, match="Both AMAZON_SES"):
         amazon_ses.send_email(
             subject="Campaign",
-            from_email="news@millex.market",
+            from_email="news@magiccheat.market",
             to_email="user@example.com",
             body_html="<p>Hello</p>",
         )

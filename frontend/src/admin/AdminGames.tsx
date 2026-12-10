@@ -371,7 +371,7 @@ export default function AdminGames() {
           )}
         </div>
         <label>
-          <span style={{ display: "block", marginBottom: 6 }}>Порядок</span>
+          <span style={{ display: "block", marginBottom: 6 }}>РџРѕСЂСЏРґРѕРє</span>
           <input
             type="number"
             min={0}

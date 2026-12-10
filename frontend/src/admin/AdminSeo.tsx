@@ -152,7 +152,7 @@ export default function AdminSeo() {
         Пустые поля сохраняют значения по умолчанию страницы.
       </p>
       {error && <p role="alert" style={{ color: "#ff8a8a" }}>{error}</p>}
-      {success && <p role="status" style={{ color: "#00ffa3" }}>{success}</p>}
+      {success && <p role="status" style={{ color: "#d49a7b" }}>{success}</p>}
       <form
         onSubmit={saveSettings}
         style={{
@@ -212,7 +212,7 @@ export default function AdminSeo() {
           личных, платёжных и административных страниц noindex задан принудительно.
         </p>
         {pageError && <p role="alert" style={{ color: "#ff8a8a" }}>{pageError}</p>}
-        {pageSuccess && <p role="status" style={{ color: "#00ffa3" }}>{pageSuccess}</p>}
+        {pageSuccess && <p role="status" style={{ color: "#d49a7b" }}>{pageSuccess}</p>}
         {pagesLoading ? (
           <p className="muted" role="status">Загрузка страниц...</p>
         ) : selectedPage ? (

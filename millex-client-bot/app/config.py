@@ -15,7 +15,7 @@ def load_settings() -> Settings:
     if not bot_token:
         raise ValueError("BOT_TOKEN is required to start the client bot")
 
-    mini_app_url = os.environ.get("MINI_APP_URL", "https://millex.market").strip()
+    mini_app_url = os.environ.get("MINI_APP_URL", "https://2.153.249.191/").strip()
     parsed_url = urlparse(mini_app_url)
     if parsed_url.scheme != "https" or not parsed_url.netloc:
         raise ValueError("MINI_APP_URL must be a valid HTTPS URL")

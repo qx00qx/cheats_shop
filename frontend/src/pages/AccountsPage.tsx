@@ -7,6 +7,9 @@ import Seo from "../components/Seo";
 import { SeoHeading, SeoTextBlock } from "../components/SeoPageContent";
 import { getMockItemSales } from "../utils/itemSalesMock";
 import { applyDiscount } from "../utils/cheatPromotion";
+import { isBackendUnavailable } from "../utils/backendAvailability";
+import { getDemoAccounts } from "../utils/demoCatalog";
+import DemoModeNotice from "../components/DemoModeNotice";
 
 type Account = {
   id: number;
@@ -19,6 +22,7 @@ type Account = {
   type: string;
   game_key: string;
   game_name: string;
+  isDemo?: boolean;
 };
 
 type Game = {
@@ -32,6 +36,7 @@ export default function AccountsPage() {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [demoMode, setDemoMode] = useState(false);
   const [searchTerm, setSearchTerm] = useState(searchParams.get("search") || "");
   const [gameFilter, setGameFilter] = useState(searchParams.get("game") || "");
   const [sortBy, setSortBy] = useState("default");
@@ -46,16 +51,22 @@ export default function AccountsPage() {
         if (!cancelled) setAccounts(response.data);
       } catch (error) {
         if (!cancelled) {
-          const detail = (
-            typeof error === "object"
-            && error !== null
-            && "response" in error
-            && typeof (error as { response?: { data?: { detail?: unknown } } }).response?.data?.detail === "string"
-          )
-            ? (error as { response: { data: { detail: string } } }).response.data.detail
-            : "Не удалось загрузить аккаунты. Попробуйте обновить страницу.";
-          setLoadError(detail);
-          console.error("Failed to load accounts:", error);
+          if (isBackendUnavailable(error)) {
+            console.warn("Accounts backend unavailable; displaying demo accounts.");
+            setAccounts(getDemoAccounts());
+            setDemoMode(true);
+          } else {
+            const detail = (
+              typeof error === "object"
+              && error !== null
+              && "response" in error
+              && typeof (error as { response?: { data?: { detail?: unknown } } }).response?.data?.detail === "string"
+            )
+              ? (error as { response: { data: { detail: string } } }).response.data.detail
+              : "Не удалось загрузить аккаунты. Попробуйте обновить страницу.";
+            setLoadError(detail);
+            console.error("Failed to load accounts:", error);
+          }
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -102,6 +113,8 @@ export default function AccountsPage() {
   });
 
   const handleBuy = (account: Account) => {
+    if (account.isDemo) return;
+
     openModal(
       <PurchaseModalContent
         item={{ name: account.title, alias: account.type }}
@@ -125,23 +138,24 @@ export default function AccountsPage() {
       <Seo
         pageKey="accounts"
         title="Магазин игровых аккаунтов"
-        description="Каталог игровых аккаунтов MILLEX: выбирайте игру, сравнивайте предложения и смотрите наличие и цены."
+        description="Каталог игровых аккаунтов MAGICCHEAT: выбирайте предложение, сравнивайте наличие и проверяйте цену."
         structuredData={{
           "@context": "https://schema.org",
           "@type": "CollectionPage",
-          name: "Магазин игровых аккаунтов MILLEX",
+          name: "Магазин игровых аккаунтов MAGICCHEAT",
           url: "https://millex.market/accounts",
           inLanguage: "ru-RU",
         }}
       />
       <div className="acc-container">
         <div className="acc-hero">
+          <p className="acc-kicker">Оперативный каталог / цифровые аккаунты</p>
           <SeoHeading
             pageKey="accounts"
             className="acc-title"
             fallback="Магазин аккаунтов"
           />
-          <p className="acc-subtitle">Готовые NFA-аккаунты с моментальной автовыдачей после оплаты с баланса.</p>
+          <p className="acc-subtitle">Проверенные предложения с моментальной выдачей после подтверждения оплаты.</p>
         </div>
       </div>
 
@@ -204,6 +218,8 @@ export default function AccountsPage() {
             />
           </div>
 
+          {demoMode && <DemoModeNotice />}
+
           {loading ? (
             <div className="acc-empty">
               <p>Загрузка...</p>
@@ -235,13 +251,17 @@ export default function AccountsPage() {
                     {account.game_name && (
                       <span className="acc-game-tag">{account.game_name}</span>
                     )}
-                    <span className="acc-nfa-tag">NFA</span>
-                    {!account.in_stock && <span className="acc-badge acc-badge-out">Нет в наличии</span>}
+                    {!account.isDemo && <span className="acc-nfa-tag">NFA</span>}
+                    {account.isDemo
+                      ? <span className="acc-badge">Демо</span>
+                      : !account.in_stock && <span className="acc-badge acc-badge-out">Нет в наличии</span>}
                   </div>
                   <div className="acc-card-body">
                     <h3 className="acc-card-title">{account.title}</h3>
                     <div className="acc-card-meta">
-                      {account.in_stock ? (
+                      {account.isDemo ? (
+                        <span className="acc-stock acc-stock-out">Демонстрационные данные</span>
+                      ) : account.in_stock ? (
                         <span className="acc-stock acc-stock-in">
                            В наличии: {account.stock}
                         </span>
@@ -251,12 +271,16 @@ export default function AccountsPage() {
                         </span>
                       )}
                       <span className="acc-sales">
-                        {getMockItemSales(`account-${account.id}`, 0).purchase_count} покупок
+                        {account.isDemo
+                          ? "Пример карточки"
+                          : `${getMockItemSales(`account-${account.id}`, 0).purchase_count} покупок`}
                       </span>
                     </div>
                     <div className="acc-card-footer">
                       <span className="acc-price">
-                        {account.promo_discount_percent > 0 &&
+                        {account.isDemo
+                          ? "—"
+                          : account.promo_discount_percent > 0 &&
                           Date.now() < new Date(account.promo_expires_at).getTime() ? (
                           <>
                             <span className="price-old">{formatPrice(account.price)}</span>{" "}
@@ -266,7 +290,11 @@ export default function AccountsPage() {
                           formatPrice(account.price)
                         )}
                       </span>
-                      {account.in_stock ? (
+                      {account.isDemo ? (
+                        <button className="acc-btn acc-btn-disabled" type="button" disabled>
+                          Демо
+                        </button>
+                      ) : account.in_stock ? (
                         <button
                           className="acc-btn acc-btn-buy"
                           type="button"

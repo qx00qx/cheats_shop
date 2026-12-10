@@ -17,15 +17,15 @@
   width: min(100%, 430px);
   box-sizing: border-box;
   padding: 40px 32px 30px;
-  border: 1px solid rgba(0, 255, 148, 0.27);
+  border: 1px solid rgba(212, 154, 123, 0.27);
   border-radius: 20px;
   background:
-    radial-gradient(ellipse at 50% 0, rgba(0, 255, 148, 0.12), transparent 48%),
-    linear-gradient(145deg, #101713 0%, #080b09 76%);
+    radial-gradient(ellipse at 50% 0, rgba(212, 154, 123, 0.12), transparent 48%),
+    linear-gradient(145deg, #101713 0%, #111315 76%);
   box-shadow:
     0 28px 100px rgba(0, 0, 0, 0.72),
-    0 0 24px 3px rgba(0, 255, 148, 0.2),
-    0 0 68px 16px rgba(0, 255, 148, 0.14);
+    0 0 24px 3px rgba(212, 154, 123, 0.2),
+    0 0 68px 16px rgba(212, 154, 123, 0.14);
   color: #f5faf7;
   text-align: center;
   animation: domain-notice-rise-in 220ms ease-out;
@@ -50,7 +50,7 @@
 
 .domain-notice-close:hover,
 .domain-notice-close:focus-visible {
-  outline: 2px solid rgba(0, 255, 148, 0.6);
+  outline: 2px solid rgba(212, 154, 123, 0.6);
   outline-offset: 2px;
   color: #fff;
 }
@@ -91,7 +91,7 @@
 .domain-notice-domain {
   color: #29e99a;
   font-weight: 800;
-  text-shadow: 0 0 14px rgba(0, 255, 148, 0.3);
+  text-shadow: 0 0 14px rgba(212, 154, 123, 0.3);
 }
 
 .domain-notice-copy ul {
@@ -120,7 +120,7 @@
   flex: 0 0 8px;
   border: 2px solid #23df91;
   border-radius: 50%;
-  box-shadow: 0 0 9px rgba(0, 255, 148, 0.35);
+  box-shadow: 0 0 9px rgba(212, 154, 123, 0.35);
 }
 
 .domain-notice-telegram {
@@ -163,10 +163,10 @@
   justify-content: center;
   padding: 10px 18px;
   margin-top: 12px;
-  border: 1px solid rgba(0, 255, 148, 0.55);
+  border: 1px solid rgba(212, 154, 123, 0.55);
   border-radius: 11px;
-  background: linear-gradient(110deg, #00e68a, #00bd72);
-  box-shadow: 0 8px 24px rgba(0, 255, 148, 0.15);
+  background: linear-gradient(110deg, #d49a7b, #a9684c);
+  box-shadow: 0 8px 24px rgba(212, 154, 123, 0.15);
   color: #04110a;
   font-size: 14px;
   font-weight: 800;
@@ -178,7 +178,7 @@
 .domain-notice-catalog:focus-visible {
   outline: 2px solid #a1ffd2;
   outline-offset: 3px;
-  box-shadow: 0 10px 30px rgba(0, 255, 148, 0.25);
+  box-shadow: 0 10px 30px rgba(212, 154, 123, 0.25);
   transform: translateY(-1px);
 }
 

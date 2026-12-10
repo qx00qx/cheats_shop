@@ -40,13 +40,13 @@
 }
 
 .seo-text-block li::marker {
-  color: var(--accent-green, #00ffa3);
+  color: var(--accent-green, #d49a7b);
 }
 
 .seo-text-block blockquote {
   margin: 16px 0;
   padding: 12px 16px;
-  border-left: 2px solid var(--accent-green, #00ffa3);
+  border-left: 2px solid var(--accent-green, #d49a7b);
   background: rgba(255, 255, 255, 0.035);
 }
 
@@ -57,8 +57,8 @@
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 14px;
   background:
-    radial-gradient(ellipse at 100% 0%, rgba(0, 255, 163, 0.055), transparent 48%),
-    linear-gradient(145deg, rgba(14, 18, 16, 0.96), rgba(7, 10, 9, 0.98));
+    radial-gradient(ellipse at 100% 0%, rgba(212, 154, 123, 0.055), transparent 48%),
+    linear-gradient(145deg, rgba(27, 29, 31, 0.96), rgba(17, 19, 21, 0.98));
 }
 
 .seo-text-disclosure > summary {
@@ -83,8 +83,8 @@
   width: 8px;
   height: 8px;
   flex: 0 0 8px;
-  border-right: 2px solid var(--accent-green, #00ffa3);
-  border-bottom: 2px solid var(--accent-green, #00ffa3);
+  border-right: 2px solid var(--accent-green, #d49a7b);
+  border-bottom: 2px solid var(--accent-green, #d49a7b);
   content: "";
   transform: rotate(45deg) translateY(-2px);
   transition: transform 0.18s ease;
@@ -99,13 +99,13 @@
 }
 
 .seo-text-disclosure > summary:focus-visible {
-  outline: 2px solid var(--accent-green, #00ffa3);
+  outline: 2px solid var(--accent-green, #d49a7b);
   outline-offset: -3px;
 }
 
 .seo-text-disclosure-actions {
   margin-left: auto;
-  color: var(--accent-green, #00ffa3);
+  color: var(--accent-green, #d49a7b);
   font-size: 11px;
   font-weight: 700;
 }
@@ -126,7 +126,7 @@
 }
 
 .seo-text-block a {
-  color: var(--accent-green, #00ffa3);
+  color: var(--accent-green, #d49a7b);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

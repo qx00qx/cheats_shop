@@ -162,7 +162,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
           {/* Actions */}
           <div className="flex gap-4">
             <Button variant="primary" fullWidth onClick={handleAddToCart}>
-              В корзину
+              Р' РєРѕСЂР·РёРЅСѓ
             </Button>
             <Button variant="secondary" fullWidth onClick={handleBuyOneClick}>
               Купить в 1 клик

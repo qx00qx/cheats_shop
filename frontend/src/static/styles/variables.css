@@ -1,29 +1,24 @@
 :root {
-  
-  --bg-primary: #060908;
-  --bg-secondary: #0a0d0b;
-  --bg-tertiary: #0e1210;
+  --bg-primary: #111315;
+  --bg-secondary: #191a1c;
+  --bg-tertiary: #202224;
 
-  
-  --accent-green: #00ffa3;
-  --accent-green-dark: #00cc82;
-  --accent-green-glow: rgba(0, 255, 163, 0.08);
+  --accent-green: #d49a7b;
+  --accent-green-dark: #a9684c;
+  --accent-green-glow: rgba(212, 154, 123, 0.10);
 
-  
-  --text-primary: #e0e0e0;
-  --text-secondary: #a0a8a5;
-  --text-muted: #6a7370;
+  --text-primary: #eee8df;
+  --text-secondary: #aaa69f;
+  --text-muted: #8c867f;
 
-  
-  --border-color: #151a18;
+  --border-color: #303235;
   --shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
-  --shadow-glow: 0 0 20px rgba(0, 255, 163, 0.05);
+  --shadow-glow: 0 0 20px rgba(212, 154, 123, 0.05);
 
-
-  --icon-esp: #00ffa3;
-  --icon-aim: #00ffa3;
-  --icon-loot: #00ffa3;
-  --icon-misc: #00ffa3;
+  --icon-esp: #d49a7b;
+  --icon-aim: #d49a7b;
+  --icon-loot: #d49a7b;
+  --icon-misc: #d49a7b;
 
  
   --radius-sm: 6px;

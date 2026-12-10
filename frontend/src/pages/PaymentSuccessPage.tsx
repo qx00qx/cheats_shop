@@ -94,7 +94,7 @@ export default function PaymentSuccessPage() {
     <div className="container" style={{ paddingTop: 80, textAlign: "center" }}>
       <Seo title={title} noIndex />
       <h1 className="page-title">
-        {status === "confirmed" ? "✅" : status === "failed" ? "❌" : "⏳"} {title}
+        {status === "confirmed" ? "✓" : status === "failed" ? "×" : "⋯"} {title}
       </h1>
       <p className="muted" style={{ marginBottom: 24 }}>
         {isTopUp

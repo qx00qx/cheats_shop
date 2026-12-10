@@ -2,7 +2,7 @@
   position: relative;
   display: flow-root;
   overflow: clip;
-  background: radial-gradient(circle at 80% 4%, rgba(0, 255, 148, 0.055), transparent 28%), #060807;
+  background: radial-gradient(circle at 80% 4%, rgba(212, 154, 123, 0.055), transparent 28%), #111315;
   color: #f3f8f5;
 }
 
@@ -25,7 +25,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #00ff94;
+  color: #d49a7b;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -38,8 +38,8 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #00ff94;
-  box-shadow: 0 0 12px rgba(0, 255, 148, 0.65);
+  background: #d49a7b;
+  box-shadow: 0 0 12px rgba(212, 154, 123, 0.65);
 }
 
 .bonus-hero h1 {
@@ -53,7 +53,7 @@
   text-transform: uppercase;
 }
 
-.bonus-hero h1 span { color: #00ff94; }
+.bonus-hero h1 span { color: #d49a7b; }
 
 .bonus-hero__lead {
   max-width: 600px;
@@ -114,13 +114,13 @@
 .bonus-hero__stats > div + div { border-left: 1px solid rgba(255, 255, 255, 0.075); }
 
 .bonus-hero__stats strong {
-  color: #f4faf6;
+  color: #eee8df;
   font-size: 23px;
   font-weight: 800;
   letter-spacing: -0.03em;
 }
 
-.bonus-hero__stats div:first-child strong { color: #00ff94; }
+.bonus-hero__stats div:first-child strong { color: #d49a7b; }
 
 .bonus-hero__stats span {
   margin-top: 4px;
@@ -132,10 +132,10 @@
 .loyalty-example {
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(0, 255, 148, 0.16);
+  border: 1px solid rgba(212, 154, 123, 0.16);
   border-radius: 24px;
   background:
-    radial-gradient(circle at 100% 0%, rgba(0, 255, 148, 0.11), transparent 45%),
+    radial-gradient(circle at 100% 0%, rgba(212, 154, 123, 0.11), transparent 45%),
     linear-gradient(145deg, rgba(18, 25, 21, 0.98), rgba(9, 13, 11, 0.98));
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.28);
 }
@@ -147,7 +147,7 @@
   right: 12%;
   left: 12%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(0, 255, 148, 0.65), transparent);
+  background: linear-gradient(90deg, transparent, rgba(212, 154, 123, 0.65), transparent);
   content: "";
 }
 
@@ -184,7 +184,7 @@
 }
 
 .bonus-hero-card__rate strong {
-  color: #00ff94;
+  color: #d49a7b;
   font-size: 64px;
   font-weight: 850;
   letter-spacing: -0.06em;
@@ -226,10 +226,10 @@
   width: 32px;
   height: 32px;
   place-items: center;
-  border: 1px solid rgba(0, 255, 148, 0.13);
+  border: 1px solid rgba(212, 154, 123, 0.13);
   border-radius: 9px;
-  background: rgba(0, 255, 148, 0.055);
-  color: #00ff94;
+  background: rgba(212, 154, 123, 0.055);
+  color: #d49a7b;
   font-size: 10px;
   font-weight: 800;
 }
@@ -247,7 +247,7 @@
 }
 
 .bonus-hero-card__events b {
-  color: #00ff94;
+  color: #d49a7b;
   font-size: 11px;
   font-weight: 750;
 }
@@ -301,7 +301,7 @@
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.075);
   border-radius: 18px;
-  background: linear-gradient(145deg, rgba(18, 22, 20, 0.86), rgba(10, 13, 11, 0.86));
+  background: linear-gradient(145deg, rgba(27, 29, 31, 0.86), rgba(17, 19, 21, 0.86));
 }
 
 .bonus-step::after {
@@ -311,15 +311,15 @@
   width: 180px;
   height: 180px;
   border-radius: 50%;
-  background: rgba(0, 255, 148, 0.025);
+  background: rgba(212, 154, 123, 0.025);
   content: "";
 }
 
 .bonus-step__number {
   display: inline-flex;
   padding-bottom: 12px;
-  border-bottom: 1px solid rgba(0, 255, 148, 0.32);
-  color: #00ff94;
+  border-bottom: 1px solid rgba(212, 154, 123, 0.32);
+  color: #d49a7b;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -362,21 +362,21 @@
   padding: 34px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 22px;
-  background: rgba(14, 18, 16, 0.82);
+  background: rgba(27, 29, 31, 0.82);
 }
 
 .bonus-program-card--accent {
-  border-color: rgba(0, 255, 148, 0.19);
-  background: radial-gradient(circle at 100% 0%, rgba(0, 255, 148, 0.075), transparent 44%), rgba(13, 20, 16, 0.92);
+  border-color: rgba(212, 154, 123, 0.19);
+  background: radial-gradient(circle at 100% 0%, rgba(212, 154, 123, 0.075), transparent 44%), rgba(13, 20, 16, 0.92);
 }
 
 .bonus-card-label {
   display: inline-flex;
   width: fit-content;
   padding: 6px 10px;
-  border: 1px solid rgba(0, 255, 148, 0.17);
+  border: 1px solid rgba(212, 154, 123, 0.17);
   border-radius: 7px;
-  background: rgba(0, 255, 148, 0.055);
+  background: rgba(212, 154, 123, 0.055);
   color: #59eaaa;
   font-size: 10px;
   font-weight: 800;
@@ -396,11 +396,11 @@
   padding: 22px;
   border: 1px solid rgba(255, 255, 255, 0.065);
   border-radius: 14px;
-  background: rgba(4, 8, 6, 0.36);
+  background: rgba(17, 19, 21, 0.36);
 }
 
 .bonus-program-card__highlight strong {
-  color: #00ff94;
+  color: #d49a7b;
   font-size: 31px;
   font-weight: 850;
   letter-spacing: -0.045em;
@@ -434,7 +434,7 @@
   position: absolute;
   top: 1px;
   left: 0;
-  color: #00ff94;
+  color: #d49a7b;
   content: "✓";
   font-weight: 800;
 }
@@ -445,7 +445,7 @@
   gap: 12px;
   width: fit-content;
   margin-top: auto;
-  color: #00ff94;
+  color: #d49a7b;
   font-size: 13px;
   font-weight: 800;
 }
@@ -478,12 +478,12 @@
 
 .bonus-info-card {
   padding: 26px;
-  border-top: 1px solid rgba(0, 255, 148, 0.2);
-  background: linear-gradient(180deg, rgba(0, 255, 148, 0.025), transparent);
+  border-top: 1px solid rgba(212, 154, 123, 0.2);
+  background: linear-gradient(180deg, rgba(212, 154, 123, 0.025), transparent);
 }
 
 .bonus-info-card > span {
-  color: rgba(0, 255, 148, 0.48);
+  color: rgba(212, 154, 123, 0.48);
   font-size: 11px;
   font-weight: 800;
 }
@@ -499,10 +499,10 @@
   margin-bottom: 72px;
   padding: 42px 46px;
   overflow: hidden;
-  border: 1px solid rgba(0, 255, 148, 0.18);
+  border: 1px solid rgba(212, 154, 123, 0.18);
   border-radius: 24px;
   background:
-    radial-gradient(circle at 90% 20%, rgba(0, 255, 148, 0.13), transparent 40%),
+    radial-gradient(circle at 90% 20%, rgba(212, 154, 123, 0.13), transparent 40%),
     linear-gradient(130deg, rgba(16, 28, 21, 0.96), rgba(9, 14, 11, 0.96));
 }
 
@@ -514,9 +514,9 @@
 
 .loyalty-example__badge {
   padding: 6px 10px;
-  border: 1px solid rgba(0, 255, 148, 0.18);
+  border: 1px solid rgba(212, 154, 123, 0.18);
   border-radius: 7px;
-  color: #00ff94;
+  color: #d49a7b;
   font-size: 10px;
 }
 
@@ -533,7 +533,7 @@
 
 .loyalty-example__balance > strong {
   margin: 8px 0;
-  color: #00ff94;
+  color: #d49a7b;
   font-size: 55px;
   font-weight: 850;
   letter-spacing: -0.055em;
@@ -588,7 +588,7 @@
   width: 68%;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #00ba70, #00ff94);
+  background: linear-gradient(90deg, #a9684c, #d49a7b);
 }
 
 .loyalty-levels {
@@ -607,9 +607,9 @@
 }
 
 .loyalty-level:last-child {
-  border-color: rgba(0, 255, 148, 0.22);
+  border-color: rgba(212, 154, 123, 0.22);
   background:
-    radial-gradient(circle at 100% 0%, rgba(0, 255, 148, 0.09), transparent 48%),
+    radial-gradient(circle at 100% 0%, rgba(212, 154, 123, 0.09), transparent 48%),
     linear-gradient(150deg, rgba(17, 27, 21, 0.95), rgba(9, 13, 10, 0.95));
 }
 
@@ -617,12 +617,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: rgba(0, 255, 148, 0.5);
+  color: rgba(212, 154, 123, 0.5);
   font-size: 11px;
   font-weight: 800;
 }
 
-.loyalty-level__mark { color: rgba(0, 255, 148, 0.34); font-size: 17px; }
+.loyalty-level__mark { color: rgba(212, 154, 123, 0.34); font-size: 17px; }
 
 .loyalty-level h3 {
   margin: 26px 0 3px;
@@ -641,7 +641,7 @@
 .loyalty-level__percent {
   display: block;
   margin-top: 22px;
-  color: #00ff94;
+  color: #d49a7b;
   font-size: 52px;
   font-weight: 850;
   letter-spacing: -0.06em;
@@ -679,14 +679,14 @@
   gap: 16px;
   margin-top: 24px;
   padding: 16px 18px;
-  border: 1px solid rgba(0, 255, 148, 0.1);
+  border: 1px solid rgba(212, 154, 123, 0.1);
   border-radius: 11px;
-  background: rgba(0, 255, 148, 0.035);
+  background: rgba(212, 154, 123, 0.035);
   font-size: 12px;
 }
 
 .loyalty-spend-card__example span { color: rgba(231, 241, 234, 0.43); }
-.loyalty-spend-card__example strong { color: #00ff94; font-weight: 750; text-align: right; }
+.loyalty-spend-card__example strong { color: #d49a7b; font-weight: 750; text-align: right; }
 
 .loyalty-notice {
   display: grid;
@@ -710,7 +710,7 @@
   font-size: 12px;
 }
 
-.loyalty-notice li::marker { color: #00ff94; }
+.loyalty-notice li::marker { color: #d49a7b; }
 
 .loyalty-faq {
   overflow: hidden;
@@ -735,7 +735,7 @@
 }
 
 .loyalty-faq summary::-webkit-details-marker { display: none; }
-.loyalty-faq summary span { color: #00ff94; font-size: 21px; font-weight: 400; transition: transform 0.18s; }
+.loyalty-faq summary span { color: #d49a7b; font-size: 21px; font-weight: 400; transition: transform 0.18s; }
 .loyalty-faq details[open] summary span { transform: rotate(45deg); }
 
 .loyalty-faq details p {
@@ -811,4 +811,1763 @@
   .loyalty-notice { padding: 24px; }
   .loyalty-faq summary { padding: 19px; font-size: 13px; }
   .loyalty-faq details p { padding: 0 19px 20px; }
+}
+
+.partnership-page {
+  --partner-ink: #111315;
+  --partner-bone: #f1ede4;
+  --partner-copper: #d49a7b;
+  background:
+    radial-gradient(ellipse at 82% 4%, rgba(212, 154, 123, 0.1), transparent 34rem),
+    radial-gradient(ellipse at 8% 35%, rgba(241, 237, 228, 0.035), transparent 32rem),
+    var(--partner-ink);
+  color: var(--partner-bone);
+}
+
+.partnership-page .bonus-container {
+  width: min(1280px, calc(100% - 64px));
+}
+
+.partnership-page .bonus-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: 700px;
+  grid-template-columns: minmax(0, 1.05fr) minmax(360px, 0.95fr);
+  gap: clamp(36px, 7vw, 110px);
+  padding-top: 92px;
+  perspective: 1500px;
+}
+
+.partnership-page .bonus-hero::before {
+  position: absolute;
+  z-index: -1;
+  top: 18%;
+  right: -12%;
+  width: min(58vw, 720px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at center, rgba(212, 154, 123, 0.13), transparent 30%),
+    radial-gradient(circle at center, transparent 47%, rgba(241, 237, 228, 0.06) 47.2%, transparent 47.6%);
+  content: "";
+  pointer-events: none;
+  animation: partner-orbit 32s linear infinite;
+}
+
+.partnership-page .bonus-hero__content {
+  animation: partner-rise 800ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.partnership-page .bonus-kicker {
+  color: var(--partner-copper);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+}
+
+.partnership-page .bonus-hero h1 {
+  max-width: 780px;
+  margin: 28px 0;
+  color: var(--partner-bone);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(58px, 7.3vw, 104px);
+  font-weight: 400;
+  letter-spacing: -0.075em;
+  line-height: 0.86;
+  text-transform: none;
+}
+
+.partnership-page .bonus-hero h1 span {
+  color: var(--partner-copper);
+}
+
+.partnership-page .bonus-hero__lead {
+  max-width: 580px;
+  color: rgba(241, 237, 228, 0.62);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.partnership-page .bonus-hero__actions {
+  align-items: center;
+  gap: 30px;
+}
+
+.partnership-page .bonus-hero__actions .catalog-hero-button,
+.partnership-page .bonus-bottom-cta .catalog-hero-button {
+  min-height: 54px;
+  padding: 0 22px;
+  border: 0 !important;
+  border-radius: 0;
+  background: var(--partner-bone);
+  color: var(--partner-ink);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: transform 220ms ease, background 220ms ease;
+}
+
+.partnership-page .bonus-hero__actions .catalog-hero-button:hover,
+.partnership-page .bonus-bottom-cta .catalog-hero-button:hover {
+  background: var(--partner-copper);
+  color: var(--partner-ink);
+  transform: translateY(-3px);
+}
+
+.partnership-page .bonus-hero__actions .bonus-button {
+  min-height: 0;
+  padding: 12px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: rgba(241, 237, 228, 0.65);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.partnership-page .bonus-hero__actions .bonus-button:hover {
+  color: var(--partner-bone);
+}
+
+.partnership-page .bonus-hero-card {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background:
+    radial-gradient(ellipse at 55% 40%, rgba(212, 154, 123, 0.11), transparent 52%),
+    linear-gradient(145deg, rgba(241, 237, 228, 0.045), transparent 64%);
+  box-shadow: none !important;
+  transform: perspective(1200px) rotateY(-8deg) rotateX(3deg);
+  transform-style: preserve-3d;
+  animation: partner-card-float 7s ease-in-out infinite;
+  transition: transform 360ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.partnership-page .bonus-hero-card:hover {
+  transform: perspective(1200px) rotateY(-2deg) rotateX(0deg) translateZ(24px);
+}
+
+.partnership-page .bonus-hero-card::before {
+  display: none;
+}
+
+.partnership-page .bonus-hero-card__top,
+.partnership-page .bonus-hero-card__rate,
+.partnership-page .bonus-hero-card__events {
+  transform: translateZ(28px);
+}
+
+.partnership-page .bonus-hero-card__top {
+  color: rgba(241, 237, 228, 0.5);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+}
+
+.partnership-page .bonus-live {
+  color: var(--partner-copper);
+}
+
+.partnership-page .bonus-live i {
+  background: var(--partner-copper);
+  box-shadow: 0 0 12px rgba(212, 154, 123, 0.65);
+}
+
+.partnership-page .bonus-button:focus-visible,
+.partnership-page .bonus-text-link:focus-visible {
+  outline-color: var(--partner-copper);
+}
+
+.partnership-page .bonus-hero-card__rate {
+  padding: 38px 0 32px;
+}
+
+.partnership-page .bonus-hero-card__rate strong {
+  color: var(--partner-bone);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(38px, 4vw, 56px);
+  font-weight: 400;
+  letter-spacing: -0.06em;
+}
+
+.partnership-page .bonus-hero-card__rate > span {
+  color: rgba(241, 237, 228, 0.55);
+  font-size: 11px;
+}
+
+.partnership-page .bonus-hero-card__events {
+  display: grid;
+  gap: 6px;
+  overflow: visible;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent;
+}
+
+.partnership-page .bonus-hero-card__events > div {
+  grid-template-columns: 30px 1fr auto;
+  gap: 14px;
+  padding: 12px 0;
+  transition: transform 240ms ease;
+}
+
+.partnership-page .bonus-hero-card__events > div:hover {
+  transform: translate3d(8px, 0, 12px);
+}
+
+.partnership-page .bonus-hero-card__events > div + div {
+  border: 0;
+}
+
+.partnership-page .bonus-event-icon {
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: rgba(212, 154, 123, 0.62);
+  font-family: Georgia, serif;
+  font-size: 11px;
+}
+
+.partnership-page .bonus-hero-card__events div > span:nth-child(2) {
+  color: rgba(241, 237, 228, 0.78);
+}
+
+.partnership-page .bonus-hero-card__events small {
+  color: rgba(241, 237, 228, 0.42);
+}
+
+.partnership-page .bonus-hero-card__events b {
+  color: var(--partner-copper);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.partnership-page .bonus-hero__stats {
+  gap: clamp(20px, 4vw, 70px);
+  margin-top: 0;
+  padding: 28px 0 20px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(90deg, rgba(241, 237, 228, 0.035), transparent 80%);
+}
+
+.partnership-page .bonus-hero__stats > div {
+  min-height: 92px;
+  padding: 12px 0;
+}
+
+.partnership-page .bonus-hero__stats > div + div {
+  border: 0;
+}
+
+.partnership-page .bonus-hero__stats strong,
+.partnership-page .bonus-hero__stats div:first-child strong {
+  color: var(--partner-bone);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+
+.partnership-page .bonus-hero__stats span {
+  max-width: 220px;
+  margin-top: 8px;
+  color: rgba(241, 237, 228, 0.46);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.partnership-page .bonus-section {
+  padding-top: 132px;
+}
+
+.partnership-page .bonus-section-heading {
+  max-width: 860px;
+  margin-bottom: 48px;
+}
+
+.partnership-page .bonus-section-heading h2,
+.partnership-page .bonus-bottom-cta h2 {
+  color: var(--partner-bone);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(42px, 5.4vw, 76px);
+  font-weight: 400;
+  letter-spacing: -0.065em;
+  line-height: 0.96;
+}
+
+.partnership-page .bonus-section-heading > p,
+.partnership-page .bonus-bottom-cta p {
+  color: rgba(241, 237, 228, 0.52);
+}
+
+.partnership-page .bonus-steps,
+.partnership-page .bonus-info-grid {
+  gap: clamp(24px, 4vw, 64px);
+  perspective: 1300px;
+}
+
+.partnership-page .bonus-step,
+.partnership-page .bonus-info-card {
+  min-height: 260px;
+  padding: 24px 12px;
+  overflow: hidden;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  transform-style: preserve-3d;
+  transition: transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.partnership-page .bonus-step:nth-child(2),
+.partnership-page .bonus-info-card:nth-child(2) {
+  transition-delay: 50ms;
+}
+
+.partnership-page .bonus-step:nth-child(3),
+.partnership-page .bonus-info-card:nth-child(3) {
+  transition-delay: 100ms;
+}
+
+.partnership-page .bonus-step:hover,
+.partnership-page .bonus-info-card:hover {
+  transform: perspective(900px) rotateY(-5deg) translate3d(0, -8px, 18px);
+}
+
+.partnership-page .bonus-step__number {
+  padding: 0;
+  border: 0;
+  color: var(--partner-copper);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 48px;
+  font-weight: 400;
+  letter-spacing: -0.06em;
+  transform: translateZ(24px);
+}
+
+.partnership-page .bonus-step h3,
+.partnership-page .bonus-info-card h3 {
+  margin: 34px 0 12px;
+  color: var(--partner-bone);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  transform: translateZ(30px);
+}
+
+.partnership-page .bonus-step p,
+.partnership-page .bonus-info-card p {
+  max-width: 340px;
+  color: rgba(241, 237, 228, 0.52);
+  font-size: 13px;
+  line-height: 1.75;
+  transform: translateZ(18px);
+}
+
+.partnership-page .bonus-program-grid {
+  gap: clamp(28px, 6vw, 88px);
+  perspective: 1400px;
+}
+
+.partnership-page .bonus-program-card {
+  min-height: 0;
+  padding: 34px 12px;
+  border: 0 !important;
+  border-radius: 0;
+  background:
+    radial-gradient(ellipse at 80% 8%, rgba(212, 154, 123, 0.07), transparent 45%),
+    transparent !important;
+  transform-style: preserve-3d;
+  transition: transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.partnership-page .bonus-program-card:hover {
+  transform: perspective(1000px) rotateY(-3deg) translateZ(16px);
+}
+
+.partnership-page .bonus-program-card--accent {
+  border: 0 !important;
+  background:
+    radial-gradient(ellipse at 10% 12%, rgba(212, 154, 123, 0.1), transparent 44%),
+    transparent !important;
+}
+
+.partnership-page .bonus-card-label {
+  width: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--partner-copper);
+  font-size: 9px;
+  letter-spacing: 0.17em;
+}
+
+.partnership-page .bonus-program-card h3 {
+  margin-top: 28px;
+  color: var(--partner-bone);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 400;
+}
+
+.partnership-page .bonus-program-card > p {
+  max-width: 500px;
+  color: rgba(241, 237, 228, 0.52);
+}
+
+.partnership-page .bonus-program-card__highlight {
+  gap: 24px;
+  margin: 32px 0;
+  padding: 12px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  transform: translateZ(26px);
+}
+
+.partnership-page .bonus-program-card__highlight strong {
+  color: var(--partner-bone);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 400;
+}
+
+.partnership-page .bonus-program-card__highlight span {
+  color: rgba(241, 237, 228, 0.48);
+}
+
+.partnership-page .bonus-check-list li {
+  color: rgba(241, 237, 228, 0.63);
+}
+
+.partnership-page .bonus-text-link {
+  color: var(--partner-copper);
+}
+
+.partnership-page .bonus-text-link:hover {
+  color: var(--partner-bone);
+}
+
+.partnership-page .media-games {
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: clamp(28px, 5vw, 72px);
+  margin-top: 72px;
+  padding: 32px 12px;
+  border: 0;
+  border-radius: 0;
+  background: radial-gradient(ellipse at 70% 50%, rgba(212, 154, 123, 0.06), transparent 58%);
+}
+
+.partnership-page .media-games h3 {
+  margin-top: 22px;
+  color: var(--partner-bone);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(28px, 3.2vw, 42px);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+}
+
+.partnership-page .media-games p {
+  max-width: 420px;
+  color: rgba(241, 237, 228, 0.48);
+}
+
+.partnership-page .media-games__list {
+  gap: 8px 26px;
+  perspective: 900px;
+}
+
+.partnership-page .media-games__list span {
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: rgba(241, 237, 228, 0.62);
+  font-size: 12px;
+  transform-style: preserve-3d;
+  transition: color 220ms ease, transform 260ms ease;
+}
+
+.partnership-page .media-games__list span:hover {
+  color: var(--partner-copper);
+  transform: perspective(700px) rotateY(-8deg) translateZ(14px);
+}
+
+.partnership-page .bonus-info-card {
+  min-height: 230px;
+  padding-top: 12px;
+}
+
+.partnership-page .bonus-info-card > span {
+  color: rgba(212, 154, 123, 0.72);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 34px;
+  font-weight: 400;
+}
+
+.partnership-page .bonus-bottom-cta {
+  position: relative;
+  margin-top: 132px;
+  margin-bottom: 100px;
+  padding: 56px 12px;
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(ellipse at 80% 40%, rgba(212, 154, 123, 0.1), transparent 52%),
+    transparent;
+}
+
+.partnership-page .bonus-bottom-cta > div {
+  transform: translateZ(28px);
+}
+
+.partnership-page .bonus-bottom-cta h2 {
+  max-width: 800px;
+}
+
+.partnership-page .bonus-bottom-cta p {
+  max-width: 600px;
+}
+
+@keyframes partner-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes partner-card-float {
+  0%, 100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -12px;
+  }
+}
+
+@keyframes partner-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 1020px) {
+  .partnership-page .bonus-container {
+    width: min(calc(100% - 48px), 760px);
+  }
+
+  .partnership-page .bonus-hero {
+    min-height: 0;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding-top: 72px;
+  }
+
+  .partnership-page .bonus-hero-card {
+    width: min(100%, 620px);
+    justify-self: center;
+  }
+
+  .partnership-page .bonus-hero__stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 780px) {
+  .partnership-page .bonus-hero__stats {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding-top: 12px;
+  }
+
+  .partnership-page .bonus-hero__stats > div {
+    min-height: 0;
+    padding: 16px 0;
+  }
+
+  .partnership-page .bonus-steps,
+  .partnership-page .bonus-info-grid,
+  .partnership-page .bonus-program-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .partnership-page .bonus-step,
+  .partnership-page .bonus-info-card,
+  .partnership-page .bonus-program-card {
+    min-height: 0;
+    padding: 24px 8px;
+  }
+
+  .partnership-page .media-games {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .partnership-page .bonus-bottom-cta {
+    margin-top: 84px;
+    margin-bottom: 64px;
+    padding: 32px 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .partnership-page .bonus-container {
+    width: calc(100% - 32px);
+  }
+
+  .partnership-page .bonus-hero h1 {
+    font-size: clamp(46px, 13vw, 64px);
+  }
+
+  .partnership-page .bonus-hero-card {
+    padding: 16px 8px;
+    transform: none;
+    animation: none;
+  }
+
+  .partnership-page .bonus-hero-card__rate {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .partnership-page .bonus-hero-card__events > div {
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .partnership-page *,
+  .partnership-page *::before,
+  .partnership-page *::after {
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+
+  .partnership-page .bonus-hero-card,
+  .partnership-page .bonus-step,
+  .partnership-page .bonus-info-card,
+  .partnership-page .bonus-program-card {
+    transform: none !important;
+  }
+}
+
+.loyalty-page,
+.referral-program-page {
+  --privilege-ink: #111315;
+  --privilege-bone: #f1ede4;
+  --privilege-copper: #d49a7b;
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 86% 4%, rgba(212, 154, 123, 0.1), transparent 34rem),
+    radial-gradient(ellipse at 4% 37%, rgba(241, 237, 228, 0.03), transparent 30rem),
+    var(--privilege-ink);
+  color: var(--privilege-bone);
+}
+
+.loyalty-page .bonus-container,
+.referral-program-page .bonus-container {
+  width: min(1280px, calc(100% - 64px));
+}
+
+.loyalty-page .bonus-hero,
+.referral-program-page .bonus-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: 690px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  gap: clamp(32px, 7vw, 100px);
+  padding-top: 86px;
+  perspective: 1400px;
+}
+
+.loyalty-page .bonus-hero::before,
+.referral-program-page .bonus-hero::before {
+  position: absolute;
+  z-index: -1;
+  top: 10%;
+  right: -14%;
+  width: min(58vw, 720px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(212, 154, 123, 0.1), transparent 29%),
+    radial-gradient(circle, transparent 48%, rgba(212, 154, 123, 0.08) 48.2%, transparent 48.6%);
+  content: "";
+  pointer-events: none;
+  animation: privilege-orbit 36s linear infinite;
+}
+
+.loyalty-page .bonus-hero__content,
+.referral-program-page .bonus-hero__content {
+  animation: privilege-rise 750ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.loyalty-page .bonus-hero__visual,
+.referral-program-page .bonus-hero__visual {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  align-items: center;
+  perspective: 1200px;
+  transform:
+    perspective(1200px)
+    rotateX(var(--bonus-tilt-x, 0deg))
+    rotateY(var(--bonus-tilt-y, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 180ms ease-out;
+  will-change: transform;
+}
+
+.loyalty-page .bonus-kicker,
+.referral-program-page .bonus-kicker {
+  color: var(--privilege-copper);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+}
+
+.loyalty-page .bonus-hero h1,
+.referral-program-page .bonus-hero h1 {
+  max-width: 700px;
+  margin: 28px 0;
+  color: var(--privilege-bone);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(58px, 7vw, 98px);
+  font-weight: 400;
+  letter-spacing: -0.075em;
+  line-height: 0.86;
+  text-transform: none;
+}
+
+.loyalty-page .bonus-hero h1 span,
+.referral-program-page .bonus-hero h1 span {
+  color: var(--privilege-copper);
+}
+
+.loyalty-page .bonus-hero__lead,
+.referral-program-page .bonus-hero__lead {
+  max-width: 560px;
+  color: rgba(241, 237, 228, 0.58);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.loyalty-page .bonus-hero__actions,
+.referral-program-page .bonus-hero__actions {
+  align-items: center;
+  gap: 24px;
+}
+
+.loyalty-page .bonus-hero__actions .catalog-hero-button,
+.referral-program-page .bonus-hero__actions .catalog-hero-button,
+.loyalty-page .bonus-bottom-cta .catalog-hero-button,
+.referral-program-page .bonus-bottom-cta .catalog-hero-button {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+  border: 0 !important;
+  border-radius: 0;
+  background: var(--privilege-bone);
+  color: var(--privilege-ink);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: transform 220ms ease, background 220ms ease;
+}
+
+.loyalty-page .bonus-hero__actions .catalog-hero-button:hover,
+.referral-program-page .bonus-hero__actions .catalog-hero-button:hover,
+.loyalty-page .bonus-bottom-cta .catalog-hero-button:hover,
+.referral-program-page .bonus-bottom-cta .catalog-hero-button:hover {
+  background: var(--privilege-copper);
+  color: var(--privilege-ink);
+  transform: translateY(-3px);
+}
+
+.loyalty-page .bonus-hero__actions .bonus-button,
+.referral-program-page .bonus-hero__actions .bonus-button {
+  min-height: 0;
+  padding: 12px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: rgba(241, 237, 228, 0.6);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.loyalty-page .bonus-hero__actions .bonus-button:hover,
+.referral-program-page .bonus-hero__actions .bonus-button:hover {
+  color: var(--privilege-bone);
+}
+
+.loyalty-page .bonus-hero__stats,
+.referral-program-page .bonus-hero__stats {
+  gap: clamp(16px, 4vw, 54px);
+  margin-top: 0;
+  padding: 28px 0 16px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(90deg, rgba(241, 237, 228, 0.035), transparent 85%);
+}
+
+.loyalty-page .bonus-hero__stats > div,
+.referral-program-page .bonus-hero__stats > div {
+  min-height: 88px;
+  padding: 12px 0;
+}
+
+.loyalty-page .bonus-hero__stats > div + div,
+.referral-program-page .bonus-hero__stats > div + div {
+  border: 0;
+}
+
+.loyalty-page .bonus-hero__stats strong,
+.referral-program-page .bonus-hero__stats strong,
+.loyalty-page .bonus-hero__stats div:first-child strong,
+.referral-program-page .bonus-hero__stats div:first-child strong {
+  color: var(--privilege-bone);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(24px, 2.8vw, 34px);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+}
+
+.loyalty-page .bonus-hero__stats span,
+.referral-program-page .bonus-hero__stats span {
+  max-width: 200px;
+  margin-top: 7px;
+  color: rgba(241, 237, 228, 0.43);
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.loyalty-page .loyalty-example {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 440px;
+  flex-direction: column;
+  justify-content: center;
+  padding: 28px 20px;
+  overflow: visible;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform-style: preserve-3d;
+}
+
+.loyalty-page .loyalty-example::before {
+  position: absolute;
+  z-index: -2;
+  top: 50%;
+  right: 7%;
+  width: clamp(210px, 26vw, 330px);
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 26%, rgba(255, 242, 226, 0.8), transparent 3%),
+    radial-gradient(circle at 36% 30%, rgba(233, 185, 153, 0.7), transparent 15%),
+    radial-gradient(circle at 65% 70%, rgba(115, 73, 56, 0.72), transparent 40%),
+    radial-gradient(circle at 45% 45%, #50392f, #191819 68%, transparent 70%);
+  box-shadow: 0 35px 100px rgba(0, 0, 0, 0.45), 0 0 80px rgba(212, 154, 123, 0.12);
+  content: "";
+  transform: translate3d(0, -50%, -40px) rotateX(14deg) rotateY(-20deg);
+  animation: privilege-float 7s ease-in-out infinite;
+}
+
+.loyalty-page .loyalty-example::after {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: -4%;
+  width: clamp(250px, 32vw, 390px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(212, 154, 123, 0.26);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+  transform: translateY(-50%) rotateX(68deg) rotateZ(-20deg);
+  animation: privilege-orbit 24s linear infinite reverse;
+}
+
+.loyalty-page .loyalty-example__heading,
+.loyalty-page .loyalty-example__balance,
+.loyalty-page .loyalty-example__conversion,
+.loyalty-page .loyalty-example__footer {
+  position: relative;
+  z-index: 1;
+  transform: translateZ(32px);
+}
+
+.loyalty-page .loyalty-example__heading {
+  color: rgba(241, 237, 228, 0.52);
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.loyalty-page .loyalty-example__badge {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--privilege-copper);
+  font-size: 8px;
+}
+
+.loyalty-page .loyalty-example__balance {
+  padding: 30px 0 24px;
+}
+
+.loyalty-page .loyalty-example__balance > span:first-child,
+.loyalty-page .loyalty-example__rate {
+  color: rgba(241, 237, 228, 0.48);
+  font-size: 10px;
+}
+
+.loyalty-page .loyalty-example__balance > strong {
+  margin: 12px 0 2px;
+  color: var(--privilege-bone);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(104px, 14vw, 166px);
+  font-weight: 400;
+  letter-spacing: -0.1em;
+  line-height: 0.78;
+  text-shadow: 12px 18px 34px rgba(0, 0, 0, 0.35);
+  transform: translateZ(54px);
+}
+
+.loyalty-page .loyalty-example__balance > strong small {
+  color: var(--privilege-copper);
+  font-size: 0.34em;
+}
+
+.loyalty-page .loyalty-example__conversion {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: rgba(241, 237, 228, 0.52);
+  font-size: 10px;
+}
+
+.loyalty-page .loyalty-example__conversion i {
+  color: var(--privilege-copper);
+}
+
+.loyalty-page .loyalty-example__conversion strong {
+  color: var(--privilege-bone);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  font-weight: 400;
+}
+
+.loyalty-page .loyalty-example__footer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 7px 12px;
+  padding-top: 15px;
+  border: 0;
+}
+
+.loyalty-page .loyalty-example__footer > span {
+  color: rgba(241, 237, 228, 0.42);
+  font-size: 8px;
+}
+
+.loyalty-page .loyalty-example__footer strong {
+  color: var(--privilege-copper);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.loyalty-page .loyalty-example__footer > div {
+  grid-column: 1 / -1;
+  height: 2px;
+  border: 0;
+  border-radius: 0;
+  background: rgba(241, 237, 228, 0.12);
+}
+
+.loyalty-page .loyalty-example__footer > div i {
+  display: block;
+  height: 100%;
+  border-radius: 0;
+  background: linear-gradient(90deg, #a9684c, var(--privilege-copper));
+  transform-origin: left;
+  animation: privilege-progress 900ms 250ms both;
+}
+
+.referral-program-page .bonus-hero-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 440px;
+  flex-direction: column;
+  justify-content: center;
+  padding: 32px 18px;
+  overflow: visible;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform-style: preserve-3d;
+  animation: privilege-float 7s ease-in-out infinite;
+}
+
+.referral-program-page .bonus-hero-card::before {
+  display: none;
+}
+
+.referral-program-page .bonus-hero-card::after {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: -2%;
+  width: clamp(260px, 35vw, 420px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(212, 154, 123, 0.28);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 36% 34%, rgba(212, 154, 123, 0.16), transparent 46%),
+    radial-gradient(circle, transparent 65%, rgba(241, 237, 228, 0.045) 65.2%, transparent 65.6%);
+  content: "";
+  pointer-events: none;
+  transform: translateY(-50%) rotateX(68deg) rotateZ(-24deg);
+  animation: privilege-orbit 28s linear infinite;
+}
+
+.referral-program-page .bonus-hero-card__top,
+.referral-program-page .bonus-hero-card__rate,
+.referral-program-page .bonus-hero-card__events {
+  position: relative;
+  z-index: 1;
+  transform: translateZ(38px);
+}
+
+.referral-program-page .bonus-hero-card__top {
+  color: rgba(241, 237, 228, 0.5);
+  font-size: 8px;
+  letter-spacing: 0.16em;
+}
+
+.referral-program-page .bonus-live {
+  color: var(--privilege-copper);
+}
+
+.referral-program-page .bonus-live i {
+  background: var(--privilege-copper);
+  box-shadow: 0 0 12px rgba(212, 154, 123, 0.65);
+}
+
+.referral-program-page .bonus-hero-card__rate {
+  align-items: baseline;
+  gap: 20px;
+  padding: 36px 0;
+}
+
+.referral-program-page .bonus-hero-card__rate strong {
+  color: var(--privilege-bone);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(104px, 15vw, 170px);
+  font-weight: 400;
+  letter-spacing: -0.1em;
+  line-height: 0.8;
+  text-shadow: 14px 20px 36px rgba(0, 0, 0, 0.35);
+}
+
+.referral-program-page .bonus-hero-card__rate > span {
+  color: rgba(241, 237, 228, 0.5);
+  font-size: 10px;
+}
+
+.referral-program-page .bonus-hero-card__events {
+  display: grid;
+  gap: 4px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.referral-program-page .bonus-hero-card__events > div {
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: 14px;
+  padding: 11px 0;
+  transition: transform 240ms ease;
+}
+
+.referral-program-page .bonus-hero-card__events > div:hover {
+  transform: translate3d(7px, 0, 12px);
+}
+
+.referral-program-page .bonus-hero-card__events > div + div {
+  border: 0;
+}
+
+.referral-program-page .bonus-event-icon {
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: rgba(212, 154, 123, 0.62);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 10px;
+}
+
+.referral-program-page .bonus-hero-card__events div > span:nth-child(2) {
+  color: rgba(241, 237, 228, 0.78);
+  font-size: 10px;
+}
+
+.referral-program-page .bonus-hero-card__events small {
+  color: rgba(241, 237, 228, 0.42);
+  font-size: 8px;
+}
+
+.referral-program-page .bonus-hero-card__events b {
+  color: var(--privilege-copper);
+  font-size: 9px;
+}
+
+.loyalty-page .bonus-section,
+.referral-program-page .bonus-section {
+  padding-top: 120px;
+}
+
+.loyalty-page .bonus-section-heading,
+.referral-program-page .bonus-section-heading {
+  max-width: 880px;
+  margin-bottom: 48px;
+}
+
+.loyalty-page .bonus-section-heading h2,
+.referral-program-page .bonus-section-heading h2,
+.loyalty-page .bonus-bottom-cta h2,
+.referral-program-page .bonus-bottom-cta h2 {
+  color: var(--privilege-bone);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(42px, 5.2vw, 72px);
+  font-weight: 400;
+  letter-spacing: -0.065em;
+  line-height: 0.96;
+}
+
+.loyalty-page .bonus-section-heading > p,
+.referral-program-page .bonus-section-heading > p,
+.loyalty-page .bonus-bottom-cta p,
+.referral-program-page .bonus-bottom-cta p {
+  color: rgba(241, 237, 228, 0.52);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.loyalty-page .bonus-steps,
+.referral-program-page .bonus-steps,
+.loyalty-page .bonus-info-grid,
+.referral-program-page .bonus-info-grid {
+  gap: clamp(22px, 4vw, 60px);
+  perspective: 1200px;
+}
+
+.loyalty-page .bonus-step,
+.referral-program-page .bonus-step,
+.loyalty-page .bonus-info-card,
+.referral-program-page .bonus-info-card {
+  min-height: 250px;
+  padding: 20px 8px;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  transform-style: preserve-3d;
+  transition: transform 380ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.loyalty-page .bonus-step:hover,
+.referral-program-page .bonus-step:hover,
+.loyalty-page .bonus-info-card:hover,
+.referral-program-page .bonus-info-card:hover {
+  transform: perspective(900px) rotateY(-4deg) translate3d(0, -7px, 16px);
+}
+
+.loyalty-page .bonus-step__number,
+.referral-program-page .bonus-step__number {
+  padding: 0;
+  border: 0;
+  color: var(--privilege-copper);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 42px;
+  font-weight: 400;
+  transform: translateZ(24px);
+}
+
+.loyalty-page .bonus-step h3,
+.referral-program-page .bonus-step h3,
+.loyalty-page .bonus-info-card h3,
+.referral-program-page .bonus-info-card h3 {
+  margin: 30px 0 12px;
+  color: var(--privilege-bone);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 24px;
+  font-weight: 400;
+  transform: translateZ(26px);
+}
+
+.loyalty-page .bonus-step p,
+.referral-program-page .bonus-step p,
+.loyalty-page .bonus-info-card p,
+.referral-program-page .bonus-info-card p {
+  max-width: 360px;
+  color: rgba(241, 237, 228, 0.5);
+  font-size: 12px;
+  line-height: 1.75;
+  transform: translateZ(16px);
+}
+
+.loyalty-page .bonus-info-card > span,
+.referral-program-page .bonus-info-card > span {
+  color: rgba(212, 154, 123, 0.68);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 28px;
+  font-weight: 400;
+}
+
+.loyalty-page .bonus-program-grid,
+.referral-program-page .bonus-program-grid {
+  gap: clamp(28px, 6vw, 84px);
+  perspective: 1300px;
+}
+
+.loyalty-page .bonus-program-card,
+.referral-program-page .bonus-program-card {
+  min-height: 0;
+  padding: 28px 8px;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  transform-style: preserve-3d;
+  transition: transform 380ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.loyalty-page .bonus-program-card:hover,
+.referral-program-page .bonus-program-card:hover {
+  transform: perspective(950px) rotateY(-3deg) translateZ(14px);
+}
+
+.loyalty-page .bonus-card-label,
+.referral-program-page .bonus-card-label {
+  width: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--privilege-copper);
+  font-size: 8px;
+  letter-spacing: 0.16em;
+}
+
+.loyalty-page .bonus-program-card h3,
+.referral-program-page .bonus-program-card h3 {
+  margin-top: 24px;
+  color: var(--privilege-bone);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 400;
+}
+
+.loyalty-page .bonus-program-card > p,
+.referral-program-page .bonus-program-card > p {
+  max-width: 500px;
+  color: rgba(241, 237, 228, 0.5);
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.loyalty-page .bonus-program-card__highlight,
+.referral-program-page .bonus-program-card__highlight {
+  gap: 22px;
+  margin: 28px 0;
+  padding: 10px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  transform: translateZ(24px);
+}
+
+.loyalty-page .bonus-program-card__highlight strong,
+.referral-program-page .bonus-program-card__highlight strong {
+  color: var(--privilege-bone);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 400;
+}
+
+.loyalty-page .bonus-program-card__highlight span,
+.referral-program-page .bonus-program-card__highlight span,
+.loyalty-page .bonus-check-list li,
+.referral-program-page .bonus-check-list li {
+  color: rgba(241, 237, 228, 0.52);
+}
+
+.loyalty-page .bonus-text-link,
+.referral-program-page .bonus-text-link {
+  color: var(--privilege-copper);
+}
+
+.loyalty-page .bonus-text-link:hover,
+.referral-program-page .bonus-text-link:hover {
+  color: var(--privilege-bone);
+}
+
+.loyalty-page .loyalty-levels {
+  gap: clamp(14px, 2.2vw, 28px);
+  perspective: 1200px;
+}
+
+.loyalty-page .loyalty-level {
+  min-height: 300px;
+  padding: 20px 10px;
+  overflow: visible;
+  border: 0 !important;
+  border-radius: 0;
+  background:
+    radial-gradient(ellipse at 85% 12%, rgba(212, 154, 123, 0.06), transparent 54%),
+    transparent !important;
+  transform-style: preserve-3d;
+  transition: transform 380ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.loyalty-page .loyalty-level:hover {
+  transform: perspective(900px) rotateY(-5deg) translate3d(0, -8px, 14px);
+}
+
+.loyalty-page .loyalty-level:last-child {
+  border: 0 !important;
+  background:
+    radial-gradient(ellipse at 85% 12%, rgba(212, 154, 123, 0.12), transparent 56%),
+    transparent !important;
+}
+
+.loyalty-page .loyalty-level__top {
+  color: var(--privilege-copper);
+  font-size: 9px;
+  transform: translateZ(20px);
+}
+
+.loyalty-page .loyalty-level__mark {
+  color: rgba(212, 154, 123, 0.65);
+}
+
+.loyalty-page .loyalty-level h3 {
+  margin-top: 34px;
+  color: var(--privilege-bone);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 23px;
+  font-weight: 400;
+  transform: translateZ(25px);
+}
+
+.loyalty-page .loyalty-level > p {
+  min-height: 36px;
+  color: rgba(241, 237, 228, 0.44);
+  font-size: 10px;
+}
+
+.loyalty-page .loyalty-level__percent {
+  margin-top: 28px;
+  color: var(--privilege-copper);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 64px;
+  font-weight: 400;
+  transform: translateZ(42px);
+}
+
+.loyalty-page .loyalty-level__caption {
+  color: rgba(241, 237, 228, 0.4);
+  font-size: 8px;
+}
+
+.loyalty-page .loyalty-level__reward {
+  margin-top: 22px;
+  padding-top: 12px;
+  border: 0;
+}
+
+.loyalty-page .loyalty-level__reward strong {
+  color: rgba(241, 237, 228, 0.68);
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.loyalty-page .loyalty-spend-card {
+  min-height: 280px;
+  padding: 24px 8px;
+  border: 0 !important;
+  border-radius: 0;
+  background:
+    radial-gradient(ellipse at 80% 6%, rgba(212, 154, 123, 0.055), transparent 50%),
+    transparent !important;
+  transform-style: preserve-3d;
+  transition: transform 380ms ease;
+}
+
+.loyalty-page .loyalty-spend-card:hover {
+  transform: perspective(900px) rotateY(-4deg) translateZ(14px);
+}
+
+.loyalty-page .loyalty-spend-card h3 {
+  margin-top: 28px;
+  color: var(--privilege-bone);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 27px;
+  font-weight: 400;
+}
+
+.loyalty-page .loyalty-spend-card > p {
+  max-width: 460px;
+  color: rgba(241, 237, 228, 0.5);
+  font-size: 11px;
+  line-height: 1.75;
+}
+
+.loyalty-page .loyalty-spend-card__example {
+  justify-content: flex-start;
+  gap: 18px;
+  margin-top: 22px;
+  padding: 12px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.loyalty-page .loyalty-spend-card__example span {
+  color: rgba(241, 237, 228, 0.42);
+}
+
+.loyalty-page .loyalty-spend-card__example strong {
+  color: var(--privilege-copper);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  font-weight: 400;
+  text-align: left;
+}
+
+.loyalty-page .loyalty-notice {
+  grid-template-columns: 0.3fr 1fr;
+  gap: 28px;
+  margin-top: 42px;
+  padding: 22px 8px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(90deg, rgba(212, 154, 123, 0.055), transparent 78%);
+}
+
+.loyalty-page .loyalty-notice > strong {
+  color: var(--privilege-copper);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  font-weight: 400;
+}
+
+.loyalty-page .loyalty-notice ul {
+  color: rgba(241, 237, 228, 0.48);
+  font-size: 10px;
+}
+
+.loyalty-page .loyalty-faq {
+  display: grid;
+  gap: 8px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.loyalty-page .loyalty-faq details,
+.loyalty-page .loyalty-faq details + details {
+  border: 0;
+}
+
+.loyalty-page .loyalty-faq summary {
+  padding: 18px 8px;
+  color: rgba(241, 237, 228, 0.78);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  font-weight: 400;
+  transition: color 200ms ease, transform 200ms ease;
+}
+
+.loyalty-page .loyalty-faq summary:hover {
+  color: var(--privilege-copper);
+  transform: translateX(4px);
+}
+
+.loyalty-page .loyalty-faq summary span {
+  color: var(--privilege-copper);
+}
+
+.loyalty-page .loyalty-faq details p {
+  max-width: 760px;
+  padding: 0 8px 18px;
+  color: rgba(241, 237, 228, 0.5);
+  font-size: 11px;
+}
+
+.loyalty-page .bonus-bottom-cta,
+.referral-program-page .bonus-bottom-cta {
+  position: relative;
+  margin-top: 120px;
+  margin-bottom: 92px;
+  padding: 48px 8px;
+  border: 0;
+  border-radius: 0;
+  background: radial-gradient(ellipse at 85% 50%, rgba(212, 154, 123, 0.09), transparent 55%);
+}
+
+.loyalty-page .bonus-bottom-cta > div,
+.referral-program-page .bonus-bottom-cta > div {
+  transform: translateZ(24px);
+}
+
+.loyalty-page .bonus-bottom-cta h2,
+.referral-program-page .bonus-bottom-cta h2 {
+  max-width: 800px;
+}
+
+@keyframes privilege-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes privilege-float {
+  0%, 100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -12px;
+  }
+}
+
+@keyframes privilege-orbit {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes privilege-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (max-width: 1020px) {
+  .loyalty-page .bonus-container,
+  .referral-program-page .bonus-container {
+    width: min(calc(100% - 48px), 800px);
+  }
+
+  .loyalty-page .bonus-hero,
+  .referral-program-page .bonus-hero {
+    min-height: 0;
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding-top: 68px;
+  }
+
+  .loyalty-page .bonus-hero__visual,
+  .referral-program-page .bonus-hero__visual {
+    width: min(100%, 660px);
+    justify-self: center;
+  }
+
+  .loyalty-page .bonus-hero__stats,
+  .referral-program-page .bonus-hero__stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 780px) {
+  .loyalty-page .bonus-hero__stats,
+  .referral-program-page .bonus-hero__stats {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .loyalty-page .bonus-hero__stats > div,
+  .referral-program-page .bonus-hero__stats > div {
+    min-height: 0;
+    padding: 14px 0;
+  }
+
+  .loyalty-page .bonus-steps,
+  .referral-program-page .bonus-steps,
+  .loyalty-page .bonus-info-grid,
+  .referral-program-page .bonus-info-grid,
+  .loyalty-page .bonus-program-grid,
+  .referral-program-page .bonus-program-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .loyalty-page .bonus-step,
+  .referral-program-page .bonus-step,
+  .loyalty-page .bonus-info-card,
+  .referral-program-page .bonus-info-card,
+  .loyalty-page .bonus-program-card,
+  .referral-program-page .bonus-program-card,
+  .loyalty-page .loyalty-level,
+  .loyalty-page .loyalty-spend-card {
+    min-height: 0;
+    padding: 22px 8px;
+  }
+
+  .loyalty-page .loyalty-levels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .loyalty-page .loyalty-notice {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .loyalty-page .bonus-bottom-cta,
+  .referral-program-page .bonus-bottom-cta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 24px;
+    margin-top: 80px;
+    margin-bottom: 60px;
+    padding: 32px 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .loyalty-page .bonus-container,
+  .referral-program-page .bonus-container {
+    width: calc(100% - 32px);
+  }
+
+  .loyalty-page .bonus-hero,
+  .referral-program-page .bonus-hero {
+    gap: 12px;
+    padding-top: 44px;
+  }
+
+  .loyalty-page .bonus-hero h1,
+  .referral-program-page .bonus-hero h1 {
+    font-size: clamp(45px, 13vw, 62px);
+  }
+
+  .loyalty-page .bonus-hero__actions,
+  .referral-program-page .bonus-hero__actions {
+    gap: 16px;
+  }
+
+  .loyalty-page .bonus-hero__visual,
+  .referral-program-page .bonus-hero__visual {
+    transform: none;
+  }
+
+  .loyalty-page .loyalty-example,
+  .referral-program-page .bonus-hero-card {
+    min-height: 360px;
+    padding: 22px 8px;
+    animation: none;
+  }
+
+  .loyalty-page .loyalty-example__balance > strong,
+  .referral-program-page .bonus-hero-card__rate strong {
+    font-size: clamp(96px, 28vw, 132px);
+  }
+
+  .loyalty-page .loyalty-example::before,
+  .referral-program-page .bonus-hero-card::after {
+    right: 0;
+    width: 240px;
+  }
+
+  .loyalty-page .loyalty-example::after,
+  .referral-program-page .bonus-hero-card::after {
+    max-width: 260px;
+  }
+
+  .loyalty-page .loyalty-levels {
+    grid-template-columns: 1fr;
+  }
+
+  .loyalty-page .loyalty-faq summary {
+    padding: 16px 4px;
+    font-size: 14px;
+  }
+
+  .loyalty-page .loyalty-faq details p {
+    padding: 0 4px 16px;
+  }
+
+  .loyalty-page .bonus-section,
+  .referral-program-page .bonus-section {
+    padding-top: 78px;
+  }
+
+  .loyalty-page .bonus-section-heading h2,
+  .referral-program-page .bonus-section-heading h2,
+  .loyalty-page .bonus-bottom-cta h2,
+  .referral-program-page .bonus-bottom-cta h2 {
+    font-size: clamp(34px, 10vw, 46px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loyalty-page *,
+  .loyalty-page *::before,
+  .loyalty-page *::after,
+  .referral-program-page *,
+  .referral-program-page *::before,
+  .referral-program-page *::after {
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+
+  .loyalty-page .bonus-hero__visual,
+  .referral-program-page .bonus-hero__visual,
+  .loyalty-page .loyalty-level,
+  .referral-program-page .bonus-step,
+  .loyalty-page .bonus-step,
+  .referral-program-page .bonus-program-card,
+  .loyalty-page .bonus-program-card {
+    transform: none !important;
+  }
 }

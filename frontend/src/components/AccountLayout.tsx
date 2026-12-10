@@ -2,7 +2,7 @@ import { ReactNode } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { ACCOUNT_RETURN_LOCATION_KEY } from "./AccountReturnLocationTracker";
 
-type AccountSection = "profile" | "balance" | "history" | "bonuses" | "referrals";
+type AccountSection = "profile" | "balance" | "history" | "bonuses" | "referrals" | "ranks";
 
 type AccountLayoutProps = {
   activeSection: AccountSection;
@@ -14,6 +14,7 @@ const accountLinks: { to: string; label: string; section: AccountSection }[] = [
   { to: "/profile/balance", label: "Пополнить баланс", section: "balance" },
   { to: "/profile/history", label: "История покупок", section: "history" },
   { to: "/profile/bonuses", label: "Бонусы", section: "bonuses" },
+  { to: "/ranks", label: "Система рангов", section: "ranks" },
   { to: "/profile/referrals", label: "Реферальная программа", section: "referrals" },
 ];
 

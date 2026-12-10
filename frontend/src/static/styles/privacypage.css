@@ -46,9 +46,9 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 18% 18%, rgba(0, 255, 163, 0.06), transparent 18%),
-    radial-gradient(circle at 82% 12%, rgba(0, 255, 163, 0.04), transparent 12%),
-    radial-gradient(circle at 78% 82%, rgba(0, 255, 163, 0.03), transparent 14%);
+    radial-gradient(circle at 18% 18%, rgba(212, 154, 123, 0.06), transparent 18%),
+    radial-gradient(circle at 82% 12%, rgba(212, 154, 123, 0.04), transparent 12%),
+    radial-gradient(circle at 78% 82%, rgba(212, 154, 123, 0.03), transparent 14%);
 }
 
 .policy-title {
@@ -85,7 +85,7 @@
   font-size: 19px;
   line-height: 1.25;
   font-weight: 700;
-  text-shadow: 0 0 12px rgba(0, 255, 163, 0.08);
+  text-shadow: 0 0 12px rgba(212, 154, 123, 0.08);
 }
 
 .policy-text {

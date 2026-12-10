@@ -42,9 +42,9 @@
 }
 
 .lk-sidebar-item.active {
-  background: rgba(0, 255, 148, 0.08);
-  border-color: rgba(0, 255, 148, 0.25);
-  color: #00FF94;
+  background: rgba(212, 154, 123, 0.08);
+  border-color: rgba(212, 154, 123, 0.25);
+  color: #d49a7b;
 }
 
 .lk-card {
@@ -73,11 +73,11 @@
 }
 
 .lk-back-button:hover {
-  color: #00ff94;
+  color: #d49a7b;
 }
 
 .lk-back-button:focus-visible {
-  outline: 2px solid #00ff94;
+  outline: 2px solid #d49a7b;
   outline-offset: 4px;
   border-radius: 2px;
 }
@@ -114,8 +114,8 @@
   flex: 1;
   padding: 14px 16px;
   border-radius: 12px;
-  background: rgba(0, 255, 148, 0.05);
-  border: 1px solid rgba(0, 255, 148, 0.12);
+  background: rgba(212, 154, 123, 0.05);
+  border: 1px solid rgba(212, 154, 123, 0.12);
 }
 
 .lk-topup-balance-label {
@@ -130,7 +130,7 @@
   margin-top: 4px;
   font-size: 20px;
   font-weight: 800;
-  color: #00FF94;
+  color: #d49a7b;
   line-height: 1.2;
 }
 
@@ -154,9 +154,9 @@
 }
 
 .lk-currency-tab.active {
-  background: rgba(0, 255, 148, 0.08);
-  border-color: rgba(0, 255, 148, 0.25);
-  color: #00FF94;
+  background: rgba(212, 154, 123, 0.08);
+  border-color: rgba(212, 154, 123, 0.25);
+  color: #d49a7b;
 }
 
 .lk-topup-amount-wrap {
@@ -187,8 +187,8 @@
 }
 
 .lk-topup-amount-wrap input:focus {
-  border-color: rgba(0, 255, 148, 0.3);
-  background: rgba(0, 255, 148, 0.03);
+  border-color: rgba(212, 154, 123, 0.3);
+  background: rgba(212, 154, 123, 0.03);
 }
 
 .lk-topup-hint {
@@ -224,8 +224,8 @@
 }
 
 .lk-topup-method.active {
-  border-color: rgba(0, 255, 148, 0.28);
-  background: rgba(0, 255, 148, 0.06);
+  border-color: rgba(212, 154, 123, 0.28);
+  background: rgba(212, 154, 123, 0.06);
 }
 
 .lk-topup-method:disabled,
@@ -260,7 +260,7 @@
 
 .lk-topup-method.active svg {
   opacity: 1;
-  stroke: #00FF94;
+  stroke: #d49a7b;
 }
 
 .lk-topup-method.is-disabled .lk-topup-method-name,
@@ -302,10 +302,10 @@
 .lk-topup-submit {
   width: 100%;
   height: 44px;
-  border: 1px solid rgba(0, 255, 148, 0.25);
+  border: 1px solid rgba(212, 154, 123, 0.25);
   border-radius: 10px;
-  background: rgba(0, 255, 148, 0.12);
-  color: #00FF94;
+  background: rgba(212, 154, 123, 0.12);
+  color: #d49a7b;
   font-size: 14px;
   font-weight: 800;
   cursor: pointer;
@@ -313,7 +313,7 @@
 }
 
 .lk-topup-submit:hover {
-  background: rgba(0, 255, 148, 0.18);
+  background: rgba(212, 154, 123, 0.18);
 }
 
 .lk-topup-history {
@@ -371,9 +371,9 @@
 }
 
 .lk-topup-status--ok {
-  background: rgba(0, 255, 148, 0.1);
-  color: #00FF94;
-  border: 1px solid rgba(0, 255, 148, 0.2);
+  background: rgba(212, 154, 123, 0.1);
+  color: #d49a7b;
+  border: 1px solid rgba(212, 154, 123, 0.2);
 }
 
 .lk-topup-status--wait {
@@ -405,7 +405,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #00ff94;
+  color: #d49a7b;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -415,8 +415,8 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #00ff94;
-  box-shadow: 0 0 12px rgba(0, 255, 148, 0.55);
+  background: #d49a7b;
+  box-shadow: 0 0 12px rgba(212, 154, 123, 0.55);
   content: "";
 }
 
@@ -429,7 +429,7 @@
 }
 
 .referral-description strong {
-  color: #00ff94;
+  color: #d49a7b;
   font-weight: 800;
 }
 
@@ -437,8 +437,8 @@
 .referral-stat-card {
   border: 1px solid rgba(255, 255, 255, 0.09);
   background:
-    radial-gradient(ellipse at 100% 0%, rgba(0, 255, 148, 0.07), transparent 52%),
-    linear-gradient(145deg, rgba(20, 25, 23, 0.96), rgba(11, 14, 13, 0.96));
+    radial-gradient(ellipse at 100% 0%, rgba(212, 154, 123, 0.07), transparent 52%),
+    linear-gradient(145deg, rgba(27, 29, 31, 0.96), rgba(18, 20, 22, 0.96));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
 }
 
@@ -476,10 +476,10 @@
   height: 46px;
   flex: 0 0 46px;
   place-items: center;
-  border: 1px solid rgba(0, 255, 148, 0.24);
+  border: 1px solid rgba(212, 154, 123, 0.24);
   border-radius: 14px;
-  background: rgba(0, 255, 148, 0.08);
-  color: #00ff94;
+  background: rgba(212, 154, 123, 0.08);
+  color: #d49a7b;
   font-size: 15px;
   font-weight: 850;
 }
@@ -507,8 +507,8 @@
 }
 
 .referral-link-row input:focus {
-  border-color: rgba(0, 255, 148, 0.48);
-  box-shadow: 0 0 0 3px rgba(0, 255, 148, 0.08);
+  border-color: rgba(212, 154, 123, 0.48);
+  box-shadow: 0 0 0 3px rgba(212, 154, 123, 0.08);
 }
 
 .referral-copy-button {
@@ -518,10 +518,10 @@
   justify-content: center;
   gap: 8px;
   padding: 0 18px;
-  border: 1px solid #00ff94;
+  border: 1px solid #d49a7b;
   border-radius: 11px;
-  background: #00ff94;
-  color: #06140d;
+  background: #d49a7b;
+  color: #171412;
   font: inherit;
   font-size: 13px;
   font-weight: 800;
@@ -531,8 +531,8 @@
 
 .referral-copy-button:hover {
   transform: translateY(-1px);
-  background: #37ffae;
-  box-shadow: 0 6px 22px rgba(0, 255, 148, 0.2);
+  background: #e0ad91;
+  box-shadow: 0 6px 22px rgba(212, 154, 123, 0.2);
 }
 
 .referral-copy-button:focus-visible {
@@ -547,7 +547,7 @@
 
 .referral-copy-status {
   margin: 12px 0 0;
-  color: #70f4b4;
+  color: #d49a7b;
   font-size: 12px;
 }
 
@@ -568,10 +568,10 @@
 }
 
 .referral-stat-card--earned {
-  border-color: rgba(0, 255, 148, 0.22);
+  border-color: rgba(212, 154, 123, 0.22);
   background:
-    radial-gradient(ellipse at 100% 0%, rgba(0, 255, 148, 0.13), transparent 62%),
-    linear-gradient(145deg, rgba(16, 29, 23, 0.98), rgba(11, 17, 14, 0.98));
+    radial-gradient(ellipse at 100% 0%, rgba(212, 154, 123, 0.13), transparent 62%),
+    linear-gradient(145deg, rgba(27, 30, 31, 0.98), rgba(18, 20, 22, 0.98));
 }
 
 .referral-stat-label {
@@ -592,7 +592,7 @@
 }
 
 .referral-stat-card--earned .referral-stat-value {
-  color: #00ff94;
+  color: #d49a7b;
 }
 
 .referral-stat-caption {
@@ -615,9 +615,9 @@
   gap: 12px;
   margin: 0 0 14px;
   padding: 14px 18px;
-  border: 1px solid rgba(0, 255, 148, 0.18);
+  border: 1px solid rgba(212, 154, 123, 0.18);
   border-radius: 14px;
-  background: linear-gradient(110deg, rgba(0, 255, 148, 0.075), rgba(0, 255, 148, 0.015));
+  background: linear-gradient(110deg, rgba(212, 154, 123, 0.075), rgba(212, 154, 123, 0.015));
 }
 
 .referral-inviter-mark {
@@ -627,8 +627,8 @@
   flex: 0 0 36px;
   place-items: center;
   border-radius: 11px;
-  background: rgba(0, 255, 148, 0.1);
-  color: #00ff94;
+  background: rgba(212, 154, 123, 0.1);
+  color: #d49a7b;
   font-size: 19px;
 }
 
@@ -652,7 +652,7 @@
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 16px;
-  background: rgba(11, 14, 13, 0.82);
+  background: rgba(18, 20, 22, 0.82);
 }
 
 .referral-list-heading {
@@ -684,10 +684,10 @@
   height: 32px;
   padding: 0 8px;
   place-items: center;
-  border: 1px solid rgba(0, 255, 148, 0.18);
+  border: 1px solid rgba(212, 154, 123, 0.18);
   border-radius: 10px;
-  background: rgba(0, 255, 148, 0.06);
-  color: #00ff94;
+  background: rgba(212, 154, 123, 0.06);
+  color: #d49a7b;
   font-size: 12px;
   font-weight: 800;
 }
@@ -742,16 +742,16 @@
   height: 30px;
   flex: 0 0 30px;
   place-items: center;
-  border: 1px solid rgba(0, 255, 148, 0.17);
+  border: 1px solid rgba(212, 154, 123, 0.17);
   border-radius: 9px;
-  background: rgba(0, 255, 148, 0.07);
-  color: #00ff94;
+  background: rgba(212, 154, 123, 0.07);
+  color: #d49a7b;
   font-size: 12px;
   font-weight: 800;
 }
 
 .referral-table .referral-table-earned {
-  color: #00ff94;
+  color: #d49a7b;
   font-weight: 750;
 }
 
@@ -768,10 +768,10 @@
   height: 42px;
   margin-bottom: 13px;
   place-items: center;
-  border: 1px solid rgba(0, 255, 148, 0.16);
+  border: 1px solid rgba(212, 154, 123, 0.16);
   border-radius: 13px;
-  background: rgba(0, 255, 148, 0.06);
-  color: #00ff94;
+  background: rgba(212, 154, 123, 0.06);
+  color: #d49a7b;
   font-size: 20px;
 }
 
@@ -845,11 +845,11 @@
 
 .account-bonus-card {
   padding: 24px;
-  border: 1px solid rgba(0, 255, 148, 0.2);
+  border: 1px solid rgba(212, 154, 123, 0.2);
   border-radius: 16px;
   background:
-    radial-gradient(circle at 100% 0%, rgba(0, 255, 148, 0.1), transparent 48%),
-    rgba(12, 19, 15, 0.9);
+    radial-gradient(circle at 100% 0%, rgba(212, 154, 123, 0.1), transparent 48%),
+    rgba(20, 22, 23, 0.9);
 }
 
 .account-bonus-card__heading {
@@ -876,7 +876,7 @@
 }
 
 .account-bonus-card__percent {
-  color: #00ff94;
+  color: #d49a7b;
   font-size: 48px;
   font-weight: 850;
   letter-spacing: -0.05em;
@@ -895,8 +895,8 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #00ba70, #00ff94);
-  box-shadow: 0 0 18px rgba(0, 255, 148, 0.3);
+  background: linear-gradient(90deg, #a9684c, #d49a7b);
+  box-shadow: 0 0 18px rgba(212, 154, 123, 0.3);
   transition: width 0.3s ease;
 }
 
@@ -944,7 +944,7 @@
 .account-bonus-facts strong {
   display: block;
   margin-top: 7px;
-  color: #00ff94;
+  color: #d49a7b;
   font-size: 24px;
   font-weight: 800;
 }
@@ -969,8 +969,8 @@
 }
 
 .account-referral-bonus.is-active {
-  border-color: rgba(0, 255, 148, 0.2);
-  background: rgba(0, 255, 148, 0.045);
+  border-color: rgba(212, 154, 123, 0.2);
+  background: rgba(212, 154, 123, 0.045);
 }
 
 .account-referral-bonus p {
@@ -984,9 +984,9 @@
 .account-referral-bonus__status {
   flex: 0 0 auto;
   padding: 7px 11px;
-  border: 1px solid rgba(0, 255, 148, 0.2);
+  border: 1px solid rgba(212, 154, 123, 0.2);
   border-radius: 8px;
-  color: #00ff94;
+  color: #d49a7b;
   font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
@@ -994,23 +994,23 @@
 
 .account-referral-bonus__link {
   flex: 0 0 auto;
-  color: #00ff94;
+  color: #d49a7b;
   font-size: 12px;
   font-weight: 700;
 }
 
 .registration-referral-bonus {
   padding: 12px 14px;
-  border: 1px solid rgba(0, 255, 148, 0.2);
+  border: 1px solid rgba(212, 154, 123, 0.2);
   border-radius: 10px;
-  background: rgba(0, 255, 148, 0.06);
+  background: rgba(212, 154, 123, 0.06);
   color: rgba(235, 243, 238, 0.72);
   font-size: 12px;
   line-height: 1.5;
 }
 
 .registration-referral-bonus strong {
-  color: #00ff94;
+  color: #d49a7b;
 }
 
 @media (max-width: 620px) {

@@ -86,7 +86,7 @@ export default function DomainNoticeModal() {
         </div>
         <a
           className="domain-notice-telegram"
-          href="https://t.me/millexnews/2187"
+          href="https://t.me/magiccheat/2187"
           target="_blank"
           rel="noreferrer"
         >

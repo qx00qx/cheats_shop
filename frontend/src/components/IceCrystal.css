@@ -1,0 +1,109 @@
+.ice-crystal {
+  position: relative;
+  display: block;
+  width: 88px;
+  height: 148px;
+  background: linear-gradient(140deg, #f3fdff 0%, #a9ddf7 20%, #527eaa 45%, #e0f8ff 63%, #8aa8d8 100%);
+  clip-path: polygon(50% 0, 88% 18%, 100% 61%, 68% 100%, 29% 100%, 0 61%, 12% 18%);
+  filter: drop-shadow(0 0 14px rgba(121, 205, 255, 0.55));
+  transform: translateY(-4px) rotate(-4deg);
+  transition: transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 300ms ease;
+  animation: ice-crystal-float 5s ease-in-out infinite;
+}
+
+.ice-crystal::before,
+.ice-crystal::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+}
+
+.ice-crystal::before {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.86), rgba(202, 242, 255, 0.16) 52%, rgba(11, 33, 60, 0.5));
+  clip-path: polygon(50% 0, 53% 66%, 29% 100%, 0 61%, 12% 18%);
+}
+
+.ice-crystal::after {
+  background: linear-gradient(35deg, rgba(168, 151, 255, 0.2), rgba(20, 54, 91, 0.58));
+  clip-path: polygon(50% 0, 88% 18%, 100% 61%, 68% 100%, 53% 66%);
+}
+
+.ice-crystal__facet {
+  position: absolute;
+  z-index: 1;
+  display: block;
+  pointer-events: none;
+}
+
+.ice-crystal__facet--left {
+  inset: 18% 50% 35% 12%;
+  background: rgba(255, 255, 255, 0.42);
+  clip-path: polygon(100% 0, 100% 100%, 0 35%);
+}
+
+.ice-crystal__facet--right {
+  inset: 18% 12% 35% 50%;
+  background: rgba(20, 54, 91, 0.36);
+  clip-path: polygon(0 0, 100% 35%, 0 100%);
+}
+
+.ice-crystal__eyes {
+  position: absolute;
+  z-index: 3;
+  top: 48%;
+  left: 50%;
+  display: flex;
+  gap: 14px;
+  transform: translate(-50%, -50%);
+  transition: transform 320ms ease;
+}
+
+.ice-crystal__eyes i {
+  position: relative;
+  width: 12px;
+  height: 8px;
+  border-radius: 50%;
+  background: #071726;
+  box-shadow: 0 0 9px 2px rgba(58, 187, 255, 0.9);
+}
+
+.ice-crystal__eyes i::after {
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #f2fdff;
+  content: "";
+}
+
+.ice-crystal__mouth {
+  position: absolute;
+  z-index: 3;
+  top: 57%;
+  left: 50%;
+  width: 9px;
+  height: 4px;
+  border-bottom: 1px solid rgba(8, 31, 52, 0.75);
+  border-radius: 50%;
+  transform: translateX(-50%);
+}
+
+.ice-crystal--intro {
+  width: 104px;
+  height: 180px;
+}
+
+@keyframes ice-crystal-float {
+  0%, 100% { transform: translateY(-4px) rotate(-4deg); }
+  50% { transform: translateY(-11px) rotate(-1deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ice-crystal {
+    animation: none;
+    transition: none;
+  }
+}

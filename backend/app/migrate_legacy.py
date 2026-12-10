@@ -535,7 +535,7 @@ def _source_row_counts(
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Archive and migrate legacy Millex data into PostgreSQL."
+        description="Archive and migrate legacy MAGICCHEAT data into PostgreSQL."
     )
     parser.add_argument(
         "--source-database",

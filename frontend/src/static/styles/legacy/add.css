@@ -179,7 +179,7 @@ a.white:hover {
 
 .input_form input:focus,
 .input_form textarea:focus {
-	border: 1px solid #00ff9d;
+	border: 1px solid #d49a7b;
 }
 
 .input_form input.w-100,
@@ -315,8 +315,8 @@ p {
 
 }
 
-green {
-	color: green;
+.green {
+	color: var(--accent-green);
 }
 orange {
 	color: #dfa808;
@@ -393,7 +393,7 @@ orange {
   --secondary-color: #171a1d;
   --highlight-color: #15a668;
 
-  --dt-status-available-color: greenyellow;
+  --dt-status-available-color: var(--accent-green);
   --dt-status-away-color: lightsalmon;
   --dt-status-offline-color: lightgray;
 
@@ -454,7 +454,7 @@ orange {
   background-color: var(--dt-hover-cell-color);
 }
 
-.table-container .table tbody tr:hover green,
+
 .table-container .table tbody tr:hover orange,
 .table-container .table tbody tr:hover red {
 	color: #fff;
@@ -462,7 +462,7 @@ orange {
 
 .table-container .table a,
 .table-container .table a:hover {
-	color: green;
+	color: var(--accent-green);
 	text-decoration: none;
 	outline: none;
 }
@@ -584,14 +584,14 @@ orange {
 .header__profile-btn,
 .content__hero-splash,
 .general_btn {
-	background: #00FF94;
+	background: #d49a7b;
 	color: #000;
 	font-weight: 900;
 }
 .header__profile-btn:hover,
 .content__hero-splash:hover,
 .general_btn:hover {
-	background: #00db7f;
+	background: #d49a7b;
 	color: #000;
 }
 .content__hero-splash {
@@ -660,7 +660,7 @@ orange {
 }
 
 .smallfaq__item {
-	background: #0d0f0e;
+	background: #17191b;
 	border: 1px solid rgba(255, 255, 255, 0.1);
 	border-radius: 12px;
 	overflow: hidden;
@@ -672,8 +672,8 @@ orange {
 }
 
 .smallfaq__item.active {
-	border-color: #00FF94;
-	box-shadow: 0 0 20px rgba(0, 255, 148, 0.2);
+	border-color: #d49a7b;
+	box-shadow: 0 0 20px rgba(212, 154, 123, 0.2);
 }
 
 .smallfaq__item b {
@@ -694,7 +694,7 @@ orange {
 }
 
 .smallfaq__item.active b {
-	color: #00FF94;
+	color: #d49a7b;
 }
 
 .smallfaq__item b svg {
@@ -705,7 +705,7 @@ orange {
 
 .smallfaq__item.active b svg {
 	transform: rotate(90deg);
-	color: #00FF94;
+	color: #d49a7b;
 }
 
 .smallfaq__item p {
@@ -750,7 +750,7 @@ orange {
 .content__badge:hover {
 	color: #fff;
 	background: rgba(255, 255, 255, 0.08);
-	border-color: rgba(0, 255, 148, 0.3);
+	border-color: rgba(212, 154, 123, 0.3);
 	transform: translateY(-2px);
 }
 
@@ -800,7 +800,7 @@ orange {
 }
 
 .newhome-root {
-	background: #060807;
+	background: #111315;
 	min-height: 100vh;
 }
 
@@ -825,11 +825,11 @@ orange {
 
 .newhome-root .content__badge:hover {
 	background: rgba(29, 30, 33, 0.9);
-	border-color: rgba(0, 255, 148, 0.3);
+	border-color: rgba(212, 154, 123, 0.3);
 }
 
 #faqList > div {
-	background-color: #0d0f0e !important;
+	background-color: #17191b !important;
 	border: 1px solid rgba(255, 255, 255, 0.1) !important;
 	border-radius: 12px !important;
 	overflow: hidden !important;
@@ -840,11 +840,11 @@ orange {
 	border-color: rgba(255, 255, 255, 0.2) !important;
 }
 
-#faqList > div.border-\[\#00FF94\],
+#faqList > div.border-\[\#d49a7b\],
 #faqList > div.shadow-\[0_0_20px_rgba\(0\2c 255\2c 148\2c 0\.2\)\] {
-	border-color: #00FF94 !important;
-	box-shadow: 0 0 20px rgba(0, 255, 148, 0.2) !important;
-	background-color: #0d0f0e !important;
+	border-color: #d49a7b !important;
+	box-shadow: 0 0 20px rgba(212, 154, 123, 0.2) !important;
+	background-color: #17191b !important;
 }
 
 #faqList button {
@@ -867,9 +867,9 @@ orange {
 	transition: color 0.3s ease !important;
 }
 
-#faqList div.border-\[\#00FF94\] button span,
-#faqList button span.text-\[\#00FF94\] {
-	color: #00FF94 !important;
+#faqList div.border-\[\#d49a7b\] button span,
+#faqList button span.text-\[\#d49a7b\] {
+	color: #d49a7b !important;
 }
 
 #faqList .faqBody {
@@ -895,8 +895,8 @@ orange {
 }
 
 #faqList svg.faqArrow.rotate-90,
-#faqList svg.faqArrow.text-\[\#00FF94\] {
-	color: #00FF94 !important;
+#faqList svg.faqArrow.text-\[\#d49a7b\] {
+	color: #d49a7b !important;
 	transform: rotate(90deg) !important;
 }
 
@@ -908,8 +908,8 @@ orange {
 	color: rgba(255, 255, 255, 0.7) !important;
 }
 
-.newhome-root .text-\[\#00FF94\] {
-	color: #00FF94 !important;
+.newhome-root .text-\[\#d49a7b\] {
+	color: #d49a7b !important;
 }
 
 .newhome-root .border-white\/10 {
@@ -920,12 +920,12 @@ orange {
 	border-color: rgba(255, 255, 255, 0.2) !important;
 }
 
-.newhome-root .border-\[\#00FF94\] {
-	border-color: #00FF94 !important;
+.newhome-root .border-\[\#d49a7b\] {
+	border-color: #d49a7b !important;
 }
 
 .footer {
-	background: #060807 !important;
+	background: #111315 !important;
 }
 
 .newhome-root .language-switcher {
@@ -979,9 +979,9 @@ orange {
 }
 
 .newhome-cheats .feature-tag {
-	background: rgba(0, 255, 163, 0.12) !important;
-	border: 1px solid rgba(0, 255, 163, 0.25) !important;
-	color: #00ff9d !important;
+	background: rgba(212, 154, 123, 0.12) !important;
+	border: 1px solid rgba(212, 154, 123, 0.25) !important;
+	color: #d49a7b !important;
 	padding: 4px 10px !important;
 	border-radius: 9999px !important;
 	font-size: 11px !important;

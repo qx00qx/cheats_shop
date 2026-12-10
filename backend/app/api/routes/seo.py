@@ -15,8 +15,8 @@ from app.models.seo_page import SeoPage
 router = APIRouter()
 SITE_URL = "https://millex.market"
 DEFAULT_DESCRIPTION = (
-    "Каталог игрового софта MILLEX: читы и инструменты для популярных игр. "
-    "Изучите описание, возможности и доступные предложения."
+    "Каталог ICE CHEATS: читы для CS2, Rust, Valorant и других популярных игр. "
+    "Описания, совместимость и условия перед покупкой."
 )
 SEO_PAGES = {
     "home": {"path": "/", "label": "Главная"},
@@ -106,7 +106,7 @@ def _serialize_page(page_key: str, page: SeoPage | None) -> dict:
 def _serialize_settings(settings: SeoSettings | None) -> dict[str, str]:
     if settings is None:
         return {
-            "site_name": "MILLEX",
+            "site_name": "ICE CHEATS",
             "home_title": "",
             "home_description": "",
             "default_description": DEFAULT_DESCRIPTION,

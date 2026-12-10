@@ -193,9 +193,9 @@ export default function AdminEmailer() {
         style={{
           padding: "14px 16px",
           marginBottom: 18,
-          border: `1px solid ${serviceStatus?.configured ? "rgba(0,255,148,0.24)" : "rgba(255,193,7,0.3)"}`,
+          border: `1px solid ${serviceStatus?.configured ? "rgba(212, 154, 123,0.24)" : "rgba(255,193,7,0.3)"}`,
           borderRadius: 10,
-          background: serviceStatus?.configured ? "rgba(0,255,148,0.06)" : "rgba(255,193,7,0.06)",
+          background: serviceStatus?.configured ? "rgba(212, 154, 123,0.06)" : "rgba(255,193,7,0.06)",
           color: "rgba(255,255,255,0.82)",
           fontSize: 13,
         }}
@@ -203,7 +203,7 @@ export default function AdminEmailer() {
         <strong>
           {serviceStatus?.provider ?? "Unisender Go"}: {serviceStatus?.configured ? "настроен" : "не настроен"}
         </strong>
-        {serviceStatus?.api_url && <span> · API: {serviceStatus.api_url}</span>}
+        {serviceStatus?.api_url && <span> Р'В· API: {serviceStatus.api_url}</span>}
         {serviceStatus?.configured && (
           <span> · Адресов пользователей: {serviceStatus.recipient_count}</span>
         )}
@@ -234,7 +234,7 @@ export default function AdminEmailer() {
             <tr style={{ borderBottom: "1px solid rgba(255, 255, 255, 0.08)" }}>
               <th style={{ padding: "12px 16px", textAlign: "left", fontSize: 13, color: "rgba(255,255,255,0.7)" }}>ID</th>
               <th style={{ padding: "12px 16px", textAlign: "left", fontSize: 13, color: "rgba(255,255,255,0.7)" }}>Тема</th>
-              <th style={{ padding: "12px 16px", textAlign: "left", fontSize: 13, color: "rgba(255,255,255,0.7)" }}>От</th>
+              <th style={{ padding: "12px 16px", textAlign: "left", fontSize: 13, color: "rgba(255,255,255,0.7)" }}>РћС'</th>
               <th style={{ padding: "12px 16px", textAlign: "left", fontSize: 13, color: "rgba(255,255,255,0.7)" }}>Аудитория</th>
               <th style={{ padding: "12px 16px", textAlign: "left", fontSize: 13, color: "rgba(255,255,255,0.7)" }}>Статус</th>
               <th style={{ padding: "12px 16px", textAlign: "left", fontSize: 13, color: "rgba(255,255,255,0.7)" }}>Дата отправки</th>
@@ -261,7 +261,7 @@ export default function AdminEmailer() {
                         : "Все email-адреса пользователей")}
                     {emailer.recipient_count > 0 && (
                       <small style={{ display: "block", marginTop: 4, color: "rgba(255,255,255,0.55)" }}>
-                        {emailer.sent_count} из {emailer.recipient_count}
+                        {emailer.sent_count} РёР· {emailer.recipient_count}
                         {emailer.failed_count > 0 && ` · ошибок: ${emailer.failed_count}`}
                       </small>
                     )}
@@ -273,14 +273,14 @@ export default function AdminEmailer() {
                         borderRadius: "4px",
                         fontSize: 12,
                         background: emailer.send_status === "sent"
-                          ? "rgba(0, 255, 148, 0.15)"
+                          ? "rgba(212, 154, 123, 0.15)"
                           : emailer.send_status === "failed" || emailer.send_status === "partial"
                             ? "rgba(255, 92, 92, 0.15)"
                             : emailer.send_status === "sending"
                               ? "rgba(77, 179, 255, 0.15)"
                               : "rgba(255, 193, 7, 0.15)",
                         color: emailer.send_status === "sent"
-                          ? "#00ff94"
+                          ? "#d49a7b"
                           : emailer.send_status === "failed" || emailer.send_status === "partial"
                             ? "#ff7777"
                             : emailer.send_status === "sending"
@@ -460,7 +460,7 @@ export default function AdminEmailer() {
                     <small style={{ display: "block", marginTop: 6, color: "rgba(255,255,255,0.6)" }}>
                       Выбрано: {formData.recipient_ids.length}
                       {Object.values(selectedRecipients).length > 0 && (
-                        <span> · {Object.values(selectedRecipients).map((recipient) => recipient.email).join(", ")}</span>
+                        <span> Р'В· {Object.values(selectedRecipients).map((recipient) => recipient.email).join(", ")}</span>
                       )}
                     </small>
                   </div>
@@ -488,7 +488,7 @@ export default function AdminEmailer() {
 
               <div>
                 <label style={{ display: "block", marginBottom: 8, fontSize: 14, color: "rgba(255,255,255,0.7)" }}>
-                  От (email) *
+                  РћС' (email) *
                 </label>
                 <input
                   className="input"
@@ -501,7 +501,7 @@ export default function AdminEmailer() {
 
               <div>
                 <label style={{ display: "block", marginBottom: 8, fontSize: 14, color: "rgba(255,255,255,0.7)" }}>
-                  Копия (email)
+                  РљРѕРїРёСЏ (email)
                 </label>
                 <input
                   className="input"

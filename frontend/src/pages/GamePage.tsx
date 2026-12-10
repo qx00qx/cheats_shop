@@ -6,7 +6,10 @@ import { getGameImage } from "../utils/gameCatalog";
 import { getVideoEmbedUrl, isDirectVideoUrl } from "../utils/media";
 import { applyDiscount, getCheatDiscountPercent } from "../utils/cheatPromotion";
 import { getMockItemSales } from "../utils/itemSalesMock";
+import { fetchBackendJson, isBackendUnavailable } from "../utils/backendAvailability";
+import { getDemoGamePage } from "../utils/demoCatalog";
 import FaqSection from "../components/faqsection/FaqSection";
+import DemoModeNotice from "../components/DemoModeNotice";
 
 type FeatureCategory = {
   category_id: number;
@@ -38,6 +41,7 @@ type Item = {
   promo_expires_at?: string;
   purchase_count?: number;
   last_purchase_at?: string | null;
+  isDemo?: boolean;
 };
 
 type ItemSort = "manual" | "newest" | "hit" | "undetected" | "top" | "price-asc" | "price-desc";
@@ -99,6 +103,7 @@ export default function GamePage() {
   const [itemSort, setItemSort] = useState<ItemSort>("manual");
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [demoMode, setDemoMode] = useState(false);
   const [hoveredVideoItemId, setHoveredVideoItemId] = useState<number | null>(null);
   const [galleryIndexes, setGalleryIndexes] = useState<Record<string, number>>({});
   const sortRef = useRef<HTMLDivElement>(null);
@@ -128,14 +133,20 @@ export default function GamePage() {
     const load = async () => {
       try {
         setLoading(true);
-        const res = await fetch(`/api/catalog/games/${slug}`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json: GameResponse = await res.json();
+        setDemoMode(false);
+        const json = await fetchBackendJson<GameResponse>(`/api/catalog/games/${slug}`);
         setData(json);
         setHoveredVideoItemId(null);
-      } catch (e) {
-        console.error(e);
-        setData(null);
+      } catch (error) {
+        if (isBackendUnavailable(error) && slug) {
+          console.warn(`Catalog backend unavailable; displaying demo data for ${slug}.`);
+          setData(getDemoGamePage(slug));
+          setDemoMode(true);
+          setHoveredVideoItemId(null);
+        } else {
+          console.error(error);
+          setData(null);
+        }
       } finally {
         setLoading(false);
       }
@@ -242,9 +253,9 @@ export default function GamePage() {
     <div className="container game-page" style={{ paddingTop: 32 }}>
       <Seo
         title={data.game.seo_title || `Читы для ${data.game.title} — каталог читов`}
-        description={data.game.seo_description || `Каталог игрового софта для ${data.game.title}: сравните доступные читы, их функции и предложения в MILLEX.`}
+        description={data.game.seo_description || `Каталог предложений для ${data.game.title}: сравните доступные позиции, функции и условия в MAGICCHEAT.`}
         image={data.game.seo_image || gameImage}
-        noIndex={data.game.seo_noindex}
+        noIndex={data.game.seo_noindex || demoMode}
         structuredData={[
           {
             "@context": "https://schema.org",
@@ -278,6 +289,7 @@ export default function GamePage() {
           },
         ]}
       />
+      {demoMode && <DemoModeNotice />}
       <section className="game-hero">
         <div className="game-hero-image game-hero-image-character">
           {gameImage && (
@@ -457,7 +469,7 @@ export default function GamePage() {
             const featureTags = (item.feature_categories ?? [])
               .map((category) => category.title.trim())
               .filter(Boolean);
-            const mockSales = getMockItemSales(item.alias);
+            const mockSales = item.isDemo ? null : getMockItemSales(item.alias);
             const itemDiscountPercent = getCheatDiscountPercent(
               0,
               item.promo_discount_percent,
@@ -575,8 +587,14 @@ export default function GamePage() {
                   </div>
 
                   <div className="game-page__product-sales">
-                    <strong>{mockSales.purchase_count} покупок</strong>
-                    <span>{formatLastPurchase(mockSales.sales[0]?.created_at)}</span>
+                    {mockSales ? (
+                      <>
+                        <strong>{mockSales.purchase_count} покупок</strong>
+                        <span>{formatLastPurchase(mockSales.sales[0]?.created_at)}</span>
+                      </>
+                    ) : (
+                      <strong>Демонстрационная позиция</strong>
+                    )}
                   </div>
 
                   {featureTags.length > 0 && (

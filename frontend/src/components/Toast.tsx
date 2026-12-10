@@ -8,7 +8,7 @@ const ToastItem: React.FC<{
   onRemove: (id: string) => void;
 }> = ({ id, type, message, onRemove }) => {
   const typeStyles = {
-    success: "bg-green-500 text-white",
+    success: "bg-var(--accent-green)-500 text-white",
     error: "bg-red-500 text-white",
     info: "bg-blue-500 text-white",
     warning: "bg-yellow-500 text-white",

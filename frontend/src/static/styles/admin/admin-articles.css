@@ -43,7 +43,7 @@
   padding: 20px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 14px;
-  background: rgba(12, 16, 14, 0.72);
+  background: rgba(27, 29, 31, 0.72);
 }
 
 .admin-articles__form > label,
@@ -81,16 +81,16 @@
 }
 
 .admin-article-editor__toolbar button:hover {
-  border-color: rgba(0, 255, 163, 0.4);
-  color: #00ffa3;
+  border-color: rgba(212, 154, 123, 0.4);
+  color: #d49a7b;
 }
 
 .admin-article-editor__toolbar button.is-active,
 .admin-article-editor__toolbar button[aria-pressed="true"] {
-  border-color: rgba(0, 255, 163, 0.65);
-  background: rgba(0, 255, 163, 0.16);
-  color: #8fffd2;
-  box-shadow: 0 0 12px rgba(0, 255, 163, 0.16);
+  border-color: rgba(212, 154, 123, 0.65);
+  background: rgba(212, 154, 123, 0.16);
+  color: #d49a7b;
+  box-shadow: 0 0 12px rgba(212, 154, 123, 0.16);
 }
 
 .admin-article-editor__toolbar .admin-article-editor__source-toggle {
@@ -118,7 +118,7 @@
 
 .admin-article-editor__canvas:focus,
 .admin-article-editor__source:focus {
-  box-shadow: inset 0 0 0 1px rgba(0, 255, 163, 0.25);
+  box-shadow: inset 0 0 0 1px rgba(212, 154, 123, 0.25);
 }
 
 .admin-article-editor__canvas:empty::before {
@@ -133,7 +133,7 @@
 }
 
 .admin-article-editor__canvas a {
-  color: #00ffa3;
+  color: #d49a7b;
 }
 
 .admin-article-editor__source {

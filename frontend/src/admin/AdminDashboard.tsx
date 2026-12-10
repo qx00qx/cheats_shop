@@ -106,7 +106,7 @@ export default function AdminDashboard() {
                 <div className="muted" style={{ fontSize: 14, marginBottom: 8 }}>
                   Всего пользователей
                 </div>
-                <div style={{ fontSize: 32, fontWeight: 700, color: "#00ff94" }}>
+                <div style={{ fontSize: 32, fontWeight: 700, color: "#d49a7b" }}>
                   {stats.total_users}
                 </div>
               </div>
@@ -122,7 +122,7 @@ export default function AdminDashboard() {
                 <div className="muted" style={{ fontSize: 14, marginBottom: 8 }}>
                   Всего заказов
                 </div>
-                <div style={{ fontSize: 32, fontWeight: 700, color: "#00ff94" }}>
+                <div style={{ fontSize: 32, fontWeight: 700, color: "#d49a7b" }}>
                   {stats.total_orders}
                 </div>
               </div>
@@ -138,7 +138,7 @@ export default function AdminDashboard() {
                 <div className="muted" style={{ fontSize: 14, marginBottom: 8 }}>
                   Общая выручка
                 </div>
-                <div style={{ fontSize: 32, fontWeight: 700, color: "#00ff94" }}>
+                <div style={{ fontSize: 32, fontWeight: 700, color: "#d49a7b" }}>
                   {formatRevenue(stats.total_revenue)}
                 </div>
               </div>
@@ -159,7 +159,7 @@ export default function AdminDashboard() {
                   }}
                 >
                   <div className="muted" style={{ fontSize: 13, marginBottom: 8 }}>Сегодня</div>
-                  <div style={{ fontSize: 24, fontWeight: 700, color: "#00ff94" }}>
+                  <div style={{ fontSize: 24, fontWeight: 700, color: "#d49a7b" }}>
                     {formatRevenue(revenueByPeriod.today)}
                   </div>
                 </div>
@@ -173,7 +173,7 @@ export default function AdminDashboard() {
                   }}
                 >
                   <div className="muted" style={{ fontSize: 13, marginBottom: 8 }}>Месяц</div>
-                  <div style={{ fontSize: 24, fontWeight: 700, color: "#00ff94" }}>
+                  <div style={{ fontSize: 24, fontWeight: 700, color: "#d49a7b" }}>
                     {formatRevenue(revenueByPeriod.month)}
                   </div>
                 </div>
@@ -187,7 +187,7 @@ export default function AdminDashboard() {
                   }}
                 >
                   <div className="muted" style={{ fontSize: 13, marginBottom: 8 }}>Год</div>
-                  <div style={{ fontSize: 24, fontWeight: 700, color: "#00ff94" }}>
+                  <div style={{ fontSize: 24, fontWeight: 700, color: "#d49a7b" }}>
                     {formatRevenue(revenueByPeriod.year)}
                   </div>
                 </div>

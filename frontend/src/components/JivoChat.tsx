@@ -7,10 +7,7 @@ export default function JivoChat() {
   const user = useAuth((s) => s.user);
 
   useEffect(() => {
-    if (!JIVO_WIDGET_ID) {
-      console.warn("VITE_JIVO_WIDGET_ID is not set");
-      return;
-    }
+    if (!JIVO_WIDGET_ID) return;
 
     if (document.getElementById("jivo-script")) return;
 

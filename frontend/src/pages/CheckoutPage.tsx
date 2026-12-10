@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "../store/cart";
 import { OrdersAPI } from "../api/orders";
-import PaymentMethodSelector, { PaymentMethod } from "../components/PaymentMethodSelector";
 import { formatPrice } from "../utils/format";
 import { useAuth } from "../store/auth";
 import { getCheatPromotion } from "../api/catalog";
@@ -13,7 +12,7 @@ export default function CheckoutPage() {
   const { items, total, clear } = useCart();
   const { user, loadMe } = useAuth();
   const nav = useNavigate();
-  const [method, setMethod] = useState<PaymentMethod>("card");
+  const [method] = useState<"card">("card");
   const [promo, setPromo] = useState("");
   const [busy, setBusy] = useState(false);
   const [promotion, setPromotion] = useState<CheatPromotion | null>(null);
@@ -62,11 +61,7 @@ export default function CheckoutPage() {
       await loadMe();
       clear();
 
-      if (order.platega_url) {
-        window.location.href = order.platega_url;
-      } else {
-        nav("/profile");
-      }
+      nav("/profile");
     } catch (e: any) {
       alert(e?.response?.data?.detail ?? "Ошибка оформления");
     } finally {
@@ -113,9 +108,20 @@ export default function CheckoutPage() {
           </p>
         )}
         <div className="payment-title" style={{ marginBottom: 12 }}>
-          Способ оплаты
+          Ручная оплата через Telegram
         </div>
-        <PaymentMethodSelector value={method} onChange={setMethod} />
+        <p className="muted">
+          Напишите в ЛС @magiccheat для оплаты и пополнения баланса личного кабинета
+        </p>
+        <a
+          className="btn-primary"
+          href="https://t.me/magiccheat"
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ display: "inline-flex", marginTop: 12 }}
+        >
+          Написать в Telegram
+        </a>
 
         <input
           className="promo-input"
@@ -126,7 +132,7 @@ export default function CheckoutPage() {
         />
 
         <button className="purchase-btn" style={{ marginTop: 16 }} onClick={submit} disabled={busy || !promotionLoaded || promotionError}>
-          {busy ? "Оформляем…" : !promotionLoaded ? "Проверяем скидку…" : "Оплатить"}
+          {busy ? "Оформляем…" : !promotionLoaded ? "Проверяем скидку…" : "Оформить и написать в Telegram"}
         </button>
       </div>
     </div>

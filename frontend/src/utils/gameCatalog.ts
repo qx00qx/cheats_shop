@@ -40,7 +40,7 @@ export function formatDuration(value: string): string {
     : lastOne === 1
       ? "день"
       : lastOne >= 2 && lastOne <= 4
-        ? "дня"
+        ? "Р Т'Р Р…РЎРЏ"
         : "дней";
 
   return `${count} ${noun}`;

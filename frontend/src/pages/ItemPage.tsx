@@ -10,6 +10,9 @@ import { formatDuration, getGameImage } from "../utils/gameCatalog";
 import { getVideoEmbedUrl, isDirectVideoUrl } from "../utils/media";
 import { applyDiscount, getCheatDiscountPercent } from "../utils/cheatPromotion";
 import { getMockItemSales } from "../utils/itemSalesMock";
+import { fetchBackendJson, isBackendUnavailable } from "../utils/backendAvailability";
+import { getDemoItem } from "../utils/demoCatalog";
+import DemoModeNotice from "../components/DemoModeNotice";
 
 type Tariff = {
   id: number;
@@ -65,6 +68,7 @@ type Item = {
   game_title?: string | null;
   promo_discount_percent?: number;
   promo_expires_at?: string;
+  isDemo?: boolean;
 };
 
 type SimilarCheat = {
@@ -153,7 +157,7 @@ export default function ItemPage() {
   const [similarCheatsLoading, setSimilarCheatsLoading] = useState(false);
   const similarCheatsTrackRef = useRef<HTMLDivElement>(null);
   const itemSalesTrackRef = useRef<HTMLDivElement>(null);
-  const itemSales = item ? getMockItemSales(item.alias) : null;
+  const itemSales = item && !item.isDemo ? getMockItemSales(item.alias) : null;
 
   const scrollItemSales = (direction: -1 | 1) => {
     const track = itemSalesTrackRef.current;
@@ -177,19 +181,29 @@ export default function ItemPage() {
         setLoading(true);
         if (!alias) return;
 
-        const res = await fetch(`/api/catalog/items/${alias}`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (alias.startsWith("demo-cheat-")) {
+          const demoItem = getDemoItem(alias);
+          setItem(demoItem);
+          setSelectedTariffId(demoItem.tariffs[0].id);
+          setActiveMediaIndex(0);
+          return;
+        }
 
-        const json = await res.json();
+        const json = await fetchBackendJson<Item>(`/api/catalog/items/${alias}`);
         setItem(json);
         setActiveMediaIndex(0);
-
-        if (json.tariffs?.length) {
-          setSelectedTariffId(json.tariffs[0].id);
+        setSelectedTariffId(json.tariffs?.[0]?.id ?? null);
+      } catch (error) {
+        if (isBackendUnavailable(error) && alias) {
+          console.warn(`Catalog backend unavailable; displaying demo item for ${alias}.`);
+          const demoItem = getDemoItem(alias);
+          setItem(demoItem);
+          setSelectedTariffId(demoItem.tariffs[0].id);
+          setActiveMediaIndex(0);
+        } else {
+          console.error(error);
+          setItem(null);
         }
-      } catch (e) {
-        console.error(e);
-        setItem(null);
       } finally {
         setLoading(false);
       }
@@ -200,6 +214,11 @@ export default function ItemPage() {
 
   useEffect(() => {
     if (!item) {
+      setSimilarCheats([]);
+      setSimilarCheatsLoading(false);
+      return;
+    }
+    if (item.isDemo) {
       setSimilarCheats([]);
       setSimilarCheatsLoading(false);
       return;
@@ -267,7 +286,7 @@ export default function ItemPage() {
   const firstGalleryImage = gallery.find((media) => media.type === "image");
 
   const handleBuyClick = () => {
-    if (!item || !selectedTariff) return;
+    if (!item || item.isDemo || !selectedTariff) return;
 
     openModal(
       <PurchaseModalContent
@@ -313,7 +332,7 @@ export default function ItemPage() {
     : "";
   const seoDescriptionText =
     cleanDescription.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() ||
-    `Описание и функционал чита ${item.name} в каталоге MILLEX.`;
+    `Описание и возможности предложения ${item.name} в каталоге MAGICCHEAT.`;
   const seoDescription = [
     seoDescriptionText.slice(0, Math.max(0, 157 - seoPriceText.length)).trim(),
     seoPriceText,
@@ -321,7 +340,7 @@ export default function ItemPage() {
     .filter(Boolean)
     .join(" ")
     .slice(0, 160);
-  const productOffers = tariffs
+  const productOffers = item.isDemo ? [] : tariffs
     .filter((tariff) => Number.isFinite(tariff.price) && tariff.price > 0)
     .map((tariff) => ({
       "@type": "Offer",
@@ -357,7 +376,7 @@ export default function ItemPage() {
         description={item.seo_description || seoDescription}
         canonicalPath={`/item/${encodeURIComponent(item.alias)}`}
         image={item.seo_image || gameImage}
-        noIndex={item.seo_noindex}
+        noIndex={item.seo_noindex || item.isDemo}
         type="product"
         structuredData={[
           {
@@ -386,12 +405,13 @@ export default function ItemPage() {
             name: item.name,
             description: seoDescription,
             sku: item.alias,
-            brand: { "@type": "Brand", name: "MILLEX" },
+            brand: { "@type": "Brand", name: "MAGICCHEAT" },
             ...(productOffers.length ? { offers: productOffers } : {}),
           },
         ]}
       />
       <div className="container">
+        {item.isDemo && <DemoModeNotice />}
         <nav className="item-page__breadcrumbs" aria-label="Хлебные крошки">
           <Link to="/">Главная</Link>
           <span className="item-page__breadcrumbs__separator">/</span>
@@ -528,13 +548,16 @@ export default function ItemPage() {
                 </div>
 
                 <div className="item-hero__status">
-                  {item.status === 1 ? "Доступен" : "Недоступен"}
+                  {item.isDemo
+                    ? "Демонстрационная позиция"
+                    : item.status === 1 ? "Доступен" : "Недоступен"}
                   {item.undetected === 1 && " • Undetected"}
                 </div>
               </div>
             </section>
 
-            <section className="item-sales" aria-labelledby="item-sales-title">
+            {!item.isDemo && (
+              <section className="item-sales" aria-labelledby="item-sales-title">
               <div className="item-sales__header">
                 <div>
                   <span className="item-sales__eyebrow">Активность товара</span>
@@ -601,7 +624,8 @@ export default function ItemPage() {
                   Пока нет покупок этого чита.
                 </p>
               )}
-            </section>
+              </section>
+            )}
 
             {(systemsText || supportedProcessors.length > 0 || supportedClients) && (
               <section className="item-requirements" aria-label="Системные требования">
@@ -782,7 +806,7 @@ export default function ItemPage() {
                 </div>
                 <div className="locked-discount-scale">
                   <span>{user ? `${loyaltyDiscountPercent}%` : "0%"}</span>
-                  <span>до 10%</span>
+                  <span>Р Т'Р С• 10%</span>
                 </div>
                 {!user && (
                   <a href="/register" className="locked-discount-button">
@@ -817,9 +841,9 @@ export default function ItemPage() {
                 className="buy-card__button"
                 type="button"
                 onClick={handleBuyClick}
-                disabled={!selectedTariff}
+                disabled={!selectedTariff || item.isDemo}
               >
-                Купить
+                {item.isDemo ? "Покупка недоступна в демо-режиме" : "Купить"}
               </button>
 
               <section className="buy-card__after-payment" aria-label="Что будет после оплаты">
@@ -847,7 +871,7 @@ export default function ItemPage() {
                   </div>
                   <a
                     className="buy-card__after-payment-item"
-                    href="https://t.me/MillexSupport_bot"
+                    href="https://t.me/MAGICCHEATSupport_bot"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -866,7 +890,7 @@ export default function ItemPage() {
                 <Link to="/user-agreement" target="_blank" rel="noopener noreferrer">
                   Пользовательским соглашением
                 </Link>{" "}
-                и{" "}
+                Р С'{" "}
                 <Link to="/privacy" target="_blank" rel="noopener noreferrer">
                   Политикой конфиденциальности
                 </Link>
@@ -946,7 +970,7 @@ export default function ItemPage() {
                       >
                         <div className="similar-cheat-card__image">
                           <span className="similar-cheat-card__image-fallback" aria-hidden="true">
-                            MILLEX
+                            MAGICCHEAT
                           </span>
                           {screenshot && (
                             <img

@@ -119,7 +119,7 @@ const itemSortOptions: { value: ItemSort; label: string }[] = [
   { value: "newest", label: "Сначала новые" },
   { value: "oldest", label: "Сначала старые" },
   { value: "name", label: "По названию" },
-  { value: "game", label: "По игре" },
+  { value: "game", label: "РџРѕ РёРіСЂРµ" },
   { value: "price-asc", label: "Сначала дешевле" },
   { value: "price-desc", label: "Сначала дороже" },
   { value: "active", label: "Сначала активные" },
@@ -852,7 +852,7 @@ export default function AdminProducts() {
             />
             <span className="muted">Меньшее число — выше в каталоге. При одинаковом значении выше будут новые товары.</span>
           </div>
-          <fieldset style={{ border: "1px solid rgba(0,255,140,0.2)", borderRadius: 12, padding: 14 }}>
+          <fieldset style={{ border: "1px solid rgba(212, 154, 123,0.2)", borderRadius: 12, padding: 14 }}>
             <legend>SEO</legend>
             <div style={{ display: "grid", gap: 12 }}>
               <div style={fieldStyle}>
@@ -1043,7 +1043,7 @@ export default function AdminProducts() {
             </div>
           ))}
 
-          <fieldset style={{ border: "1px solid rgba(0,255,140,0.2)", borderRadius: 12, padding: 14, background: "rgba(0,255,140,0.025)" }}>
+          <fieldset style={{ border: "1px solid rgba(212, 154, 123,0.2)", borderRadius: 12, padding: 14, background: "rgba(212, 154, 123,0.025)" }}>
             <legend>Галерея скриншотов и видео</legend>
             <p style={{ marginTop: 0, color: "#fff" }}>
               Добавьте URL изображений, прямые MP4/WebM или ссылки YouTube/Vimeo. Видео можно загрузить прямо сюда — оно сохранится на сервере и ссылка подставится автоматически. Максимальный размер видео — 500 МБ.
@@ -1071,7 +1071,7 @@ export default function AdminProducts() {
                       background: "#0a0c0d",
                     }}
                   >
-                    <div style={{ width: 72, aspectRatio: "16 / 9", overflow: "hidden", borderRadius: 6, background: "#171a19", display: "grid", placeItems: "center", color: "#00ff8c", fontSize: 11 }}>
+                    <div style={{ width: 72, aspectRatio: "16 / 9", overflow: "hidden", borderRadius: 6, background: "#171a19", display: "grid", placeItems: "center", color: "#d49a7b", fontSize: 11 }}>
                       {media.type === "image" && media.url ? (
                         <img src={media.url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                       ) : media.type === "video" ? "ВИДЕО" : "ПРЕВЬЮ"}

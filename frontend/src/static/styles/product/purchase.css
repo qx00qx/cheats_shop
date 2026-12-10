@@ -2,13 +2,13 @@
 .purchase-block {
   background: linear-gradient(
     135deg,
-    rgba(10, 13, 11, 0.7) 0%,
-    rgba(6, 9, 8, 0.85) 100%
+    rgba(17, 19, 21, 0.7) 0%,
+    rgba(24, 26, 28, 0.85) 100%
   );
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   padding: 24px;
-  box-shadow: var(--shadow), 0 0 40px rgba(0, 255, 163, 0.03);
+  box-shadow: var(--shadow), 0 0 40px rgba(212, 154, 123, 0.03);
   position: relative;
   overflow: hidden;
 }
@@ -22,7 +22,7 @@
   height: 200px;
   background: radial-gradient(
     circle,
-    rgba(0, 255, 163, 0.04) 0%,
+    rgba(212, 154, 123, 0.04) 0%,
     transparent 70%
   );
   pointer-events: none;
@@ -62,8 +62,8 @@
 .option-content {
   background: linear-gradient(
     135deg,
-    rgba(14, 18, 16, 0.3) 0%,
-    rgba(10, 13, 11, 0.5) 100%
+    rgba(27, 29, 31, 0.3) 0%,
+    rgba(17, 19, 21, 0.5) 100%
   );
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
@@ -82,7 +82,7 @@
   inset: 0;
   background: linear-gradient(
     135deg,
-    rgba(0, 255, 163, 0.03) 0%,
+    rgba(212, 154, 123, 0.03) 0%,
     transparent 100%
   );
   opacity: 0;
@@ -102,12 +102,12 @@
   border-color: var(--accent-green);
   background: linear-gradient(
     135deg,
-    rgba(0, 255, 163, 0.08) 0%,
-    rgba(0, 255, 163, 0.04) 100%
+    rgba(212, 154, 123, 0.08) 0%,
+    rgba(212, 154, 123, 0.04) 100%
   );
   box-shadow:
-    0 0 20px rgba(0, 255, 163, 0.1),
-    inset 0 0 20px rgba(0, 255, 163, 0.03);
+    0 0 20px rgba(212, 154, 123, 0.1),
+    inset 0 0 20px rgba(212, 154, 123, 0.03);
 }
 
 .option-label {
@@ -184,8 +184,8 @@
 .payment-method > div {
   background: linear-gradient(
     135deg,
-    rgba(14, 18, 16, 0.3) 0%,
-    rgba(10, 13, 11, 0.5) 100%
+    rgba(27, 29, 31, 0.3) 0%,
+    rgba(17, 19, 21, 0.5) 100%
   );
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
@@ -207,7 +207,7 @@
   inset: 0;
   background: radial-gradient(
     circle at center,
-    rgba(0, 255, 163, 0.04) 0%,
+    rgba(212, 154, 123, 0.04) 0%,
     transparent 70%
   );
   opacity: 0;
@@ -227,10 +227,10 @@
   border-color: var(--accent-green);
   background: linear-gradient(
     135deg,
-    rgba(0, 255, 163, 0.08) 0%,
-    rgba(0, 255, 163, 0.04) 100%
+    rgba(212, 154, 123, 0.08) 0%,
+    rgba(212, 154, 123, 0.04) 100%
   );
-  box-shadow: 0 0 15px rgba(0, 255, 163, 0.12);
+  box-shadow: 0 0 15px rgba(212, 154, 123, 0.12);
 }
 
 .method-icon {
@@ -271,7 +271,7 @@
   background: linear-gradient(
     135deg,
     var(--accent-green) 0%,
-    #00d98a 50%,
+    #a9684c 50%,
     var(--accent-green-dark) 100%
   );
   color: var(--bg-primary);
@@ -284,7 +284,7 @@
   text-transform: uppercase;
   letter-spacing: 1px;
   box-shadow:
-    0 4px 20px rgba(0, 255, 163, 0.3),
+    0 4px 20px rgba(212, 154, 123, 0.3),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
   position: relative;
   overflow: hidden;
@@ -309,7 +309,7 @@
 .purchase-btn:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow:
-    0 6px 30px rgba(0, 255, 163, 0.5),
+    0 6px 30px rgba(212, 154, 123, 0.5),
     inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 

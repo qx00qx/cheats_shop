@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import heroImage from "../static/img/hero.png";
 import { getGameImage } from "../utils/gameCatalog";
 import { applyDiscount, getCheatDiscountPercent } from "../utils/cheatPromotion";
+import { fetchBackendJson, isBackendUnavailable } from "../utils/backendAvailability";
+import { getDemoGames } from "../utils/demoCatalog";
+import DemoModeNotice from "../components/DemoModeNotice";
 import Seo from "../components/Seo";
 import { SeoHeading, SeoTextBlock } from "../components/SeoPageContent";
 
@@ -20,6 +23,7 @@ type Game = {
 export default function CatalogPage() {
   const [games, setGames] = useState<Game[]>([]);
   const [loading, setLoading] = useState(true);
+  const [demoMode, setDemoMode] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
   const [visibleCount, setVisibleCount] = useState(15);
@@ -31,15 +35,17 @@ export default function CatalogPage() {
     try {
       setLoading(true);
 
-      const response = await fetch("/api/catalog/games");
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-      const data: Game[] = await response.json();
+      const data = await fetchBackendJson<Game[]>("/api/catalog/games");
       setGames(data);
     } catch (error) {
-      console.error("Failed to load games:", error);
-      setGames([]);
+      if (isBackendUnavailable(error)) {
+        console.warn("Catalog backend unavailable; displaying demo games.");
+        setGames(getDemoGames());
+        setDemoMode(true);
+      } else {
+        console.error("Failed to load games:", error);
+        setGames([]);
+      }
     } finally {
       setLoading(false);
     }
@@ -103,12 +109,12 @@ export default function CatalogPage() {
       <Seo
         pageKey="catalog"
         title="Каталог читов для игр — описания и цены"
-        description="Каталог читов MILLEX для популярных игр. Смотрите описание, функции, статусы и цены, выбирайте подходящий игровой софт."
+        description="Каталог цифровых предложений MAGICCHEAT для популярных игр. Смотрите описание, функции, статусы и цены."
         image={heroImage}
         structuredData={{
           "@context": "https://schema.org",
           "@type": "CollectionPage",
-          name: "Каталог читов и игрового софта MILLEX",
+          name: "Каталог цифровых предложений MAGICCHEAT",
           url: "https://millex.market/catalog",
           inLanguage: "ru-RU",
           mainEntity: {
@@ -123,6 +129,7 @@ export default function CatalogPage() {
         }}
       />
       <div className="container">
+        {demoMode && <DemoModeNotice />}
         <div className="breadcrumbs">
           <span onClick={() => window.location.href = '/'} style={{ cursor: 'pointer' }}>Главная</span>
           <span>/</span>
@@ -130,18 +137,21 @@ export default function CatalogPage() {
         </div>
 
         <div className="catalog-hero">
+          <div className="catalog-hero__runes" aria-hidden="true">
+            <span>ᚠ</span><span>ᚨ</span><span>ᛗ</span><span>ᛃ</span><span>ᚲ</span><span>ᛉ</span>
+          </div>
           <div className="catalog-hero-content">
-            <span className="catalog-hero-badge">Ассортимент игр</span>
+            <span className="catalog-hero-badge">Digital catalogue</span>
             <SeoHeading
               pageKey="catalog"
               className="catalog-hero-title"
-              fallback="Каталог наших игр"
+              fallback="Коллекции доступа"
             />
-            <p className="catalog-hero-subtitle">Начните пользоваться MILLEX прямо сейчас</p>
-            <a href="#games-section" className="catalog-hero-button">Все игры</a>
+            <p className="catalog-hero-subtitle">Отобранные предложения и актуальные позиции</p>
+            <a href="#games-section" className="catalog-hero-button">Смотреть каталог</a>
           </div>
           <div className="catalog-hero-image">
-            <img src={heroImage} alt="MILLEX Hero" />
+            <img src={heroImage} alt="MAGICCHEAT Digital Catalogue" />
           </div>
           <div className="catalog-hero-bg-text">Каталог</div>
           <div className="catalog-hero-overlay"></div>
@@ -185,25 +195,25 @@ export default function CatalogPage() {
         </div>
 
         <div className="accounts-cta">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', minWidth: '240px' }}>
-            <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '44px', height: '44px', borderRadius: '0.75rem', background: 'rgba(0,255,140,0.14)', flexShrink: 0 }}>
-              <svg width="22" height="22" fill="none" stroke="#00ff8c" viewBox="0 0 24 24">
+          <div className="accounts-cta__intro">
+            <span className="accounts-cta__icon">
+              <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
               </svg>
             </span>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <span style={{ color: '#fff', fontWeight: 800, fontSize: '1.05rem' }}>Готовые аккаунты</span>
-                <span style={{ fontSize: '0.62rem', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#00ff8c', background: 'rgba(0,255,140,0.14)', border: '1px solid rgba(0,255,140,0.3)', padding: '0.15rem 0.45rem', borderRadius: '0.4rem' }}>NEW</span>
+            <div className="accounts-cta__copy">
+              <div>
+                <span>Готовые аккаунты</span>
+                <small>PRIVATE</small>
               </div>
-              <div style={{ color: 'rgba(255,255,255,0.55)', fontSize: '0.82rem', marginTop: '0.15rem' }}>Прокаченные аккаунты с моментальной выдачей</div>
+              <p>Отобранные аккаунты с моментальной выдачей</p>
             </div>
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
-            <a href="/accounts?game=battlefield-6" style={{ display: 'inline-flex', alignItems: 'center', padding: '0.6rem 1.1rem', borderRadius: '0.75rem', background: '#111', border: '1px solid rgba(0,255,140,0.22)', color: '#fff', fontWeight: 700, fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.04em', textDecoration: 'none', transition: 'all 0.25s' }} onMouseOver={(e) => { e.currentTarget.style.background = '#00ff8c'; e.currentTarget.style.color = '#000'; }} onMouseOut={(e) => { e.currentTarget.style.background = '#111'; e.currentTarget.style.color = '#fff'; }}>BATTLEFIELD 6</a>
-            <a href="/accounts?game=dayz" style={{ display: 'inline-flex', alignItems: 'center', padding: '0.6rem 1.1rem', borderRadius: '0.75rem', background: '#111', border: '1px solid rgba(0,255,140,0.22)', color: '#fff', fontWeight: 700, fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.04em', textDecoration: 'none', transition: 'all 0.25s' }} onMouseOver={(e) => { e.currentTarget.style.background = '#00ff8c'; e.currentTarget.style.color = '#000'; }} onMouseOut={(e) => { e.currentTarget.style.background = '#111'; e.currentTarget.style.color = '#fff'; }}>DAYZ</a>
-            <a href="/accounts?game=rust" style={{ display: 'inline-flex', alignItems: 'center', padding: '0.6rem 1.1rem', borderRadius: '0.75rem', background: '#111', border: '1px solid rgba(0,255,140,0.22)', color: '#fff', fontWeight: 700, fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.04em', textDecoration: 'none', transition: 'all 0.25s' }} onMouseOver={(e) => { e.currentTarget.style.background = '#00ff8c'; e.currentTarget.style.color = '#000'; }} onMouseOut={(e) => { e.currentTarget.style.background = '#111'; e.currentTarget.style.color = '#fff'; }}>RUST</a>
-            <a href="/accounts" style={{ display: 'inline-flex', alignItems: 'center', padding: '0.6rem 1.1rem', borderRadius: '0.75rem', background: '#00ff8c', color: '#000', fontWeight: 800, fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.04em', textDecoration: 'none' }}>Все аккаунты →</a>
+          <div className="accounts-cta__links">
+            <a href="/accounts?game=battlefield-6">BATTLEFIELD 6</a>
+            <a href="/accounts?game=dayz">DAYZ</a>
+            <a href="/accounts?game=rust">RUST</a>
+            <a href="/accounts" className="accounts-cta__all">Все аккаунты →</a>
           </div>
         </div>
 
@@ -212,7 +222,7 @@ export default function CatalogPage() {
         ) : (
           <>
             <div className="games-grid" id="gamesGrid">
-              {visibleGames.map((game) => {
+              {visibleGames.map((game, index) => {
                 const fallbackImage = getGameImage(game.slug, game.title);
                 const gameImage = game.image || fallbackImage;
                 return (
@@ -220,6 +230,7 @@ export default function CatalogPage() {
                     key={game.id} 
                     to={`/catalog/${game.slug}`} 
                     className="game-card" 
+                    style={{ "--game-index": index } as React.CSSProperties}
                     data-game-name={game.title}
                     data-game-type={getGameType(game)}
                   >

@@ -10,7 +10,8 @@ type SeoHeadingProps = {
 
 export function SeoHeading({ pageKey, fallback, className }: SeoHeadingProps) {
   const page = useSeoPage(pageKey);
-  return <h1 className={className}>{page?.h1?.trim() || fallback}</h1>;
+  const heading = (page?.h1?.trim() || fallback).replace(/magiccheat/gi, "ICE CHEATS");
+  return <h1 className={className}>{heading}</h1>;
 }
 
 type SeoTextBlockProps = {

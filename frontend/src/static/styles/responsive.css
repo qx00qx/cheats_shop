@@ -1,30 +1,3 @@
-body::after {
-  content: "";
-  position: fixed;
-  z-index: 20;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  opacity: 0.46;
-  background-image:
-    radial-gradient(2px 2px at 24px 36px, rgba(231, 246, 255, 0.85) 98%, transparent),
-    radial-gradient(1.5px 1.5px at 118px 92px, rgba(218, 239, 255, 0.72) 98%, transparent),
-    radial-gradient(2px 2px at 186px 154px, rgba(255, 255, 255, 0.8) 98%, transparent),
-    radial-gradient(2.5px 2.5px at 48px 76px, rgba(255, 255, 255, 0.8) 98%, transparent),
-    radial-gradient(1.5px 1.5px at 164px 28px, rgba(224, 241, 255, 0.72) 98%, transparent),
-    radial-gradient(1px 1px at 72px 202px, rgba(223, 242, 255, 0.72) 98%, transparent),
-    radial-gradient(1.5px 1.5px at 222px 186px, rgba(255, 255, 255, 0.75) 98%, transparent);
-  background-size: 240px 240px;
-  background-repeat: repeat;
-  will-change: background-position;
-  animation: snowfall-drift 28s linear infinite;
-}
-
-@keyframes snowfall-drift {
-  from { background-position: 0 -240px; }
-  to { background-position: 120px 100vh; }
-}
-
 .admin-shell {
   padding-top: 24px;
 }
@@ -52,10 +25,10 @@ body::after {
 }
 
 .admin-shell__nav > a.is-active {
-  border-color: rgba(0, 255, 148, 0.28);
-  background: rgba(0, 255, 148, 0.1);
-  color: #62ffbb;
-  box-shadow: inset 2px 0 0 #00ff94;
+  border-color: rgba(212, 154, 123, 0.28);
+  background: rgba(212, 154, 123, 0.1);
+  color: #d49a7b;
+  box-shadow: inset 2px 0 0 #d49a7b;
 }
 
 .admin-shell__store-link {
@@ -69,11 +42,11 @@ body::after {
 
 .admin-shell__store-link:hover,
 .admin-shell__store-link:focus-visible {
-  color: #00ff94;
+  color: #d49a7b;
 }
 
 .admin-shell__store-link:focus-visible {
-  outline: 2px solid #00ff94;
+  outline: 2px solid #d49a7b;
   outline-offset: 3px;
   border-radius: 2px;
 }
@@ -130,7 +103,7 @@ body::after {
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 12px;
-  background: #111614;
+  background: #1a1b1c;
   color: rgba(255, 255, 255, 0.6);
   text-align: center;
 }
@@ -154,7 +127,7 @@ body::after {
 
 .admin-homepage__success {
   margin: 0;
-  color: #00ff94;
+  color: #d49a7b;
 }
 
 @media (max-width: 960px) {
@@ -247,11 +220,6 @@ body::after {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  body::after {
-    animation: none;
-  }
-}
 
 @media (max-width: 768px) {
   .newhome-popular-games {
@@ -589,7 +557,7 @@ body::after {
 }
 
 .game-page__back:hover {
-  color: #00ff8c;
+  color: #d49a7b;
 }
 
 .game-page__back svg {
@@ -626,7 +594,7 @@ body::after {
 }
 
 .game-page__search:focus-within {
-  border-color: rgba(0, 255, 140, 0.38);
+  border-color: rgba(212, 154, 123, 0.38);
 }
 
 .game-page__search svg {
@@ -666,8 +634,8 @@ body::after {
 
 .game-page__sort.is-open,
 .game-page__sort:focus-within {
-  border-color: rgba(0, 255, 140, 0.42);
-  box-shadow: 0 0 0 3px rgba(0, 255, 140, 0.05);
+  border-color: rgba(212, 154, 123, 0.42);
+  box-shadow: 0 0 0 3px rgba(212, 154, 123, 0.05);
 }
 
 .game-page__sort span {
@@ -717,7 +685,7 @@ body::after {
 
 .game-page__sort.is-open .game-page__sort-toggle svg {
   transform: rotate(180deg);
-  color: #00e982;
+  color: #d49a7b;
 }
 
 .game-page__sort-menu {
@@ -728,10 +696,10 @@ body::after {
   left: 0;
   overflow: hidden;
   padding: 5px;
-  border: 1px solid rgba(0, 255, 140, 0.24);
+  border: 1px solid rgba(212, 154, 123, 0.24);
   border-radius: 12px;
-  background: linear-gradient(160deg, #171b19 0%, #101211 100%);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.52), 0 0 18px rgba(0, 255, 140, 0.06);
+  background: linear-gradient(160deg, #202224 0%, #1a1b1c 100%);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.52), 0 0 18px rgba(212, 154, 123, 0.06);
   animation: game-page-sort-enter 140ms ease-out;
 }
 
@@ -756,21 +724,21 @@ body::after {
 .game-page__sort-option:hover,
 .game-page__sort-option:focus-visible {
   outline: 0;
-  border-color: rgba(0, 255, 140, 0.12);
-  background: rgba(0, 255, 140, 0.08);
+  border-color: rgba(212, 154, 123, 0.12);
+  background: rgba(212, 154, 123, 0.08);
   color: #fff;
 }
 
 .game-page__sort-option.is-selected {
-  background: rgba(0, 255, 140, 0.11);
-  color: #00ed87;
+  background: rgba(212, 154, 123, 0.11);
+  color: #d49a7b;
   font-weight: 600;
 }
 
 .game-page__sort-option svg {
   width: 15px;
   height: 15px;
-  color: #00ed87;
+  color: #d49a7b;
 }
 
 @keyframes game-page-sort-enter {
@@ -805,7 +773,7 @@ body::after {
 
 .game-page .game-card.game-page__product-card:hover {
   transform: translateY(-3px);
-  border-color: rgba(0, 255, 140, 0.3);
+  border-color: rgba(212, 154, 123, 0.3);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
 }
 
@@ -816,7 +784,7 @@ body::after {
   aspect-ratio: 16 / 9;
   flex: 0 0 auto;
   overflow: hidden;
-  background: linear-gradient(135deg, #1b2420, #111);
+  background: linear-gradient(135deg, #242628, #111);
 }
 
 .game-page__product-badges {
@@ -831,10 +799,10 @@ body::after {
 
 .game-page__product-badges span {
   padding: 3px 6px;
-  border: 1px solid rgba(0, 255, 140, 0.4);
+  border: 1px solid rgba(212, 154, 123, 0.4);
   border-radius: 4px;
-  background: rgba(5, 18, 12, 0.82);
-  color: #00ff8c;
+  background: rgba(24, 26, 28, 0.82);
+  color: #d49a7b;
   font-size: 8px;
   font-weight: 800;
   line-height: 1;
@@ -842,10 +810,10 @@ body::after {
 }
 
 .game-page__product-badges .game-page__status-badge--ud {
-  border-color: rgba(44, 220, 130, 0.65);
-  background: rgba(18, 115, 66, 0.88);
-  color: #9cffc2;
-  box-shadow: 0 0 10px rgba(44, 220, 130, 0.28), inset 0 0 7px rgba(44, 220, 130, 0.12);
+  border-color: rgba(212, 154, 123, 0.65);
+  background: rgba(116, 71, 54, 0.88);
+  color: #d49a7b;
+  box-shadow: 0 0 10px rgba(212, 154, 123, 0.28), inset 0 0 7px rgba(212, 154, 123, 0.12);
   text-transform: none;
 }
 
@@ -900,21 +868,21 @@ body::after {
   height: 28px;
   padding: 0;
   place-items: center;
-  border: 1px solid rgba(0, 255, 140, 0.45);
+  border: 1px solid rgba(212, 154, 123, 0.45);
   border-radius: 50%;
-  background: rgba(5, 15, 11, 0.84);
-  color: #8fffd2;
+  background: rgba(24, 26, 28, 0.84);
+  color: #d49a7b;
   cursor: pointer;
   pointer-events: auto;
-  box-shadow: 0 0 12px rgba(0, 255, 140, 0.3);
+  box-shadow: 0 0 12px rgba(212, 154, 123, 0.3);
   transition: background 140ms ease, box-shadow 140ms ease, transform 140ms ease;
 }
 
 .game-page__gallery-controls button:hover,
 .game-page__gallery-controls button:focus-visible {
   outline: none;
-  background: rgba(0, 255, 140, 0.2);
-  box-shadow: 0 0 16px rgba(0, 255, 140, 0.58);
+  background: rgba(212, 154, 123, 0.2);
+  box-shadow: 0 0 16px rgba(212, 154, 123, 0.58);
   transform: scale(1.06);
 }
 
@@ -929,13 +897,13 @@ body::after {
 
 .game-page__gallery-controls span {
   padding: 4px 7px;
-  border: 1px solid rgba(0, 255, 140, 0.25);
+  border: 1px solid rgba(212, 154, 123, 0.25);
   border-radius: 10px;
-  background: rgba(5, 15, 11, 0.78);
-  color: #b8ffe0;
+  background: rgba(24, 26, 28, 0.78);
+  color: #d49a7b;
   font-size: 10px;
   font-weight: 700;
-  text-shadow: 0 0 8px rgba(0, 255, 140, 0.55);
+  text-shadow: 0 0 8px rgba(212, 154, 123, 0.55);
 }
 
 .game-page__product-image .game-card-overlay {
@@ -987,7 +955,7 @@ body::after {
   padding: 5px 8px;
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 6px;
-  background: rgba(5, 15, 11, 0.72);
+  background: rgba(24, 26, 28, 0.72);
   color: rgba(255, 255, 255, 0.84);
   font-size: 11px;
   font-weight: 700;
@@ -1003,20 +971,20 @@ body::after {
   align-items: center;
   gap: 4px;
   margin-top: 7px;
-  color: rgba(236, 245, 241, 0.62);
+  color: rgba(238, 232, 223, 0.62);
   font-size: 9px;
   line-height: 1.3;
 }
 
 .game-page__product-sales strong {
-  color: #8fffd2;
+  color: #d49a7b;
   font-size: 10px;
   font-weight: 800;
-  text-shadow: 0 0 7px rgba(0, 255, 163, 0.62), 0 0 16px rgba(0, 255, 163, 0.28);
+  text-shadow: 0 0 7px rgba(212, 154, 123, 0.62), 0 0 16px rgba(212, 154, 123, 0.28);
 }
 
 .game-page__product-sales span {
-  text-shadow: 0 0 8px rgba(164, 255, 216, 0.2);
+  text-shadow: 0 0 8px rgba(212, 154, 123, 0.2);
 }
 
 .game-page__feature-tags {
@@ -1038,15 +1006,15 @@ body::after {
   justify-content: center;
   align-items: center;
   padding: 4px 7px;
-  border: 1px solid rgba(0, 255, 140, 0.3);
+  border: 1px solid rgba(212, 154, 123, 0.3);
   border-radius: 4px;
-  background: rgba(0, 255, 140, 0.12);
-  color: #54ffb4;
+  background: rgba(212, 154, 123, 0.12);
+  color: #d49a7b;
   text-align: center;
   font-size: 11px;
   font-weight: 800;
-  box-shadow: 0 0 7px rgba(0, 255, 140, 0.2), inset 0 0 6px rgba(0, 255, 140, 0.08);
-  text-shadow: 0 0 6px rgba(0, 255, 140, 0.65);
+  box-shadow: 0 0 7px rgba(212, 154, 123, 0.2), inset 0 0 6px rgba(212, 154, 123, 0.08);
+  text-shadow: 0 0 6px rgba(212, 154, 123, 0.65);
   overflow-wrap: anywhere;
   text-transform: uppercase;
   white-space: normal;
@@ -1054,15 +1022,15 @@ body::after {
 }
 
 .game-page__feature-tags span:hover {
-  border-color: rgba(0, 255, 140, 0.72);
-  background: rgba(0, 255, 140, 0.2);
-  box-shadow: 0 0 11px rgba(0, 255, 140, 0.42), inset 0 0 8px rgba(0, 255, 140, 0.13);
+  border-color: rgba(212, 154, 123, 0.72);
+  background: rgba(212, 154, 123, 0.2);
+  box-shadow: 0 0 11px rgba(212, 154, 123, 0.42), inset 0 0 8px rgba(212, 154, 123, 0.13);
 }
 
 .game-page__feature-tags .game-page__feature-tags-more {
-  border-color: rgba(0, 255, 140, 0.45);
-  background: rgba(0, 255, 140, 0.14);
-  color: #70ffc0;
+  border-color: rgba(212, 154, 123, 0.45);
+  background: rgba(212, 154, 123, 0.14);
+  color: #d49a7b;
   font-size: 12px;
 }
 
@@ -1084,7 +1052,7 @@ body::after {
 }
 
 .game-page__product-price strong {
-  color: #00ff8c;
+  color: #d49a7b;
   font-size: 15px;
   font-weight: 850;
 }
@@ -1093,10 +1061,10 @@ body::after {
   display: inline-flex;
   align-items: center;
   padding: 3px 5px;
-  border: 1px solid rgba(0, 255, 148, 0.42);
+  border: 1px solid rgba(212, 154, 123, 0.42);
   border-radius: 5px;
-  background: rgba(0, 255, 148, 0.12);
-  color: #62ffb6;
+  background: rgba(212, 154, 123, 0.12);
+  color: #d49a7b;
   font-size: 10px;
   font-weight: 900;
   line-height: 1;

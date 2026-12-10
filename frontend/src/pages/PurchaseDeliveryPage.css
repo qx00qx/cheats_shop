@@ -8,7 +8,7 @@
   padding: 24px;
   color: #edf5f1;
   background:
-    radial-gradient(ellipse at 20% 10%, rgba(0, 255, 148, .08), transparent 34%),
+    radial-gradient(ellipse at 20% 10%, rgba(212, 154, 123, .08), transparent 34%),
     #050807;
 }
 
@@ -26,9 +26,9 @@
   border: 1px solid rgba(41, 230, 160, .28);
   border-radius: 17px;
   background:
-    radial-gradient(ellipse at 50% -12%, rgba(0, 255, 148, .13), transparent 52%),
+    radial-gradient(ellipse at 50% -12%, rgba(212, 154, 123, .13), transparent 52%),
     linear-gradient(155deg, #111815, #090c0a 72%);
-  box-shadow: 0 26px 90px rgba(0, 0, 0, .66), 0 0 36px rgba(0, 255, 140, .07);
+  box-shadow: 0 26px 90px rgba(0, 0, 0, .66), 0 0 36px rgba(212, 154, 123, .07);
 }
 
 .purchase-delivery-close {

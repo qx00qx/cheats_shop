@@ -151,7 +151,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           {uploadedFiles.map((file, index) => (
             <div
               key={index}
-              className="flex items-center justify-between p-2 bg-green-50 rounded"
+              className="flex items-center justify-between p-2 bg-var(--accent-green)-50 rounded"
             >
               <span className="text-sm truncate flex-1">{file}</span>
               <button

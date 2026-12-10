@@ -308,6 +308,16 @@ docker compose up -d --no-build backend bot
 
 > Следующая команда изменяет данные production-базы. Убедитесь, что свежая копия текущей базы создана и выбран правильный файл `db-ДАТА.dump`.
 
+Для локального восстановления из Windows запустите в корне проекта:
+
+```powershell
+docker compose up -d db
+docker compose stop backend bot client-bot
+python .\restore_postgres_dump.py .\millex-2026-12-09-005312.dump --replace
+```
+
+Скрипт проверит архив, сохранит текущую локальную БД в `%USERPROFILE%\millex-db-backups`, попросит ввести `RESTORE` и только затем выполнит восстановление через `pg_restore` в контейнере `db`. Если восстановление успешно, приложения можно запустить командой `docker compose up -d backend bot client-bot`. Не запускайте восстановление, пока приложения пишут в базу.
+
 Выполните восстановление:
 
 ```bash

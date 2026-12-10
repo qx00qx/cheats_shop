@@ -168,7 +168,7 @@ class LegacyItemCreate(BaseModel):
                 "millex.xyz",
                 "www.millex.xyz",
             }:
-                raise ValueError("Используйте ссылку на статью блога MILLEX")
+                raise ValueError("Используйте ссылку на статью блога MAGICCHEAT")
         else:
             parsed = urlsplit(f"/{candidate.lstrip('/')}")
 

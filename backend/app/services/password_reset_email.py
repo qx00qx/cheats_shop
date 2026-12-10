@@ -11,12 +11,12 @@ def send_password_reset_email(*, to_email: str, reset_url: str) -> None:
         raise RuntimeError("Configure either SMTP SSL or STARTTLS, not both")
 
     message = EmailMessage()
-    message["Subject"] = "Восстановление пароля MILLEX"
+    message["Subject"] = "Восстановление пароля MAGICCHEAT"
     message["From"] = settings.SMTP_FROM_EMAIL
     message["To"] = to_email
     message.set_content(
         "Здравствуйте!\n\n"
-        "Чтобы задать новый пароль для аккаунта MILLEX, перейдите по ссылке:\n"
+        "Чтобы задать новый пароль для аккаунта MAGICCHEAT, перейдите по ссылке:\n"
         f"{reset_url}\n\n"
         "Ссылка действительна 30 минут и может быть использована один раз. "
         "Если вы не запрашивали восстановление пароля, просто проигнорируйте это письмо."

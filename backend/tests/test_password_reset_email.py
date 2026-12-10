@@ -43,7 +43,7 @@ def test_password_reset_email_uses_configured_smtp(monkeypatch):
     message = FakeSMTP.message
     assert message["To"] == "buyer@example.test"
     assert message["From"] == "shop@example.test"
-    assert message["Subject"] == "Восстановление пароля MILLEX"
+    assert message["Subject"] == "Восстановление пароля MAGICCHEAT"
     body = message.get_content()
     assert "https://millex.market/reset-password?token=one-time-token" in body
     assert "30 минут" in body

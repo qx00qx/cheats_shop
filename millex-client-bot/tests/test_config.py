@@ -6,11 +6,11 @@ from app.config import load_settings
 
 
 class SettingsTests(unittest.TestCase):
-    def test_defaults_to_millex_market(self) -> None:
+    def test_defaults_to_ice_cheats_mini_app(self) -> None:
         with patch.dict(os.environ, {"BOT_TOKEN": "test-token"}, clear=True):
             settings = load_settings()
 
-        self.assertEqual(settings.mini_app_url, "https://millex.market")
+        self.assertEqual(settings.mini_app_url, "https://2.153.249.191/")
         self.assertEqual(settings.telegram_proxy_url, "")
 
     def test_loads_http_telegram_proxy_url(self) -> None:

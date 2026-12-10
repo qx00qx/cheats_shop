@@ -9,6 +9,11 @@ import {
 } from "../utils/seoSettings";
 
 const SITE_URL = "https://millex.market";
+const SITE_NAME = "ICE CHEATS";
+
+function normalizeLegacyBrand(value: string): string {
+  return value.replace(/magiccheat/gi, SITE_NAME);
+}
 
 type SeoProps = {
   title: string;
@@ -68,16 +73,19 @@ export default function Seo({
 
   useEffect(() => {
     const isHomePage = location.pathname === "/";
-    const pageTitleText = pageSettings?.title
-      || (isHomePage && settings.home_title ? settings.home_title : title);
-    const pageDescription = (
+    const pageTitleText = normalizeLegacyBrand(pageSettings?.title
+      || (isHomePage && settings.home_title ? settings.home_title : title));
+    const pageDescription = normalizeLegacyBrand((
       pageSettings?.description
       || (isHomePage && settings.home_description
         ? settings.home_description
         : description?.trim())
-    ) || settings.default_description || DEFAULT_SEO_SETTINGS.default_description;
+    ) || settings.default_description || DEFAULT_SEO_SETTINGS.default_description);
     const pageImage = pageSettings?.image || image || settings.default_image;
-    const siteName = settings.site_name || DEFAULT_SEO_SETTINGS.site_name;
+    const configuredSiteName = settings.site_name.trim();
+    const siteName = !configuredSiteName || /^magiccheat$/i.test(configuredSiteName)
+      ? SITE_NAME
+      : configuredSiteName;
     const pageTitle = `${pageTitleText} | ${siteName}`;
     const canonicalUrl = new URL(
       canonicalPath ?? location.pathname,

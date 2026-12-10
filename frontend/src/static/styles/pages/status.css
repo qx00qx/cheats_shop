@@ -47,17 +47,17 @@
 }
 .st-filter-btn:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.8); }
 .st-filter-btn.active-all   { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.15); color: #fff; }
-.st-filter-btn.active-1 { background: rgba(0,255,148,0.08); border-color: rgba(0,255,148,0.2); color: #00FF94; }
+.st-filter-btn.active-1 { background: rgba(212, 154, 123,0.08); border-color: rgba(212, 154, 123,0.2); color: #d49a7b; }
 .st-filter-btn.active-2 { background: rgba(12,109,163,0.12); border-color: rgba(12,109,163,0.3); color: #4db8e8; }
 .st-filter-btn.active-3 { background: rgba(255,155,65,0.08); border-color: rgba(255,155,65,0.22); color: #ff9b41; }
 .st-dot {
   width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
 }
-.st-dot-1 { background: #00FF94; box-shadow: 0 0 5px rgba(0,255,148,0.7); }
+.st-dot-1 { background: #d49a7b; box-shadow: 0 0 5px rgba(212, 154, 123,0.7); }
 .st-dot-2 { background: #4db8e8; box-shadow: 0 0 5px rgba(77,184,232,0.6); }
 .st-dot-3 { background: #ff9b41; box-shadow: 0 0 5px rgba(255,155,65,0.65); }
 
-/* Поиск */
+/* РџРѕРёСЃРє */
 .st-search-wrap {
   position: relative;
   margin-bottom: 20px;
@@ -73,7 +73,7 @@
   transition: border-color 0.18s;
   font-family: inherit;
 }
-.st-search:focus { border-color: rgba(0,255,148,0.25); }
+.st-search:focus { border-color: rgba(212, 154, 123,0.25); }
 .st-search::placeholder { color: rgba(255,255,255,0.2); }
 .st-search-icon {
   position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
@@ -121,7 +121,7 @@
   font-size: 10px; font-weight: 700; padding: 2px 7px;
   border-radius: 5px; letter-spacing: 0.04em;
 }
-.st-mini-badge-1 { background: rgba(0,255,148,0.1); color: #00FF94; }
+.st-mini-badge-1 { background: rgba(212, 154, 123,0.1); color: #d49a7b; }
 .st-mini-badge-2 { background: rgba(77,184,232,0.1); color: #4db8e8; }
 .st-mini-badge-3 { background: rgba(255,155,65,0.1); color: #ffb36e; }
 
@@ -149,7 +149,7 @@
   white-space: nowrap; flex-shrink: 0;
   letter-spacing: 0.04em;
 }
-.st-badge-1 { background: rgba(0,255,148,0.1); border: 1px solid rgba(0,255,148,0.2); color: #00FF94; }
+.st-badge-1 { background: rgba(212, 154, 123,0.1); border: 1px solid rgba(212, 154, 123,0.2); color: #d49a7b; }
 .st-badge-2 { background: rgba(77,184,232,0.12); border: 1px solid rgba(77,184,232,0.25); color: #4db8e8; }
 .st-badge-3 { background: rgba(255,155,65,0.1); border: 1px solid rgba(255,155,65,0.22); color: #ffb36e; }
 

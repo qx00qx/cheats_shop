@@ -31,6 +31,7 @@ export default function ProfilePage() {
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
         <Link to="/profile/history" className="btn-ghost">История покупок</Link>
         <Link to="/profile/balance" className="btn-ghost">Пополнить баланс</Link>
+        <Link to="/ranks" className="btn-ghost">Система рангов</Link>
         <Link to="/2fa" className="btn-ghost">
           2FA
         </Link>

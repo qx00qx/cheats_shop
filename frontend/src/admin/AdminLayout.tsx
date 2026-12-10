@@ -39,7 +39,7 @@ export default function AdminLayout() {
     <div className="container admin-shell">
       <div className="admin-shell__layout">
         <aside className="admin-shell__sidebar">
-          <h2 className="page-title" style={{ fontSize: 20 }}>Админка</h2>
+          <h2 className="page-title" style={{ fontSize: 20 }}>РђРґРјРёРЅРєР°</h2>
           <nav className="admin-shell__nav" aria-label="Разделы админки">
             {navigation.map(({ to, label, end }) => (
               <NavLink

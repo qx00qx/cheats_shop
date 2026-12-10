@@ -1,6 +1,6 @@
 
 .footer {
-  background: #060807;
+  background: #111315;
   position: relative;
   z-index: 1;
   padding-top: 60px;
@@ -37,7 +37,7 @@
 }
 
 .footer__logo span {
-  color: #00FF94;
+  color: #d49a7b;
 }
 
 .footer__brand p {

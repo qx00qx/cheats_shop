@@ -5,7 +5,7 @@ def generate_secret() -> str:
     return pyotp.random_base32()
 
 
-def provisioning_uri(secret: str, email: str, issuer: str = "Millex") -> str:
+def provisioning_uri(secret: str, email: str, issuer: str = "MAGICCHEAT") -> str:
     return pyotp.TOTP(secret).provisioning_uri(name=email, issuer_name=issuer)
 
 

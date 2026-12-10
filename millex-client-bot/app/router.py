@@ -12,14 +12,14 @@ def create_router(mini_app_url: str) -> Router:
             inline_keyboard=[
                 [
                     InlineKeyboardButton(
-                        text="Открыть магазин",
+                        text="Открыть ICE CHEATS",
                         web_app=WebAppInfo(url=mini_app_url),
                     )
                 ]
             ]
         )
         await message.answer(
-            "Добро пожаловать в Millex.Market!",
+            "Добро пожаловать в ICE CHEATS!",
             reply_markup=keyboard,
         )
 

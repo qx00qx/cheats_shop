@@ -181,7 +181,7 @@ function HtmlEditor({ value, onChange }: HtmlEditorProps) {
         {!sourceMode && (
           <>
             {toolbarButton("bold", "Жирный текст", "bold", undefined, <strong>B</strong>)}
-            {toolbarButton("italic", "Курсив", "italic", undefined, <em>I</em>)}
+            {toolbarButton("italic", "РљСѓСЂСЃРёРІ", "italic", undefined, <em>I</em>)}
             {toolbarButton("h2", "Заголовок H2", "formatBlock", "h2", "H2")}
             {toolbarButton("h3", "Подзаголовок H3", "formatBlock", "h3", "H3")}
             {toolbarButton("unorderedList", "Маркированный список", "insertUnorderedList", undefined, "• Список")}
@@ -477,7 +477,7 @@ export default function AdminArticles() {
                 <h3>{article.name}</h3>
                 <p className="muted">
                   /blog/{article.alias} · {article.vis === 1 ? "Опубликована" : "Скрыта"}
-                  {article.date ? ` · ${article.date}` : ""}
+                  {article.date ? ` Р'В· ${article.date}` : ""}
                 </p>
               </div>
               <div className="admin-articles__item-actions">

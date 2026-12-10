@@ -23,7 +23,7 @@
 .admin-product-flags__option input {
   flex: 0 0 auto;
   margin: 3px 0 0;
-  accent-color: #00ff8c;
+  accent-color: #d49a7b;
 }
 
 @media (max-width: 640px) {

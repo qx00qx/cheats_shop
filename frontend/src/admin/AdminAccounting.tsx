@@ -265,11 +265,11 @@ export default function AdminAccounting() {
         <h2>Период отчёта</h2>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
           <label>
-            С
+            Р В Р Р‹
             <input type="date" value={dateFrom} onChange={(event) => setDateFrom(event.target.value)} style={inputStyle} />
           </label>
           <label>
-            По
+            Р СџР С•
             <input type="date" value={dateTo} onChange={(event) => setDateTo(event.target.value)} style={inputStyle} />
           </label>
           <button type="button" className="btn-ghost" onClick={() => { setDateFrom(""); setDateTo(""); }}>

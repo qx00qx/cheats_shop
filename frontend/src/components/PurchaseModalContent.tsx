@@ -217,7 +217,7 @@ export default function PurchaseModalContent({ item, tariff, accountId }: Props)
         {downloadError && <p className="purchase-modal-error" role="alert">{downloadError}</p>}
         <p className="purchase-modal-muted">Номер заказа: #{createdOrderId}</p>
         <button className="purchase-modal-primary" type="button" onClick={closeModal}>
-          Ок
+          РћРє
         </button>
       </div>
     );

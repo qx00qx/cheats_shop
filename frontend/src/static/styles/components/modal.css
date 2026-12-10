@@ -5,7 +5,7 @@
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(2, 7, 5, 0.78);
+  background: rgba(17, 19, 21, 0.78);
   backdrop-filter: blur(10px);
   animation: millex-modal-fade 160ms ease-out;
 }
@@ -333,7 +333,7 @@
   font: inherit;
   font-size: 10px;
   font-weight: 650;
-  background: #111a16;
+  background: #1a1b1c;
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 6px;
   cursor: pointer;

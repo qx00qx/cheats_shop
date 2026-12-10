@@ -1,0 +1,42 @@
+@font-face {
+  font-family: "Benzin";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/benzin-medium.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Benzin";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/benzin-bold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Neometric";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/Neometric-Regular.woff") format("woff");
+}
+
+:root {
+  --font-body: "Neometric", "Segoe UI", Arial, sans-serif;
+  --font-display: "Benzin", "Neometric", "Segoe UI", sans-serif;
+}
+
+html,
+body,
+#root {
+  font-family: var(--font-body) !important;
+}
+
+body :not(svg):not(path):not(code):not(pre) {
+  font-family: var(--font-body) !important;
+}
+
+body :not(svg):not(path):not(code):not(pre):is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-display) !important;
+}

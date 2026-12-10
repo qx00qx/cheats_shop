@@ -64,14 +64,14 @@ export default function ReferralProgramPage() {
       <Seo
         pageKey="referrals"
         title="Реферальная программа"
-        description="Приглашайте друзей в Millex по своей ссылке и получайте 5% с каждой их успешной покупки на баланс аккаунта."
+        description="Приглашайте друзей по своей ссылке и получайте 5% с каждой их успешной покупки на баланс аккаунта."
         canonicalPath="/referrals"
       />
 
       <BonusHero
-        kicker="Millex referrals"
+        kicker="MAGICCHEAT referrals"
         title={<>Реферальная<br /><span>программа</span></>}
-        lead="Делитесь Millex с друзьями: вы получаете 5% с каждой их успешной покупки, а друг получает скидку 5% на свой первый заказ."
+        lead="Приглашайте друзей в сервис: вы получаете 5% с каждой их успешной покупки, а друг получает скидку 5% на свой первый заказ."
         actions={(
           <>
             <Link to="/profile/referrals" className="catalog-hero-button">

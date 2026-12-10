@@ -801,7 +801,7 @@ body {
   font-weight: 200;
   font-style: normal;
   color: #fff;
-  background: #060807;
+  background: #111315;
   overflow-x: clip;
   position: relative;
 }
@@ -869,7 +869,7 @@ body {
 }
 
 .green {
-  color: #00FF38;
+  color: #d49a7b;
 }
 
 .white {
@@ -887,7 +887,7 @@ body {
   padding: 18px 15px;
   cursor: pointer;
   text-align: center;
-  background: linear-gradient(90deg, #0ba360 0%, #3cba92 100%);
+  background: linear-gradient(90deg, #d49a7b 0%, #a9684c 100%);
   color: #fff;
   font-size: 18px;
 }
@@ -974,7 +974,7 @@ body {
 
 .content__login-tab.active {
   color: #fff;
-  border-bottom: 1px solid #84FAB0;
+  border-bottom: 1px solid #d49a7b;
 }
 
 .content__login-container {
@@ -1140,7 +1140,7 @@ body {
 .content__item-radio__check {
   width: 17px;
   height: 17px;
-  background: url(../img/icons/check.svg) no-repeat center top;
+  background: url(../../img/icons/check.svg) no-repeat center top;
   display: inline-block;
   margin-right: 10px;
   font-family: "Neometric Bold";
@@ -1155,7 +1155,7 @@ body {
 }
 
 .content__item-radio.active .content__item-radio__check {
-  background: url(../img/icons/check-active.svg) no-repeat center top;
+  background: url(../../img/icons/check-active.svg) no-repeat center top;
 }
 
 .content__item-radio.active b {
@@ -1195,7 +1195,7 @@ body {
 
 .content__item-tabs div.active {
   color: #fff;
-  background: linear-gradient(90deg, #84fab0 0%, #8fd3f4 100%);
+  background: linear-gradient(90deg, #d49a7b 0%, #eee8df 100%);
 }
 
 .content__item-tabs div.active span {
@@ -1509,9 +1509,9 @@ body {
 }
 
 .item-feature-tag {
-  background: rgba(0, 255, 163, 0.12);
-  border: 1px solid rgba(0, 255, 163, 0.25);
-  color: #00ff9d;
+  background: rgba(212, 154, 123, 0.12);
+  border: 1px solid rgba(212, 154, 123, 0.25);
+  color: #d49a7b;
   padding: 3px 8px;
   border-radius: 4px;
   font-size: 10px;
@@ -1651,7 +1651,7 @@ body {
 }
 
 .content__cheats-badge--green {
-  background: linear-gradient(90deg, #84fab0 0%, #8fd3f4 100%);
+  background: linear-gradient(90deg, #d49a7b 0%, #eee8df 100%);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -1728,9 +1728,9 @@ body {
 }
 
 .feature-tag {
-  background: rgba(0, 255, 163, 0.15);
-  border: 1px solid rgba(0, 255, 163, 0.3);
-  color: #00ff9d;
+  background: rgba(212, 154, 123, 0.15);
+  border: 1px solid rgba(212, 154, 123, 0.3);
+  color: #d49a7b;
   padding: 4px 8px;
   border-radius: 4px;
   font-size: 11px;
@@ -1845,7 +1845,7 @@ body {
 
 .content__hero {
   position: relative;
-  background: url(../img/grid.png) repeat-x center top;
+  background: url(../../img/grid.png) repeat-x center top;
   z-index: 1;
   border-bottom: 1px solid #131315;
 }
@@ -1857,7 +1857,7 @@ body {
   padding: 14px 20px;
   color: #fff;
   box-shadow: 0 0 144px 0 rgba(150, 230, 161, 0.24);
-  background: linear-gradient(180deg, #d4fc79 0%, #3d6943 100%);
+  background: linear-gradient(180deg, #d49a7b 0%, #a9684c 100%);
   margin-top: 70px;
   display: inline-block;
   transition-duration: 200ms;
@@ -1866,7 +1866,7 @@ body {
 .content__hero-title {
   font-weight: 400;
   font-size: 52px;
-  background: linear-gradient(180deg, #d4fc79 0%, #3d6943 100%);
+  background: linear-gradient(180deg, #d49a7b 0%, #a9684c 100%);
   background-clip: text;
   font-family: "Neometric Bold";
   -webkit-background-clip: text;
@@ -1914,8 +1914,8 @@ body {
 
 .content__hero-btn--green {
   color: #fff;
-  background: linear-gradient(90deg, #0ba360 0%, #3cba92 100%);
-  border: 1px solid #0ba360;
+  background: linear-gradient(90deg, #d49a7b 0%, #a9684c 100%);
+  border: 1px solid #d49a7b;
 }
 
 .content__hero-btn--green:hover {
@@ -1925,7 +1925,7 @@ body {
 .content__hero-bg {
   width: 100%;
   height: 100%;
-  background: url(../img/hero.png) no-repeat center top;
+  background: url(../../img/hero.png) no-repeat center top;
   background-size: contain;
   position: absolute;
   left: 50%;
@@ -1936,7 +1936,7 @@ body {
 .content__hero-games {
   width: 1000px;
   height: 700px;
-  background: url(../img/games.png) no-repeat center top;
+  background: url(../../img/games.png) no-repeat center top;
   background-size: contain;
   max-height: 500px;
   position: absolute;
@@ -1945,7 +1945,7 @@ body {
 }
 
 .footer {
-  background: #060807;
+  background: #111315;
   position: relative;
   z-index: 1;
   padding-top: 60px;
@@ -2053,7 +2053,7 @@ body {
   color: #fff;
   font-size: 18px;
   white-space: nowrap;
-  background: linear-gradient(90deg, #fff 0%, #fff 56%, #00ff9d 56%, #00ff9d 100%);
+  background: linear-gradient(90deg, #fff 0%, #fff 56%, #d49a7b 56%, #d49a7b 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -2070,8 +2070,8 @@ body {
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  background: rgba(0, 255, 163, 0.08);
-  border: 1px solid rgba(0, 255, 163, 0.2);
+  background: rgba(212, 154, 123, 0.08);
+  border: 1px solid rgba(212, 154, 123, 0.2);
   border-radius: 20px;
   font-size: 13px;
   flex-shrink: 0;
@@ -2088,7 +2088,7 @@ body {
 }
 
 .header__online-count {
-  color: #00ff9d;
+  color: #d49a7b;
   font-weight: 700;
   font-family: "Neometric Bold";
   white-space: nowrap;
@@ -2129,12 +2129,12 @@ body {
 
 .header__menu ul li a:hover {
   color: #fff !important;
-  border-bottom-color: #00ff9d !important;
+  border-bottom-color: #d49a7b !important;
 }
 
 .header__menu ul li.active a {
   color: #fff !important;
-  border-bottom-color: #00ff9d !important;
+  border-bottom-color: #d49a7b !important;
 }
 
 .header__menu ul li a img {
@@ -2151,7 +2151,7 @@ body {
   padding: 12px 17.5px;
   transition-duration: 300ms;
   border-radius: 4px;
-  background: #00FF94;
+  background: #d49a7b;
   text-decoration: none;
   color: #000;
   font-size: 16px;
@@ -2160,7 +2160,7 @@ body {
 }
 
 .header__profile-btn:hover {
-  background: #00db7f;
+  background: #d49a7b;
   color: #000;
 }
 
@@ -2313,7 +2313,7 @@ body {
 }
 
 .card-dot.active {
-    background: #00ff9d;
+    background: #d49a7b;
     width: 16px;
     border-radius: 3px;
 }

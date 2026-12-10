@@ -39,7 +39,7 @@ body {
   border-radius: 1.5rem;
   overflow: hidden;
   margin-bottom: 3rem;
-  background: linear-gradient(90deg, #0a0a0a 0%, #0d1410 50%, #0a0a0a 100%);
+  background: linear-gradient(90deg, #0a0a0a 0%, #17191b 50%, #0a0a0a 100%);
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
 }
 
@@ -59,10 +59,10 @@ body {
 .catalog-hero-badge {
   display: inline-block;
   padding: 0.5rem 1rem;
-  background-color: rgba(0, 255, 140, 0.1);
-  border: 1px solid rgba(0, 255, 140, 0.3);
+  background-color: rgba(212, 154, 123, 0.1);
+  border: 1px solid rgba(212, 154, 123, 0.3);
   border-radius: 0.5rem;
-  color: #00ff8c;
+  color: #d49a7b;
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -93,7 +93,7 @@ body {
 .catalog-hero-button {
   display: inline-block;
   padding: 1rem 2.5rem;
-  background-color: #00ff8c;
+  background-color: #d49a7b;
   color: #000000;
   font-weight: 700;
   font-size: 0.875rem;
@@ -102,13 +102,13 @@ body {
   border-radius: 0.75rem;
   text-decoration: none;
   transition: all 0.3s;
-  box-shadow: 0 10px 30px rgba(0, 255, 140, 0.3);
+  box-shadow: 0 10px 30px rgba(212, 154, 123, 0.3);
 }
 
 .catalog-hero-button:hover {
-  background-color: #00e67a;
+  background-color: #a9684c;
   transform: translateY(-2px);
-  box-shadow: 0 15px 40px rgba(0, 255, 140, 0.4);
+  box-shadow: 0 15px 40px rgba(212, 154, 123, 0.4);
 }
 
 .catalog-hero-overlay {
@@ -215,7 +215,7 @@ body {
 
 .search-input {
   width: 100%;
-  background-color: #111111;
+  background-color: #1a1b1c;
   border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 1rem;
   padding: 1.5rem 1.5rem 1.5rem 4rem;
@@ -227,11 +227,11 @@ body {
 }
 
 .search-input:focus {
-  border-color: rgba(0, 255, 140, 0.3);
+  border-color: rgba(212, 154, 123, 0.3);
 }
 
 .search-input:focus + .search-icon {
-  color: #00ff8c;
+  color: #d49a7b;
 }
 
 .search-input::placeholder {
@@ -258,18 +258,18 @@ body {
 }
 
 .category-btn.active {
-  background-color: #00ff8c;
+  background-color: #d49a7b;
   color: #000000;
 }
 
 .category-btn:not(.active) {
-  background-color: #111111;
+  background-color: #1a1b1c;
   color: rgba(255, 255, 255, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .category-btn:not(.active):hover {
-  border-color: rgba(0, 255, 140, 0.3);
+  border-color: rgba(212, 154, 123, 0.3);
   color: #ffffff;
 }
 
@@ -322,7 +322,7 @@ body {
 
 .game-card:hover {
   transform: translateY(-0.75rem);
-  box-shadow: 0 0 0 rgba(0, 255, 140, 0.1);
+  box-shadow: 0 0 0 rgba(212, 154, 123, 0.1);
 }
 
 .game-card-image {
@@ -419,9 +419,9 @@ body {
 .game-card-price-value {
   font-size: 1.25rem;
   font-weight: 900;
-  color: #00ff8c;
+  color: #d49a7b;
   font-style: italic;
-  text-shadow: 0 0 20px rgba(0, 255, 140, 0.6), 0 0 40px rgba(0, 255, 140, 0.3);
+  text-shadow: 0 0 20px rgba(212, 154, 123, 0.6), 0 0 40px rgba(212, 154, 123, 0.3);
 }
 
 .game-card-price-old {
@@ -445,13 +445,13 @@ body {
 .game-card-line {
   height: 2px;
   width: 3rem;
-  background-color: #00ff8c;
+  background-color: #d49a7b;
 }
 
 .game-card-text {
   font-size: 0.625rem;
   font-weight: 700;
-  color: #00ff8c;
+  color: #d49a7b;
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
@@ -466,7 +466,7 @@ body {
 }
 
 .game-card:hover .game-card-border {
-  border-color: rgba(0, 255, 140, 0.3);
+  border-color: rgba(212, 154, 123, 0.3);
 }
 
 @media (hover: none) {
@@ -496,7 +496,7 @@ body {
 .load-more-btn {
   position: relative;
   padding: 1.25rem 3rem;
-  background-color: #111111;
+  background-color: #1a1b1c;
   border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 1rem;
   color: #ffffff;
@@ -510,15 +510,15 @@ body {
 }
 
 .load-more-btn:hover {
-  border-color: rgba(0, 255, 140, 0.5);
-  background-color: rgba(0, 255, 140, 0.05);
+  border-color: rgba(212, 154, 123, 0.5);
+  background-color: rgba(212, 154, 123, 0.05);
 }
 
 .load-more-btn::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to right, rgba(0, 255, 140, 0), rgba(0, 255, 140, 0.1), rgba(0, 255, 140, 0));
+  background: linear-gradient(to right, rgba(212, 154, 123, 0), rgba(212, 154, 123, 0.1), rgba(212, 154, 123, 0));
   transform: translateX(-100%);
   transition: transform 0.7s;
 }

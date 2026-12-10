@@ -76,7 +76,7 @@
   border-radius: 1rem;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.05);
-  background-color: #111111;
+  background-color: #1a1b1c;
   position: relative;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
 }
@@ -168,9 +168,9 @@
 }
 
 .screenshot-nav:hover {
-  background-color: rgba(0, 255, 140, 0.2);
-  border-color: rgba(0, 255, 140, 0.4);
-  color: #00ff8c;
+  background-color: rgba(212, 154, 123, 0.2);
+  border-color: rgba(212, 154, 123, 0.4);
+  color: #d49a7b;
   transform: translateY(-50%) scale(1.1);
 }
 
@@ -209,7 +209,7 @@
 }
 
 .indicator.active {
-  background-color: #00ff8c;
+  background-color: #d49a7b;
   width: 1.5rem;
 }
 
@@ -219,7 +219,7 @@
 }
 
 .indicator:hover {
-  background-color: rgba(0, 255, 140, 0.6);
+  background-color: rgba(212, 154, 123, 0.6);
 }
 
 .product-screenshot-thumbs {
@@ -252,14 +252,14 @@
 }
 
 .screenshot-thumb.is-video {
-  color: #00ff8c;
-  background: linear-gradient(135deg, rgba(0, 255, 140, 0.18), rgba(255, 255, 255, 0.05));
+  color: #d49a7b;
+  background: linear-gradient(135deg, rgba(212, 154, 123, 0.18), rgba(255, 255, 255, 0.05));
 }
 
 .screenshot-thumb.active,
 .screenshot-thumb:hover {
   opacity: 1;
-  border-color: rgba(0, 255, 140, 0.75);
+  border-color: rgba(212, 154, 123, 0.75);
   transform: translateY(-1px);
 }
 
@@ -282,7 +282,7 @@
 }
 
 .product-description-label {
-  color: #00ff8c;
+  color: #d49a7b;
   font-size: 0.625rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -349,12 +349,12 @@
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 0.75rem;
-  background-color: rgba(0, 255, 140, 0.1);
+  background-color: rgba(212, 154, 123, 0.1);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  color: #00ff8c;
+  color: #d49a7b;
 }
 
 .system-requirement-label {
@@ -409,22 +409,22 @@
   width: 2.25rem;
   height: 2.25rem;
   border-radius: 0.75rem;
-  background-color: rgba(0, 255, 140, 0.1);
+  background-color: rgba(212, 154, 123, 0.1);
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all 0.3s;
-  color: rgba(0, 255, 140, 0.6);
+  color: rgba(212, 154, 123, 0.6);
 }
 
 .feature-group-header:hover .feature-group-icon {
-  color: #00ff8c;
-  background-color: rgba(0, 255, 140, 0.15);
+  color: #d49a7b;
+  background-color: rgba(212, 154, 123, 0.15);
 }
 
 .feature-group.open .feature-group-icon {
-  color: #00ff8c;
-  background-color: rgba(0, 255, 140, 0.2);
+  color: #d49a7b;
+  background-color: rgba(212, 154, 123, 0.2);
 }
 
 .feature-group-title {
@@ -446,7 +446,7 @@
 
 .feature-group-header:hover .feature-group-title {
   transform: translateX(0.25rem);
-  color: #00ff8c;
+  color: #d49a7b;
 }
 
 .feature-group-toggle {
@@ -463,8 +463,8 @@
 
 .feature-group.open .feature-group-toggle {
   transform: rotate(180deg);
-  background-color: rgba(0, 255, 140, 0.15);
-  color: #00ff8c;
+  background-color: rgba(212, 154, 123, 0.15);
+  color: #d49a7b;
 }
 
 .feature-group-content {
@@ -509,7 +509,7 @@
 }
 
 .feature-item:hover {
-  border-color: rgba(0, 255, 140, 0.3);
+  border-color: rgba(212, 154, 123, 0.3);
 }
 
 .feature-item-title {
@@ -523,7 +523,7 @@
 }
 
 .feature-item:hover .feature-item-title {
-  color: #00ff8c;
+  color: #d49a7b;
 }
 
 .feature-item-desc {
@@ -536,7 +536,7 @@
 }
 
 .reviews-block {
-  background-color: #111111;
+  background-color: #1a1b1c;
   border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 0.75rem;
   padding: 1.25rem;
@@ -560,7 +560,7 @@
 .reviews-rating {
   font-size: 2.25rem;
   font-weight: 900;
-  color: #00ff8c;
+  color: #d49a7b;
 }
 
 .reviews-stars {
@@ -572,8 +572,8 @@
 .star {
   width: 1rem;
   height: 1rem;
-  color: #00ff8c;
-  fill: #00ff8c;
+  color: #d49a7b;
+  fill: #d49a7b;
 }
 
 .reviews-count {
@@ -604,7 +604,7 @@
 .recommended-products-label {
   display: inline-flex;
   margin-bottom: 0.35rem;
-  color: #00ff8c;
+  color: #d49a7b;
   font-size: 0.625rem;
   font-weight: 900;
   text-transform: uppercase;
@@ -657,15 +657,15 @@
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 0.7rem;
-  border: 1px solid rgba(0, 255, 140, 0.35);
-  background: rgba(0, 255, 140, 0.14);
-  color: #00ff8c;
+  border: 1px solid rgba(212, 154, 123, 0.35);
+  background: rgba(212, 154, 123, 0.14);
+  color: #d49a7b;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   backdrop-filter: blur(12px);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42), 0 0 22px rgba(0, 255, 140, 0.16);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42), 0 0 22px rgba(212, 154, 123, 0.16);
   transform: translateY(-50%);
   transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
 }
@@ -679,10 +679,10 @@
 }
 
 .recommended-products-nav:not(:disabled):hover {
-  background: rgba(0, 255, 140, 0.95);
+  background: rgba(212, 154, 123, 0.95);
   color: #06100a;
   transform: translateY(-50%) scale(1.04);
-  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.5), 0 0 28px rgba(0, 255, 140, 0.28);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.5), 0 0 28px rgba(212, 154, 123, 0.28);
 }
 
 .recommended-products-nav:disabled,
@@ -725,15 +725,15 @@
 
 .recommended-product-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(0, 255, 140, 0.38);
-  background: rgba(0, 255, 140, 0.055);
+  border-color: rgba(212, 154, 123, 0.38);
+  background: rgba(212, 154, 123, 0.055);
 }
 
 .recommended-product-image {
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: #111111;
+  background: #1a1b1c;
 }
 
 .recommended-product-image img {
@@ -768,9 +768,9 @@
   gap: 0.35rem;
   padding: 0.35rem 0.55rem;
   border-radius: 999px;
-  color: #00ff8c;
+  color: #d49a7b;
   background: rgba(0, 40, 24, 0.78);
-  border: 1px solid rgba(0, 255, 140, 0.35);
+  border: 1px solid rgba(212, 154, 123, 0.35);
   font-size: 0.625rem;
   font-weight: 800;
 }
@@ -820,7 +820,7 @@
 }
 
 .recommended-product-card:hover .recommended-product-name {
-  color: #00ff8c;
+  color: #d49a7b;
 }
 
 .recommended-product-game {
@@ -843,9 +843,9 @@
 .recommended-product-tags span {
   padding: 0.25rem 0.45rem;
   border-radius: 0.375rem;
-  background: rgba(0, 255, 140, 0.11);
-  border: 1px solid rgba(0, 255, 140, 0.22);
-  color: #00ff8c;
+  background: rgba(212, 154, 123, 0.11);
+  border: 1px solid rgba(212, 154, 123, 0.22);
+  color: #d49a7b;
   font-size: 0.5625rem;
   font-weight: 900;
   text-transform: uppercase;
@@ -878,7 +878,7 @@
 }
 
 .recommended-product-price strong {
-  color: #00ff8c;
+  color: #d49a7b;
   font-size: 1.15rem;
   font-weight: 1000;
 }
@@ -987,8 +987,8 @@
 }
 
 .tariff-option.active {
-  background-color: rgba(0, 255, 140, 0.05);
-  border-color: rgba(0, 255, 140, 0.5);
+  background-color: rgba(212, 154, 123, 0.05);
+  border-color: rgba(212, 154, 123, 0.5);
 }
 
 .tariff-option-left {
@@ -1009,14 +1009,14 @@
 }
 
 .tariff-option.active .tariff-radio {
-  border-color: #00ff8c;
+  border-color: #d49a7b;
 }
 
 .tariff-radio-dot {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 9999px;
-  background-color: #00ff8c;
+  background-color: #d49a7b;
   display: none;
 }
 
@@ -1056,7 +1056,7 @@
 }
 
 .tariff-discount {
-  background-color: #00ff8c;
+  background-color: #d49a7b;
   color: #000000;
   font-size: 0.5625rem;
   font-weight: 900;
@@ -1081,9 +1081,9 @@
 }
 
 .promo-input:focus {
-  border-color: #00ff8c;
+  border-color: #d49a7b;
   background-color: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 0 0 3px rgba(0, 255, 140, 0.1);
+  box-shadow: 0 0 0 3px rgba(212, 154, 123, 0.1);
 }
 
 .promo-input::placeholder {
@@ -1096,15 +1096,15 @@
   padding: 1rem;
   margin-bottom: 1.25rem;
   border-radius: 0.875rem;
-  border: 1px solid rgba(0, 255, 140, 0.18);
-  background: linear-gradient(135deg, rgba(0, 255, 140, 0.08), rgba(255, 255, 255, 0.035));
+  border: 1px solid rgba(212, 154, 123, 0.18);
+  background: linear-gradient(135deg, rgba(212, 154, 123, 0.08), rgba(255, 255, 255, 0.035));
 }
 
 .locked-discount-card::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at top right, rgba(0, 255, 140, 0.16), transparent 42%);
+  background: radial-gradient(circle at top right, rgba(212, 154, 123, 0.16), transparent 42%);
   pointer-events: none;
 }
 
@@ -1123,9 +1123,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #00ff8c;
-  background: rgba(0, 255, 140, 0.1);
-  border: 1px solid rgba(0, 255, 140, 0.22);
+  color: #d49a7b;
+  background: rgba(212, 154, 123, 0.1);
+  border: 1px solid rgba(212, 154, 123, 0.22);
   flex-shrink: 0;
 }
 
@@ -1160,7 +1160,7 @@
   width: 38%;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, rgba(0, 255, 140, 0.65), #00ff8c);
+  background: linear-gradient(90deg, rgba(212, 154, 123, 0.65), #d49a7b);
   opacity: 0.7;
 }
 
@@ -1189,9 +1189,9 @@
   width: 100%;
   padding: 0.75rem 1rem;
   border-radius: 0.625rem;
-  background: rgba(0, 255, 140, 0.12);
-  border: 1px solid rgba(0, 255, 140, 0.35);
-  color: #00ff8c;
+  background: rgba(212, 154, 123, 0.12);
+  border: 1px solid rgba(212, 154, 123, 0.35);
+  color: #d49a7b;
   text-decoration: none;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -1201,7 +1201,7 @@
 }
 
 .locked-discount-button:hover {
-  background: #00ff8c;
+  background: #d49a7b;
   color: #000000;
   transform: translateY(-1px);
 }
@@ -1211,8 +1211,8 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.875rem 1rem;
-  background-color: rgba(0, 255, 140, 0.03);
-  border: 1px solid rgba(0, 255, 140, 0.15);
+  background-color: rgba(212, 154, 123, 0.03);
+  border: 1px solid rgba(212, 154, 123, 0.15);
   border-radius: 0.625rem;
   margin-bottom: 1rem;
   cursor: pointer;
@@ -1221,8 +1221,8 @@
 }
 
 .balance-checkbox:hover {
-  background-color: rgba(0, 255, 140, 0.06);
-  border-color: rgba(0, 255, 140, 0.25);
+  background-color: rgba(212, 154, 123, 0.06);
+  border-color: rgba(212, 154, 123, 0.25);
 }
 
 .balance-checkbox input[type="checkbox"] {
@@ -1250,20 +1250,20 @@
   transform: translateY(-50%);
   width: 1.125rem;
   height: 1.125rem;
-  border: 2px solid rgba(0, 255, 140, 0.5);
+  border: 2px solid rgba(212, 154, 123, 0.5);
   border-radius: 0.3rem;
   background-color: rgba(0, 0, 0, 0.4);
   transition: all 0.25s ease;
 }
 
 .balance-checkbox:hover .balance-checkbox-text::before {
-  border-color: rgba(0, 255, 140, 0.7);
-  background-color: rgba(0, 255, 140, 0.08);
+  border-color: rgba(212, 154, 123, 0.7);
+  background-color: rgba(212, 154, 123, 0.08);
 }
 
 .balance-checkbox input[type="checkbox"]:checked ~ .balance-checkbox-text::before {
-  border-color: #00ff8c;
-  background-color: #00ff8c;
+  border-color: #d49a7b;
+  background-color: #d49a7b;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23000000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
   background-size: 0.75rem;
   background-position: center;
@@ -1309,7 +1309,7 @@
 }
 
 .product-instruction-content a {
-  color: #00ff8c;
+  color: #d49a7b;
   text-decoration: none;
 }
 
@@ -1355,10 +1355,10 @@
 }
 
 .payment-method.active {
-  background-color: rgba(0, 255, 140, 0.08);
-  border-color: rgba(0, 255, 140, 0.55);
-  color: #00ff8c;
-  box-shadow: 0 0 0 1px rgba(0, 255, 140, 0.15);
+  background-color: rgba(212, 154, 123, 0.08);
+  border-color: rgba(212, 154, 123, 0.55);
+  color: #d49a7b;
+  box-shadow: 0 0 0 1px rgba(212, 154, 123, 0.15);
 }
 
 .payment-method-icon {
@@ -1420,7 +1420,7 @@
 
 .buy-button {
   width: 100%;
-  background-color: #00ff8c;
+  background-color: #d49a7b;
   color: #000000;
   padding: 1rem;
   border-radius: 0.75rem;
@@ -1430,7 +1430,7 @@
   border: none;
   cursor: pointer;
   transition: all 0.3s;
-  box-shadow: 0 0 30px rgba(0, 255, 140, 0.2);
+  box-shadow: 0 0 30px rgba(212, 154, 123, 0.2);
   margin-bottom: 1rem;
   font-size: 0.875rem;
 }

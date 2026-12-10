@@ -1,4 +1,5 @@
 import { api } from "./client";
+import { fetchBackendJson } from "../utils/backendAvailability";
 import type { CheatPromotion } from "../utils/cheatPromotion";
 
 const CATALOG_REQUEST_CACHE_MS = 30_000;
@@ -17,10 +18,7 @@ function getCachedJson<T>(
 
   const request: CachedRequest<T> = {
     expiresAt: Number.POSITIVE_INFINITY,
-    promise: fetch(path).then(async (response) => {
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return response.json() as Promise<T>;
-    }),
+    promise: fetchBackendJson<T>(path),
   };
   cache.current = request;
 
@@ -51,6 +49,7 @@ export type FeaturedCheat = {
   promo_discount_percent?: number;
   promo_expires_at?: string;
   feature_categories: { title: string }[];
+  isDemo?: boolean;
 };
 
 const homeItemsCache: { current?: CachedRequest<FeaturedCheat[]> } = {};

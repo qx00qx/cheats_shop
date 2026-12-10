@@ -22,11 +22,11 @@ export type SeoPageSettings = {
 };
 
 export const DEFAULT_SEO_SETTINGS: SeoSettings = {
-  site_name: "MILLEX",
+  site_name: "ICE CHEATS",
   home_title: "",
   home_description: "",
   default_description:
-    "Каталог игрового софта MILLEX: читы и инструменты для популярных игр. Изучите описание, возможности и доступные предложения.",
+    "Каталог ICE CHEATS: читы для CS2, Rust, Valorant и других популярных игр. Описания, совместимость и условия перед покупкой.",
   default_image: "",
 };
 

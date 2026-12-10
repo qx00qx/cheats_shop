@@ -34,12 +34,12 @@ def test_admin_can_update_public_seo_settings():
     try:
         initial = client.get("/api/seo/settings")
         assert initial.status_code == 200
-        assert initial.json()["site_name"] == "MILLEX"
+        assert initial.json()["site_name"] == "ICE CHEATS"
 
         updated = client.put(
             "/api/admin/seo/settings",
             json={
-                "site_name": "Millex Market",
+                "site_name": "ICE CHEATS Market",
                 "home_title": "Главная магазина",
                 "home_description": "Описание главной.",
                 "default_description": "Описание сайта по умолчанию.",
@@ -51,13 +51,13 @@ def test_admin_can_update_public_seo_settings():
 
         public_settings = client.get("/api/seo/settings")
         assert public_settings.status_code == 200
-        assert public_settings.json()["site_name"] == "Millex Market"
+        assert public_settings.json()["site_name"] == "ICE CHEATS Market"
         assert public_settings.json()["default_image"] == "/uploads/seo-preview.jpg"
 
         invalid_image = client.put(
             "/api/admin/seo/settings",
             json={
-                "site_name": "Millex Market",
+                "site_name": "ICE CHEATS Market",
                 "home_title": "",
                 "home_description": "",
                 "default_description": "Описание сайта по умолчанию.",
