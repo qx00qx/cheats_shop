@@ -69,7 +69,7 @@ export default function ReferralProgramPage() {
       />
 
       <BonusHero
-        kicker="MAGICCHEAT referrals"
+        kicker="ICE CHEATS referrals"
         title={<>Реферальная<br /><span>программа</span></>}
         lead="Приглашайте друзей в сервис: вы получаете 5% с каждой их успешной покупки, а друг получает скидку 5% на свой первый заказ."
         actions={(

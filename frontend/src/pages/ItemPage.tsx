@@ -332,7 +332,7 @@ export default function ItemPage() {
     : "";
   const seoDescriptionText =
     cleanDescription.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() ||
-    `Описание и возможности предложения ${item.name} в каталоге MAGICCHEAT.`;
+    `Описание и возможности предложения ${item.name} в каталоге ICE CHEATS.`;
   const seoDescription = [
     seoDescriptionText.slice(0, Math.max(0, 157 - seoPriceText.length)).trim(),
     seoPriceText,
@@ -405,7 +405,7 @@ export default function ItemPage() {
             name: item.name,
             description: seoDescription,
             sku: item.alias,
-            brand: { "@type": "Brand", name: "MAGICCHEAT" },
+            brand: { "@type": "Brand", name: "ICE CHEATS" },
             ...(productOffers.length ? { offers: productOffers } : {}),
           },
         ]}
@@ -871,7 +871,7 @@ export default function ItemPage() {
                   </div>
                   <a
                     className="buy-card__after-payment-item"
-                    href="https://t.me/MAGICCHEATSupport_bot"
+                    href="https://t.me/icecheats"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -970,7 +970,7 @@ export default function ItemPage() {
                       >
                         <div className="similar-cheat-card__image">
                           <span className="similar-cheat-card__image-fallback" aria-hidden="true">
-                            MAGICCHEAT
+                            ICE CHEATS
                           </span>
                           {screenshot && (
                             <img

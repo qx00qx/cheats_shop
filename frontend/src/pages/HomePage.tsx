@@ -226,20 +226,20 @@ export default function HomePage() {
           <div className="maison-hero__copy">
             <p className="maison-kicker">
               <span>ICE CHEATS</span>
-              <span>Game catalog / 2026</span>
+              <span>Выбор для твоей игры</span>
             </p>
             <SeoHeading
               pageKey="home"
               className="maison-hero__title"
-              fallback="Читы для популярных игр"
+              fallback="Читы для CS2, Rust и популярных игр"
             />
             <p className="maison-hero__lede">
-              Сравните предложения для CS2, Rust, Valorant и других игр.
-              Изучите описание, совместимость и условия до покупки.
+              Подборка игр, актуальные предложения и вся важная информация
+              перед покупкой — в одном каталоге ICE CHEATS.
             </p>
             <div className="maison-hero__actions">
               <Link to="/catalog" className="maison-button maison-button--light">
-                Выбрать игру
+                Смотреть каталог
                 <span aria-hidden="true">↗</span>
               </Link>
               <a href="#how-it-works" className="maison-link">
@@ -255,8 +255,8 @@ export default function HomePage() {
             aria-label="Витрина ICE CHEATS"
           >
             <div className="maison-object__readout" aria-hidden="true">
-              <span><i /> GAME SELECT / 001</span>
-              <small>ICE CHEATS · DIGITAL CATALOG</small>
+              <span><i /> ICE CORE / 001</span>
+              <small>PRIVATE GAME CATALOG</small>
             </div>
             <div className="maison-object__assembly">
               <Link
@@ -286,8 +286,8 @@ export default function HomePage() {
               </Link>
             </div>
             <div className="maison-object__caption">
-              <span>ICE MONOLITH / 001</span>
-              <span>ICE CHEATS / SIGNATURE</span>
+              <span>ICE CORE / SIGNATURE</span>
+              <span>CS2 · RUST · MORE</span>
             </div>
           </div>
 

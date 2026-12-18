@@ -4,7 +4,7 @@ import { api } from "../api/client";
 import { useModalStore } from "../hooks/useModal";
 import PurchaseModalContent from "../components/PurchaseModalContent";
 import Seo from "../components/Seo";
-import { SeoHeading, SeoTextBlock } from "../components/SeoPageContent";
+import { SeoTextBlock } from "../components/SeoPageContent";
 import { getMockItemSales } from "../utils/itemSalesMock";
 import { applyDiscount } from "../utils/cheatPromotion";
 import { isBackendUnavailable } from "../utils/backendAvailability";
@@ -138,28 +138,38 @@ export default function AccountsPage() {
       <Seo
         pageKey="accounts"
         title="Магазин игровых аккаунтов"
-        description="Каталог игровых аккаунтов MAGICCHEAT: выбирайте предложение, сравнивайте наличие и проверяйте цену."
+        description="Каталог игровых аккаунтов ICE CHEATS: выбирайте предложение, сравнивайте наличие и проверяйте цену."
         structuredData={{
           "@context": "https://schema.org",
           "@type": "CollectionPage",
-          name: "Магазин игровых аккаунтов MAGICCHEAT",
+          name: "Магазин игровых аккаунтов ICE CHEATS",
           url: "https://millex.market/accounts",
           inLanguage: "ru-RU",
         }}
       />
       <div className="acc-container">
         <div className="acc-hero">
-          <p className="acc-kicker">Оперативный каталог / цифровые аккаунты</p>
-          <SeoHeading
-            pageKey="accounts"
-            className="acc-title"
-            fallback="Магазин аккаунтов"
-          />
-          <p className="acc-subtitle">Проверенные предложения с моментальной выдачей после подтверждения оплаты.</p>
+          <div className="acc-hero-beacon" aria-hidden="true"><span>04</span></div>
+          <p className="acc-kicker">
+            <span>СЕКТОР 04 / ICE VAULT</span>
+            <i>АРСЕНАЛ ОТКРЫТ</i>
+          </p>
+          <h1 className="acc-title">Открой ледяное хранилище</h1>
+          <p className="acc-subtitle">Выбери готовый аккаунт, сравни параметры и получи данные после оформления.</p>
+          <div className="acc-hero-steps" aria-label="Этапы выбора аккаунта">
+            <span><b>01</b> Исследуй</span>
+            <i aria-hidden="true" />
+            <span><b>02</b> Выбери</span>
+            <i aria-hidden="true" />
+            <span><b>03</b> Получи доступ</span>
+          </div>
+          <a className="acc-hero-button" href="#accounts-list">
+            Войти в хранилище <span aria-hidden="true">↓</span>
+          </a>
         </div>
       </div>
 
-      <div className="acc-container acc-layout">
+      <div className="acc-container acc-layout" id="accounts-list">
         <aside className="acc-sidebar">
           <div className="acc-filter-block">
             <label className="acc-filter-label">Игра</label>

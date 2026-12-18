@@ -59,7 +59,7 @@ export default function BlogCard({ article }: BlogCardProps) {
       <p className="blog-card__excerpt">{article.excerpt}</p>
 
       <div className="blog-card__footer">
-        <span className="blog-card__meta">БЛОГ / MAGICCHEAT</span>
+        <span className="blog-card__meta">БЛОГ / ICE CHEATS</span>
         <Link to={`/blogs/${article.alias}`} className="blog-card__button">
           Открыть материал
         </Link>

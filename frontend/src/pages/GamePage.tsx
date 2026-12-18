@@ -253,7 +253,7 @@ export default function GamePage() {
     <div className="container game-page" style={{ paddingTop: 32 }}>
       <Seo
         title={data.game.seo_title || `Читы для ${data.game.title} — каталог читов`}
-        description={data.game.seo_description || `Каталог предложений для ${data.game.title}: сравните доступные позиции, функции и условия в MAGICCHEAT.`}
+        description={data.game.seo_description || `Каталог предложений для ${data.game.title}: сравните доступные позиции, функции и условия в ICE CHEATS.`}
         image={data.game.seo_image || gameImage}
         noIndex={data.game.seo_noindex || demoMode}
         structuredData={[

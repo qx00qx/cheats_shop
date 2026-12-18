@@ -86,12 +86,12 @@ export default function BlogPage() {
     <div className="blog-page-shell editorial-blog">
       <Seo
         pageKey="blog"
-        title="Блог MAGICCHEAT — инструкции и материалы"
-        description="Практические инструкции, разборы функций и новости каталога MAGICCHEAT."
+        title="Блог ICE CHEATS — инструкции и материалы"
+        description="Практические инструкции, разборы функций и новости каталога ICE CHEATS."
         structuredData={{
           "@context": "https://schema.org",
           "@type": "Blog",
-          name: "Блог MAGICCHEAT",
+          name: "Блог ICE CHEATS",
           url: "https://millex.market/blog",
           inLanguage: "ru-RU",
           blogPost: articles.map((article) => ({

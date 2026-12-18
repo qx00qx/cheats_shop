@@ -50,7 +50,7 @@ export const Modal: React.FC = () => {
         {title && (
           <header className="millex-modal-header">
             <div>
-              <span className="millex-modal-eyebrow">MAGICCHEAT SERVICE</span>
+              <span className="millex-modal-eyebrow">ICE CHEATS / SERVICE</span>
               <h2>{title}</h2>
             </div>
             <button

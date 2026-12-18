@@ -7,7 +7,7 @@ export default function CookiePage() {
       <Seo
         pageKey="cookie"
         title="Политика использования cookie"
-        description="Информация об использовании файлов cookie на сайте MAGICCHEAT."
+        description="Информация об использовании файлов cookie на сайте ICE CHEATS."
       />
       <SeoHeading
         pageKey="cookie"

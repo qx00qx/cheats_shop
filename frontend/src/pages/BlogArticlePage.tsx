@@ -106,7 +106,7 @@ export default function BlogArticlePage() {
     <div className="blog-page-shell">
       <Seo
         title={article.seo_title || article.name}
-        description={article.seo_description || article.excerpt || `Материал из блога MAGICCHEAT: ${article.name}.`}
+        description={article.seo_description || article.excerpt || `Материал из блога ICE CHEATS: ${article.name}.`}
         canonicalPath={`/blog/${encodeURIComponent(article.alias)}`}
         image={article.seo_image || article.cover_url}
         noIndex={article.seo_noindex}
@@ -121,8 +121,8 @@ export default function BlogArticlePage() {
           dateModified: article.updated_at ?? article.published_at ?? article.created_at,
           articleSection: article.category_name || undefined,
           inLanguage: "ru-RU",
-          author: { "@type": "Organization", name: "MAGICCHEAT" },
-          publisher: { "@type": "Organization", name: "MAGICCHEAT" },
+          author: { "@type": "Organization", name: "ICE CHEATS" },
+          publisher: { "@type": "Organization", name: "ICE CHEATS" },
         }}
       />
       <style>{`

@@ -1,6 +1,8 @@
 import { useEffect, useState, useRef } from "react";
-import { Link } from "react-router-dom";
+import { createPortal } from "react-dom";
+import { Link, useNavigate } from "react-router-dom";
 import heroImage from "../static/img/hero.png";
+import IceCrystal from "../components/IceCrystal";
 import { getGameImage } from "../utils/gameCatalog";
 import { applyDiscount, getCheatDiscountPercent } from "../utils/cheatPromotion";
 import { fetchBackendJson, isBackendUnavailable } from "../utils/backendAvailability";
@@ -21,14 +23,29 @@ type Game = {
 };
 
 export default function CatalogPage() {
+  const navigate = useNavigate();
   const [games, setGames] = useState<Game[]>([]);
   const [loading, setLoading] = useState(true);
   const [demoMode, setDemoMode] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
   const [visibleCount, setVisibleCount] = useState(15);
+  const [mascotMessage, setMascotMessage] = useState("Выбирай игру. Я проведу тебя к нужному продукту.");
+  const [assistantExpanded, setAssistantExpanded] = useState(true);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchPinned, setSearchPinned] = useState(false);
+  const [activeCarouselItem, setActiveCarouselItem] = useState("all");
   
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchPopoverRef = useRef<HTMLDivElement>(null);
+  const searchCloseTimerRef = useRef<number | null>(null);
+
+  const clearSearchCloseTimer = () => {
+    if (searchCloseTimerRef.current !== null) {
+      window.clearTimeout(searchCloseTimerRef.current);
+      searchCloseTimerRef.current = null;
+    }
+  };
 
   useEffect(() => {
   const loadGames = async () => {
@@ -53,6 +70,42 @@ export default function CatalogPage() {
 
   loadGames();
 }, []);
+
+  useEffect(() => {
+    if (!assistantExpanded) return;
+    const hideTimer = window.setTimeout(() => setAssistantExpanded(false), 7800);
+    return () => window.clearTimeout(hideTimer);
+  }, [assistantExpanded]);
+
+  useEffect(() => {
+    const handlePointerDown = (event: PointerEvent) => {
+      if (
+        searchPinned &&
+        searchPopoverRef.current &&
+        !searchPopoverRef.current.contains(event.target as Node)
+      ) {
+        clearSearchCloseTimer();
+        setSearchPinned(false);
+        setSearchOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        clearSearchCloseTimer();
+        setSearchPinned(false);
+        setSearchOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+      clearSearchCloseTimer();
+    };
+  }, [searchPinned]);
 
   const cheatCountSuffix = (count: number): string => {
     const lastTwo = count % 100;
@@ -100,21 +153,156 @@ export default function CatalogPage() {
   const visibleGames = filteredGames.slice(0, visibleCount);
   const hasMore = filteredGames.length > visibleCount;
 
+  const categoryOptions = [
+    { id: "all", index: "01", title: "Все игры", subtitle: "Полный каталог" },
+    { id: "mobile", index: "02", title: "Мобильные игры", subtitle: "iOS и Android" },
+    { id: "spoofer", index: "03", title: "Спуферы", subtitle: "Защита системы" },
+    { id: "accounts", index: "04", title: "Аккаунты", subtitle: "Готовый старт" },
+  ];
+
+  const sectorPromos: Record<string, {
+    index: string;
+    system: string;
+    status: string;
+    title: string;
+    description: string;
+    steps: [string, string, string];
+    action: string;
+  }> = {
+    all: {
+      index: "01",
+      system: "GAME INDEX",
+      status: "КАТАЛОГ ОТКРЫТ",
+      title: "Найди свой следующий апгрейд",
+      description: "Сравни актуальные предложения для игры, изучи функции и выбери подходящий вариант.",
+      steps: ["Выбери игру", "Сравни варианты", "Изучи продукт"],
+      action: "К предложениям",
+    },
+    mobile: {
+      index: "02",
+      system: "MOBILE OPS",
+      status: "МОБИЛЬНЫЙ СЕКТОР ОТКРЫТ",
+      title: "Выбери игру на мобильном",
+      description: "Подборка предложений для мобильных игр: сравни варианты и изучи подробности.",
+      steps: ["Выбери игру", "Сравни решения", "Открой детали"],
+      action: "К мобильным играм",
+    },
+    spoofer: {
+      index: "03",
+      system: "SYSTEM TOOLS",
+      status: "СОВМЕСТИМОСТЬ ВАЖНА",
+      title: "Проверь инструменты для системы",
+      description: "Ознакомься с доступными спуферами, сопоставь параметры и открой описание продукта.",
+      steps: ["Изучи параметры", "Сверь совместимость", "Открой детали"],
+      action: "К спуферам",
+    },
+    accounts: {
+      index: "04",
+      system: "ICE VAULT",
+      status: "АРСЕНАЛ ОТКРЫТ",
+      title: "Открой ледяное хранилище",
+      description: "Выбери готовый аккаунт, сравни параметры и получи данные после оформления.",
+      steps: ["Исследуй", "Выбери", "Получи доступ"],
+      action: "Войти в хранилище",
+    },
+  };
+  const activeSector = sectorPromos[activeCarouselItem] ?? sectorPromos.all;
+
+  const selectCategory = (category: string) => {
+    clearSearchCloseTimer();
+    setActiveCategory(category);
+    setActiveCarouselItem(category);
+    setSearchPinned(false);
+    setSearchOpen(false);
+    const messages: Record<string, string> = {
+      all: "Полный список открыт. Выбери кросс-платформенную позицию.",
+      mobile: "Мобильный режим активирован.",
+      spoofer: "Спуферы в отдельном секторе.",
+    };
+    setMascotMessage(messages[category]);
+  };
+
+  const openCarouselSearch = () => {
+    setSearchOpen(true);
+    setMascotMessage("Напиши название игры — я быстро найду её в каталоге.");
+  };
+
+  const handleSearchMouseEnter = () => {
+    clearSearchCloseTimer();
+    if (!searchPinned) openCarouselSearch();
+  };
+
+  const handleSearchMouseLeave = () => {
+    if (searchPinned) return;
+    clearSearchCloseTimer();
+    searchCloseTimerRef.current = window.setTimeout(() => {
+      setSearchOpen(false);
+      searchCloseTimerRef.current = null;
+    }, 180);
+  };
+
+  const categoryIndex = categoryOptions.findIndex((category) => category.id === activeCarouselItem);
+  const rotateCategory = (direction: -1 | 1) => {
+    const nextIndex = (categoryIndex + direction + categoryOptions.length) % categoryOptions.length;
+    const nextItem = categoryOptions[nextIndex];
+    if (nextItem.id === "accounts") {
+      setActiveCarouselItem(nextItem.id);
+      setMascotMessage("Готовые аккаунты — быстрый старт. Нажми на сектор, чтобы выбрать.");
+      return;
+    }
+    selectCategory(nextItem.id);
+  };
+
+  const selectCarouselItem = (category: string) => {
+    if (category === "accounts") {
+      clearSearchCloseTimer();
+      setActiveCarouselItem(category);
+      setSearchPinned(false);
+      setSearchOpen(false);
+      setMascotMessage("Готовые аккаунты — быстрый старт. Изучи предложения в ледяном хранилище.");
+      return;
+    }
+    selectCategory(category);
+  };
+
+  const handleSectorAction = () => {
+    if (activeCarouselItem === "accounts") {
+      navigate("/accounts");
+      return;
+    }
+
+    const target = document.getElementById("gamesGrid") ?? document.getElementById("games-section");
+    target?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const handleLoadMore = () => {
     setVisibleCount(prev => prev + 15);
   };
 
   return (
+    <>
     <div className="catalog-page">
+      <div className="catalog-snow" aria-hidden="true">
+        {Array.from({ length: 18 }).map((_, index) => (
+          <i
+            key={index}
+            style={{
+              left: `${index * 5.55 + 2}%`,
+              animationDelay: `${index * -0.75}s`,
+              animationDuration: `${9 + (index % 5)}s`,
+            }}
+          />
+        ))}
+      </div>
       <Seo
         pageKey="catalog"
         title="Каталог читов для игр — описания и цены"
-        description="Каталог цифровых предложений MAGICCHEAT для популярных игр. Смотрите описание, функции, статусы и цены."
+        description="Каталог цифровых предложений ICE CHEATS для популярных игр. Смотрите описание, функции, статусы и цены."
         image={heroImage}
         structuredData={{
           "@context": "https://schema.org",
           "@type": "CollectionPage",
-          name: "Каталог цифровых предложений MAGICCHEAT",
+          name: "Каталог цифровых предложений ICE CHEATS",
           url: "https://millex.market/catalog",
           inLanguage: "ru-RU",
           mainEntity: {
@@ -137,85 +325,156 @@ export default function CatalogPage() {
         </div>
 
         <div className="catalog-hero">
-          <div className="catalog-hero__runes" aria-hidden="true">
-            <span>ᚠ</span><span>ᚨ</span><span>ᛗ</span><span>ᛃ</span><span>ᚲ</span><span>ᛉ</span>
-          </div>
           <div className="catalog-hero-content">
-            <span className="catalog-hero-badge">Digital catalogue</span>
+            <span className="catalog-hero-badge"><i /> ICE CHEATS / GAME INDEX</span>
             <SeoHeading
               pageKey="catalog"
               className="catalog-hero-title"
-              fallback="Коллекции доступа"
+              fallback="Выбери свою игру"
             />
-            <p className="catalog-hero-subtitle">Отобранные предложения и актуальные позиции</p>
-            <a href="#games-section" className="catalog-hero-button">Смотреть каталог</a>
+            <p className="catalog-hero-subtitle">Каталог продуктов · актуальные позиции · быстрый выбор</p>
+            <a href="#games-section" className="catalog-hero-button">
+              <span>Открыть список</span>
+              <span aria-hidden="true">↓</span>
+            </a>
           </div>
-          <div className="catalog-hero-image">
-            <img src={heroImage} alt="MAGICCHEAT Digital Catalogue" />
+          <div className="catalog-crystal-stage" aria-label="Кристалл-наставник ICE CHEATS">
+            <div className="catalog-crystal-stage__grid" aria-hidden="true" />
+            <div className="catalog-crystal-stage__orbit catalog-crystal-stage__orbit--one" aria-hidden="true" />
+            <div className="catalog-crystal-stage__orbit catalog-crystal-stage__orbit--two" aria-hidden="true" />
+            <div className="catalog-crystal-speech">
+              <span className="catalog-crystal-speech__dot" />
+              <p>{mascotMessage}</p>
+            </div>
+            <div className="catalog-crystal-wrap">
+              <IceCrystal className="catalog-crystal" />
+              <span className="catalog-crystal-wrap__status">ICE CORE / ONLINE</span>
+            </div>
           </div>
-          <div className="catalog-hero-bg-text">Каталог</div>
           <div className="catalog-hero-overlay"></div>
         </div>
 
         <div className="search-section" id="games-section">
-          <div className="search-wrapper">
-            <svg className="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-            </svg>
-            <input 
-              type="text" 
-              className="search-input" 
-              placeholder="Поиск игр и предложений" 
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              ref={searchInputRef}
-            />
-          </div>
-
-          <div className="category-buttons">
-            <button 
-              className={`category-btn ${activeCategory === 'all' ? 'active' : ''}`}
-              onClick={() => setActiveCategory('all')}
+          <div
+            className={`category-carousel ${searchOpen ? "is-search-open" : ""}`}
+            aria-label="Категории каталога"
+          >
+            <button
+              type="button"
+              className="category-carousel__arrow category-carousel__arrow--left"
+              aria-label="Предыдущая категория"
+              onClick={() => rotateCategory(-1)}
             >
-              Все игры
+              ‹
             </button>
-            <button 
-              className={`category-btn ${activeCategory === 'mobile' ? 'active' : ''}`}
-              onClick={() => setActiveCategory('mobile')}
+            <div
+              ref={searchPopoverRef}
+              className={`catalog-search-popover ${searchOpen ? "is-open" : ""} ${searchPinned ? "is-pinned" : ""}`}
+              onMouseEnter={handleSearchMouseEnter}
+              onMouseLeave={handleSearchMouseLeave}
             >
-              Мобильные игры
-            </button>
-            <button 
-              className={`category-btn ${activeCategory === 'spoofer' ? 'active' : ''}`}
-              onClick={() => setActiveCategory('spoofer')}
-            >
-              Спуферы
-            </button>
-          </div>
-        </div>
-
-        <div className="accounts-cta">
-          <div className="accounts-cta__intro">
-            <span className="accounts-cta__icon">
-              <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-              </svg>
-            </span>
-            <div className="accounts-cta__copy">
-              <div>
-                <span>Готовые аккаунты</span>
-                <small>PRIVATE</small>
+              <button
+                type="button"
+                className="catalog-search-trigger"
+                aria-label={searchOpen ? "Поиск открыт" : "Открыть поиск"}
+                aria-expanded={searchOpen}
+                onClick={() => {
+                  clearSearchCloseTimer();
+                  if (searchPinned) {
+                    setSearchPinned(false);
+                    setSearchOpen(false);
+                    return;
+                  }
+                  setSearchPinned(true);
+                  openCarouselSearch();
+                  window.setTimeout(() => searchInputRef.current?.focus(), 120);
+                }}
+              >
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="6" strokeWidth="1.8" />
+                  <path d="m16 16 4 4" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
+              </button>
+              <div className="catalog-search-flyout">
+                <input
+                  type="search"
+                  className="search-input"
+                  placeholder="Найти чит..."
+                  value={searchTerm}
+                  onChange={(event) => {
+                    setSearchTerm(event.target.value);
+                    setMascotMessage(event.target.value
+                      ? `Ищу «${event.target.value}» среди игр...`
+                      : "Напиши название игры — я быстро найду её в каталоге.");
+                  }}
+                  ref={searchInputRef}
+                />
+                <span className="search-result-count">{filteredGames.length}</span>
               </div>
-              <p>Отобранные аккаунты с моментальной выдачей</p>
             </div>
-          </div>
-          <div className="accounts-cta__links">
-            <a href="/accounts?game=battlefield-6">BATTLEFIELD 6</a>
-            <a href="/accounts?game=dayz">DAYZ</a>
-            <a href="/accounts?game=rust">RUST</a>
-            <a href="/accounts" className="accounts-cta__all">Все аккаунты →</a>
+            <div className="category-carousel__track">
+              {categoryOptions.map((category) => {
+                const categoryItemIndex = categoryOptions.findIndex((item) => item.id === category.id);
+                let categoryPosition = "is-back";
+                const relativePosition =
+                  (categoryItemIndex - categoryIndex + categoryOptions.length) % categoryOptions.length;
+                if (relativePosition === 0) {
+                  categoryPosition = "is-center";
+                } else if (relativePosition === 1) {
+                  categoryPosition = "is-right";
+                } else if (relativePosition === categoryOptions.length - 1) {
+                  categoryPosition = "is-left";
+                }
+                return (
+                  <button
+                    type="button"
+                    key={category.id}
+                    className={`category-btn ${categoryPosition} ${activeCarouselItem === category.id ? "is-active" : ""}`}
+                    onClick={() => selectCarouselItem(category.id)}
+                    aria-current={activeCarouselItem === category.id ? "true" : undefined}
+                  >
+                    <span className="category-btn__index">{category.index}</span>
+                    <span className="category-btn__copy">
+                      <strong>{category.title}</strong>
+                      <small>{category.subtitle}</small>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              className="category-carousel__arrow category-carousel__arrow--right"
+              aria-label="Следующая категория"
+              onClick={() => rotateCategory(1)}
+            >
+              ›
+            </button>
           </div>
         </div>
+
+        <section className="ice-account-quest" aria-live="polite">
+          <div className="ice-account-quest__beacon" aria-hidden="true">
+            <span>{activeSector.index}</span>
+          </div>
+          <div className="ice-account-quest__kicker">
+            <span>СЕКТОР {activeSector.index} / {activeSector.system}</span>
+            <i>{activeSector.status}</i>
+          </div>
+          <h2>{activeSector.title}</h2>
+          <p>{activeSector.description}</p>
+          <div className="ice-account-quest__steps" aria-label="Этапы выбора">
+            <span><b>01</b> {activeSector.steps[0]}</span>
+            <i aria-hidden="true" />
+            <span><b>02</b> {activeSector.steps[1]}</span>
+            <i aria-hidden="true" />
+            <span><b>03</b> {activeSector.steps[2]}</span>
+          </div>
+          <button className="ice-account-quest__button" type="button" onClick={handleSectorAction}>
+            <span>{activeSector.action}</span>
+            <b aria-hidden="true">↗</b>
+          </button>
+        </section>
 
         {loading ? (
           <div style={{ padding: 40, textAlign: 'center', color: 'rgba(255,255,255,0.5)' }}>Загрузка...</div>
@@ -233,6 +492,8 @@ export default function CatalogPage() {
                     style={{ "--game-index": index } as React.CSSProperties}
                     data-game-name={game.title}
                     data-game-type={getGameType(game)}
+                    onMouseEnter={() => setMascotMessage(`${game.title}: ${game.product_count || 0} ${cheatCountSuffix(game.product_count || 0)} в наличии.`)}
+                    onMouseLeave={() => setMascotMessage("Выбирай игру. Я проведу тебя к нужному продукту.")}
                   >
                   {gameImage && (
                     <img
@@ -321,5 +582,45 @@ export default function CatalogPage() {
         />
       </div>
     </div>
+    {createPortal(
+      <aside
+        className={`ice-catalog-assistant ${assistantExpanded ? "is-expanded" : "is-collapsed"}`}
+        aria-live="polite"
+      >
+        <button
+          type="button"
+          className="ice-catalog-assistant__close"
+          aria-label="Свернуть помощника"
+          onClick={() => setAssistantExpanded(false)}
+        >
+          ×
+        </button>
+        <button
+          type="button"
+          className="ice-catalog-assistant__crystal"
+          aria-label={assistantExpanded ? "Кристалл ICE CORE" : "Открыть помощь ICE CORE"}
+          aria-expanded={assistantExpanded}
+          onClick={() => setAssistantExpanded(true)}
+        >
+          <IceCrystal />
+        </button>
+        {assistantExpanded && (
+          <div className="ice-catalog-assistant__dialog">
+            <span>ICE CORE // 01</span>
+            <p>Не знаешь, что выбрать? Напиши нам — подскажем и поможем с оплатой.</p>
+            <a
+              className="ice-catalog-assistant__support"
+              href="https://t.me/icecheats"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Поддержка в Telegram <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        )}
+      </aside>,
+      document.body,
+    )}
+    </>
   );
 }

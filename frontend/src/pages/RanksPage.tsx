@@ -35,12 +35,12 @@ export default function RanksPage() {
     <div className="ranks-page">
       <Seo
         pageKey="ranks"
-        title="Система рангов MAGICCHEAT"
-        description="Ранги MAGICCHEAT: пороги покупок, привилегии и прогресс пользователя."
+        title="Система рангов ICE CHEATS"
+        description="Ранги ICE CHEATS: пороги покупок, привилегии и прогресс пользователя."
         canonicalPath="/ranks"
       />
       <section className="ranks-hero">
-        <p className="ranks-kicker">MAGICCHEAT / система рангов</p>
+        <p className="ranks-kicker">ICE CHEATS / система рангов</p>
         <h1>Растите ранг вместе с покупками</h1>
         <p>Сумма успешных покупок сохраняется и открывает новые привилегии автоматически.</p>
       </section>

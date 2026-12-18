@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 
-const TELEGRAM_URL = "https://t.me/magiccheat";
+const TELEGRAM_URL = "https://t.me/icecheats";
 const VISIBLE_UNTIL_KEY = "contact-promo-visible-until";
 const DISMISSED_KEY = "contact-promo-dismissed";
 const DISPLAY_DURATION_MS = 5 * 60 * 1000;
@@ -50,6 +50,7 @@ export default function ContactPromoBanner() {
 
   const isExcludedPage =
     pathname === "/" ||
+    pathname.startsWith("/catalog") ||
     pathname.startsWith("/asdnrwe") ||
     pathname === "/login" ||
     pathname === "/register";
@@ -62,12 +63,13 @@ export default function ContactPromoBanner() {
     <aside className="contact-promo" role="status" aria-label="Связаться с администратором">
       <span className="contact-promo__icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none">
-          <path d="M3 10v4h4l5 4V6l-5 4H3Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-          <path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M12 3 19 6v5c0 4.7-2.8 8-7 10-4.2-2-7-5.3-7-10V6l7-3Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="m9 12 2 2 4-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </span>
       <p className="contact-promo__message">
-        Нужен другой способ оплаты? Напишите нам:{" "}
+        <span>ICE SUPPORT / ОНЛАЙН</span>
+        Нужна помощь с выбором или оплатой?{" "}
         <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">Telegram-консультант</a>
       </p>
       <a

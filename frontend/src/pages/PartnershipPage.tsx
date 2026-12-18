@@ -30,14 +30,14 @@ const mediaSteps = [
 const mediaEvents = [
   { number: "01", title: "Ключи для обзора", text: "Для подготовки контента", reward: "Бесплатно" },
   { number: "02", title: "Скидка на каталог", text: "Для участников медиа-программы", reward: "25%" },
-  { number: "03", title: "Роль в Telegram", text: "Отметка в сообществе MAGICCHEAT", reward: "Роль" },
+  { number: "03", title: "Роль в Telegram", text: "Отметка в сообществе ICE CHEATS", reward: "Роль" },
 ];
 
 const applicationDetails = [
   {
     number: "01",
     title: "Напиши нам",
-    text: "Расскажи в Telegram, почему хочешь вступить в медиа-программу MAGICCHEAT.",
+    text: "Расскажи в Telegram, почему хочешь вступить в медиа-программу ICE CHEATS.",
   },
   {
     number: "02",
@@ -72,14 +72,14 @@ export default function PartnershipPage() {
       <Seo
         pageKey="partnership"
         title="Партнёрство и медиа-команда"
-        description="Медиа-программа MAGICCHEAT: продукты для записи контента, вознаграждение за просмотры и скидка на цифровые предложения."
+        description="Медиа-программа ICE CHEATS: продукты для записи контента, вознаграждение за просмотры и скидка на цифровые предложения."
         canonicalPath="/partnership"
       />
 
       <BonusHero
-        kicker="MAGICCHEAT media team"
-        title={<>Медиа-программа<br /><span>MAGICCHEAT</span></>}
-        lead="Создавай контент о любимых играх вместе с MAGICCHEAT. Мы предоставляем продукты для записи видео и вознаграждение за просмотры."
+        kicker="ICE CHEATS media team"
+        title={<>Медиа-программа<br /><span>ICE CHEATS</span></>}
+        lead="Создавай контент о любимых играх вместе с ICE CHEATS. Мы предоставляем продукты для записи видео и вознаграждение за просмотры."
         actions={(
           <>
             <a href="https://t.me/magiccheat" target="_blank" rel="noreferrer" className="catalog-hero-button">
@@ -96,13 +96,13 @@ export default function PartnershipPage() {
             rate="750–1 000 ₽"
             rateText={<>за каждые 1 000 просмотров<br />на YouTube</>}
             events={mediaEvents}
-            ariaLabel="Условия для медиа-программы MAGICCHEAT"
+            ariaLabel="Условия для медиа-программы ICE CHEATS"
           />
         )}
         stats={[
           { value: "750–1 000 ₽", label: "за 1 000 просмотров на YouTube" },
           { value: "Ключи", label: "бесплатно для записи видео" },
-          { value: "25%", label: "скидка на весь каталог MAGICCHEAT" },
+          { value: "25%", label: "скидка на весь каталог ICE CHEATS" },
         ]}
       />
 
@@ -126,7 +126,7 @@ export default function PartnershipPage() {
             accent
             label="Доход и продукты"
             title="Зарабатывай на своём контенте"
-            text="Записывай видео о продуктах MAGICCHEAT и получай оплату за просмотры на YouTube."
+            text="Записывай видео о продуктах ICE CHEATS и получай оплату за просмотры на YouTube."
             highlight={<><strong>750–1 000 ₽</strong><span>за каждые 1 000 просмотров<br />на YouTube</span></>}
             items={[
               "Бесплатные ключи на продукты для записи видео",
@@ -138,9 +138,9 @@ export default function PartnershipPage() {
             label="Привилегии команды"
             title="Дополнительные условия"
             text="Участники медиа-программы получают постоянную скидку и выделение в сообществе."
-            highlight={<><strong>25%</strong><span>скидка на весь каталог<br />MAGICCHEAT</span></>}
+            highlight={<><strong>25%</strong><span>скидка на весь каталог<br />ICE CHEATS</span></>}
             items={[
-              "Скидка 25% на весь каталог MAGICCHEAT",
+              "Скидка 25% на весь каталог ICE CHEATS",
               "Кастомная роль с выделением в нашем Telegram-чате",
             ]}
             link={(
@@ -169,7 +169,7 @@ export default function PartnershipPage() {
       </section>
 
       <BonusBottomCta
-        kicker="MAGICCHEAT media"
+        kicker="ICE CHEATS media"
         title={<>Создавай контент.<br />Зарабатывай на том, что любишь.</>}
         text="Отправь ссылку на канал и примеры работ — мы рассмотрим заявку и свяжемся с тобой."
         action={(

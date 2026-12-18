@@ -62,7 +62,7 @@ export default function LoyaltyPage() {
       />
 
       <BonusHero
-        kicker="MAGICCHEAT loyalty"
+        kicker="ICE CHEATS loyalty"
         title={<>Покупайте чаще.<br /><span>Экономьте больше</span></>}
         lead="Каждые 1 000 ₽, потраченные на заказы, добавляют 1% к вашей скидке. Она растёт до 10% и автоматически применяется к новым покупкам."
         actions={(
