@@ -7,7 +7,7 @@
   place-items: center;
   isolation: isolate;
   color: #f3faff;
-  background: #070b12;
+  background: transparent;
 }
 
 .ice-intro__backdrop,
@@ -20,9 +20,8 @@
 
 .ice-intro__backdrop {
   background:
-    radial-gradient(ellipse at 50% 72%, rgba(68, 151, 220, 0.2), transparent 30rem),
-    radial-gradient(ellipse at 50% 28%, rgba(135, 131, 224, 0.12), transparent 32rem),
-    linear-gradient(180deg, #070a10 0%, #0b111c 54%, #080c14 100%);
+    linear-gradient(90deg, rgba(3, 8, 16, 0.92) 0%, rgba(3, 8, 16, 0.72) 42%, rgba(3, 8, 16, 0.18) 100%),
+    linear-gradient(180deg, rgba(3, 8, 16, 0.28), rgba(3, 8, 16, 0.56));
 }
 
 .ice-intro__backdrop::before,
@@ -34,12 +33,8 @@
 }
 
 .ice-intro__backdrop::before {
-  opacity: 0.22;
-  background-image:
-    linear-gradient(rgba(185, 222, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(185, 222, 255, 0.035) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse at center, #000 0%, transparent 76%);
+  opacity: 0.48;
+  background: linear-gradient(110deg, transparent 55%, rgba(106, 213, 255, 0.12), transparent 82%);
 }
 
 .ice-intro__backdrop::after {
@@ -69,32 +64,32 @@
   position: relative;
   z-index: 2;
   display: flex;
-  width: min(100%, 720px);
+  width: min(100%, 1120px);
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   padding: clamp(24px, 5vh, 52px) 20px;
-  text-align: center;
+  text-align: left;
 }
 
 .ice-intro__eyebrow {
-  margin: 0 0 20px;
+  margin: 0 0 18px;
   color: rgba(194, 224, 248, 0.62);
   font-size: 9px;
   font-weight: 750;
   letter-spacing: 0.28em;
   opacity: 0;
   text-transform: uppercase;
-  animation: ice-intro-eyebrow 0.55s ease 1.82s both;
+  animation: ice-intro-eyebrow 0.45s ease 0.08s both;
 }
 
 .ice-intro__wordmark {
   display: grid;
-  justify-items: center;
+  justify-items: start;
   margin: 0;
   color: transparent;
   font-family: "Segoe UI", Arial, sans-serif;
-  font-size: clamp(58px, 10vw, 116px);
+  font-size: clamp(58px, 8.5vw, 112px);
   font-weight: 900;
   letter-spacing: -0.09em;
   line-height: 0.76;
@@ -111,11 +106,11 @@
 }
 
 .ice-intro__wordmark span:first-child {
-  animation-delay: 1.98s;
+  animation-delay: 0.14s;
 }
 
 .ice-intro__wordmark span:last-child {
-  animation-delay: 2.12s;
+  animation-delay: 0.22s;
 }
 
 .ice-intro__vip {
@@ -255,13 +250,49 @@
 }
 
 .ice-intro__signature {
-  margin: -2px 0 0;
+  margin: 22px 0 0;
   color: rgba(190, 220, 246, 0.62);
   font-size: 8px;
   font-weight: 700;
   letter-spacing: 0.34em;
   opacity: 0;
-  animation: ice-intro-signature 0.5s ease 4.45s both;
+  animation: ice-intro-signature 0.45s ease 0.38s both;
+}
+
+.ice-intro__enter {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 26px;
+  margin-top: 30px;
+  padding: 0 20px;
+  border: 1px solid rgba(167, 229, 255, 0.62);
+  background: linear-gradient(115deg, rgba(58, 181, 232, 0.24), rgba(33, 72, 113, 0.28));
+  box-shadow: 0 0 32px rgba(58, 181, 232, 0.16), inset 0 0 18px rgba(123, 224, 255, 0.08);
+  color: #e8faff;
+  font: 800 10px/1 "Arial", sans-serif;
+  letter-spacing: 0.2em;
+  cursor: pointer;
+  opacity: 0;
+  animation: ice-intro-vip 0.58s cubic-bezier(0.16, 0.8, 0.28, 1) 0.5s both;
+  transition: box-shadow 180ms ease, background 180ms ease, transform 180ms ease;
+}
+
+.ice-intro__enter:hover,
+.ice-intro__enter:focus-visible {
+  background: linear-gradient(115deg, rgba(58, 181, 232, 0.4), rgba(33, 72, 113, 0.42));
+  box-shadow: 0 0 42px rgba(58, 181, 232, 0.3), inset 0 0 20px rgba(123, 224, 255, 0.12);
+  transform: translateY(-2px);
+}
+
+.ice-intro__enter:focus-visible {
+  outline: 2px solid #a6dcff;
+  outline-offset: 4px;
+}
+
+.ice-intro__enter span {
+  color: #8be2ff;
+  font-size: 16px;
 }
 
 .ice-intro__skip {
@@ -285,6 +316,18 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   transition: border-color 180ms ease, color 180ms ease, background 180ms ease;
+}
+
+html.ice-intro-active .ice-companion__canvas {
+  opacity: 1;
+  mix-blend-mode: normal;
+  mask-image: none;
+}
+
+html.ice-intro-active .ice-companion__tag,
+html.ice-intro-active .ice-companion__menu-button,
+html.ice-intro-active .ice-companion__entry-hint {
+  display: none;
 }
 
 .ice-intro__skip:hover,
@@ -365,6 +408,11 @@
 
   .ice-intro__wordmark {
     font-size: clamp(54px, 15vw, 76px);
+  }
+
+  .ice-intro__backdrop {
+    background:
+      linear-gradient(180deg, rgba(3, 8, 16, 0.9) 0%, rgba(3, 8, 16, 0.68) 48%, rgba(3, 8, 16, 0.28) 100%);
   }
 
   .ice-intro__core {

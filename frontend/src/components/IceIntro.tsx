@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type AnimationEvent, type CSSProperties } from "react";
-import IceCrystal from "./IceCrystal";
 import "./IceIntro.css";
 
 const introSessionKey = "ice-cheats-intro-seen";
@@ -25,6 +24,7 @@ export default function IceIntro() {
   });
   const [isLeaving, setIsLeaving] = useState(false);
   const skipButtonRef = useRef<HTMLButtonElement>(null);
+  const enterButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!isVisible) return;
@@ -32,24 +32,29 @@ export default function IceIntro() {
     window.sessionStorage.setItem(introSessionKey, "seen");
     const previousBodyOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    skipButtonRef.current?.focus({ preventScroll: true });
+    document.documentElement.classList.add("ice-intro-active");
+    enterButtonRef.current?.focus({ preventScroll: true });
 
-    const leaveTimer = window.setTimeout(() => setIsLeaving(true), 5300);
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setIsLeaving(true);
       } else if (event.key === "Tab") {
-        event.preventDefault();
-        skipButtonRef.current?.focus();
+        if (event.shiftKey && document.activeElement === enterButtonRef.current) {
+          event.preventDefault();
+          skipButtonRef.current?.focus();
+        } else if (!event.shiftKey && document.activeElement === skipButtonRef.current) {
+          event.preventDefault();
+          enterButtonRef.current?.focus();
+        }
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      window.clearTimeout(leaveTimer);
       window.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.classList.remove("ice-intro-active");
     };
   }, [isVisible]);
 
@@ -57,6 +62,11 @@ export default function IceIntro() {
     if (event.target === event.currentTarget && event.animationName === "ice-intro-exit") {
       setIsVisible(false);
     }
+  };
+
+  const enterWorld = () => {
+    window.dispatchEvent(new Event("ice-world-enter"));
+    setIsLeaving(true);
   };
 
   if (!isVisible) return null;
@@ -77,27 +87,15 @@ export default function IceIntro() {
       </div>
 
       <div className="ice-intro__brand">
-        <p className="ice-intro__eyebrow">COLD ACCESS / DIGITAL GAME CATALOG</p>
+        <p className="ice-intro__eyebrow">ICECHEATS WORLD / FIRST-PERSON EXPERIENCE</p>
         <h1 className="ice-intro__wordmark" id="ice-intro-title">
           <span>ICE</span>
           <span>CHEATS</span>
         </h1>
-        <div className="ice-intro__vip" aria-label="VIP">
-          <span>VIP</span>
-          <i aria-hidden="true" />
-        </div>
-
-        <div className="ice-intro__core" aria-hidden="true">
-          <span className="ice-intro__orbit ice-intro__orbit--outer" />
-          <span className="ice-intro__orbit ice-intro__orbit--inner" />
-          <span className="ice-intro__shard ice-intro__shard--left" />
-          <span className="ice-intro__shard ice-intro__shard--right" />
-          <IceCrystal className="ice-crystal--intro" />
-          <span className="ice-intro__spark ice-intro__spark--left">✦</span>
-          <span className="ice-intro__spark ice-intro__spark--right">✧</span>
-        </div>
-
-        <p className="ice-intro__signature">THE COLD STARTS HERE</p>
+        <p className="ice-intro__signature">ENTER THE ICE WORLD</p>
+        <button className="ice-intro__enter" ref={enterButtonRef} type="button" onClick={enterWorld}>
+          ENTER WORLD <span aria-hidden="true">↗</span>
+        </button>
       </div>
 
       <button

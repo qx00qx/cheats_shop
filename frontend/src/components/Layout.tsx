@@ -5,7 +5,9 @@ import { ToastContainer } from "./Toast";
 import { Modal } from "./Modal";
 import JivoChat from "./JivoChat";
 import ContactPromoBanner from "./ContactPromoBanner";
+import IceCompanionProvider from "./IceCompanion";
 import LayoutSnow from "./LayoutSnow";
+import SceneTransition from "./SceneTransition";
 
 export default function Layout() {
   const location = useLocation();
@@ -24,14 +26,18 @@ export default function Layout() {
           </main>
         </>
       ) : (
-        <div className="site-layout-frame">
-          <LayoutSnow />
-          <Header />
-          <main>
-            <Outlet />
-          </main>
-          {!hideFooter && <Footer />}
-        </div>
+        <IceCompanionProvider>
+          <div className="site-layout-frame">
+            <LayoutSnow />
+            <Header />
+            <main className="scene-viewport">
+              <SceneTransition>
+                <Outlet />
+              </SceneTransition>
+            </main>
+            {!hideFooter && <Footer />}
+          </div>
+        </IceCompanionProvider>
       )}
       <ToastContainer />
       <Modal />

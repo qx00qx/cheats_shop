@@ -44,8 +44,8 @@ services:
     env_file: ./backend/.env
     environment:
       REDIS_URL: redis://redis:6379/0
-      CORS_ORIGINS: https://millex.market,https://www.millex.market,http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173
-      SITE_URL: ${SITE_URL:-http://127.0.0.1:5173}
+      CORS_ORIGINS: https://icecheats.store,https://www.icecheats.store,http://localhost:5173
+      SITE_URL: https://icecheats.store
       SMTP_HOST: ${SMTP_HOST:-mail.hosting.reg.ru}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USERNAME: ${SMTP_USERNAME:-}
@@ -69,7 +69,7 @@ services:
       redis:
         condition: service_healthy
     volumes:
-      - /var/lib/millex/uploads:/app/uploads
+      - uploads:/app/uploads
     ports:
       - "127.0.0.1:8000:8000"
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
@@ -114,9 +114,10 @@ services:
       - 8.8.8.8
     environment:
       BOT_TOKEN: ${CLIENT_BOT_TOKEN:-}
-      MINI_APP_URL: ${CLIENT_MINI_APP_URL:-https://2.153.249.191/}
+      MINI_APP_URL: ${CLIENT_MINI_APP_URL:-https://icecheats.store}
       TELEGRAM_PROXY_URL: ${TELEGRAM_PROXY_URL:-}
 
 volumes:
   pgdata:
   legacy_mysql_data:
+  uploads:

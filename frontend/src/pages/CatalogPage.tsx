@@ -1,8 +1,8 @@
 import { useEffect, useState, useRef } from "react";
-import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
 import heroImage from "../static/img/hero.png";
 import IceCrystal from "../components/IceCrystal";
+import { useIceCompanion } from "../components/IceCompanion";
 import { getGameImage } from "../utils/gameCatalog";
 import { applyDiscount, getCheatDiscountPercent } from "../utils/cheatPromotion";
 import { fetchBackendJson, isBackendUnavailable } from "../utils/backendAvailability";
@@ -24,6 +24,7 @@ type Game = {
 
 export default function CatalogPage() {
   const navigate = useNavigate();
+  const companion = useIceCompanion();
   const [games, setGames] = useState<Game[]>([]);
   const [loading, setLoading] = useState(true);
   const [demoMode, setDemoMode] = useState(false);
@@ -31,7 +32,6 @@ export default function CatalogPage() {
   const [activeCategory, setActiveCategory] = useState("all");
   const [visibleCount, setVisibleCount] = useState(15);
   const [mascotMessage, setMascotMessage] = useState("Выбирай игру. Я проведу тебя к нужному продукту.");
-  const [assistantExpanded, setAssistantExpanded] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchPinned, setSearchPinned] = useState(false);
   const [activeCarouselItem, setActiveCarouselItem] = useState("all");
@@ -39,6 +39,11 @@ export default function CatalogPage() {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchPopoverRef = useRef<HTMLDivElement>(null);
   const searchCloseTimerRef = useRef<number | null>(null);
+
+  const updateMascotMessage = (nextMessage: string) => {
+    setMascotMessage(nextMessage);
+    companion?.setMessage(nextMessage);
+  };
 
   const clearSearchCloseTimer = () => {
     if (searchCloseTimerRef.current !== null) {
@@ -70,12 +75,6 @@ export default function CatalogPage() {
 
   loadGames();
 }, []);
-
-  useEffect(() => {
-    if (!assistantExpanded) return;
-    const hideTimer = window.setTimeout(() => setAssistantExpanded(false), 7800);
-    return () => window.clearTimeout(hideTimer);
-  }, [assistantExpanded]);
 
   useEffect(() => {
     const handlePointerDown = (event: PointerEvent) => {
@@ -219,12 +218,12 @@ export default function CatalogPage() {
       mobile: "Мобильный режим активирован.",
       spoofer: "Спуферы в отдельном секторе.",
     };
-    setMascotMessage(messages[category]);
+    updateMascotMessage(messages[category]);
   };
 
   const openCarouselSearch = () => {
     setSearchOpen(true);
-    setMascotMessage("Напиши название игры — я быстро найду её в каталоге.");
+    updateMascotMessage("Напиши название игры — я быстро найду её в каталоге.");
   };
 
   const handleSearchMouseEnter = () => {
@@ -247,7 +246,7 @@ export default function CatalogPage() {
     const nextItem = categoryOptions[nextIndex];
     if (nextItem.id === "accounts") {
       setActiveCarouselItem(nextItem.id);
-      setMascotMessage("Готовые аккаунты — быстрый старт. Нажми на сектор, чтобы выбрать.");
+      updateMascotMessage("Готовые аккаунты — быстрый старт. Нажми на сектор, чтобы выбрать.");
       return;
     }
     selectCategory(nextItem.id);
@@ -259,7 +258,7 @@ export default function CatalogPage() {
       setActiveCarouselItem(category);
       setSearchPinned(false);
       setSearchOpen(false);
-      setMascotMessage("Готовые аккаунты — быстрый старт. Изучи предложения в ледяном хранилище.");
+      updateMascotMessage("Готовые аккаунты — быстрый старт. Изучи предложения в ледяном хранилище.");
       return;
     }
     selectCategory(category);
@@ -403,7 +402,7 @@ export default function CatalogPage() {
                   value={searchTerm}
                   onChange={(event) => {
                     setSearchTerm(event.target.value);
-                    setMascotMessage(event.target.value
+                    updateMascotMessage(event.target.value
                       ? `Ищу «${event.target.value}» среди игр...`
                       : "Напиши название игры — я быстро найду её в каталоге.");
                   }}
@@ -492,8 +491,8 @@ export default function CatalogPage() {
                     style={{ "--game-index": index } as React.CSSProperties}
                     data-game-name={game.title}
                     data-game-type={getGameType(game)}
-                    onMouseEnter={() => setMascotMessage(`${game.title}: ${game.product_count || 0} ${cheatCountSuffix(game.product_count || 0)} в наличии.`)}
-                    onMouseLeave={() => setMascotMessage("Выбирай игру. Я проведу тебя к нужному продукту.")}
+                    onMouseEnter={() => updateMascotMessage(`${game.title}: ${game.product_count || 0} ${cheatCountSuffix(game.product_count || 0)} в наличии.`)}
+                    onMouseLeave={() => updateMascotMessage("Выбирай игру. Я проведу тебя к нужному продукту.")}
                   >
                   {gameImage && (
                     <img
@@ -582,45 +581,6 @@ export default function CatalogPage() {
         />
       </div>
     </div>
-    {createPortal(
-      <aside
-        className={`ice-catalog-assistant ${assistantExpanded ? "is-expanded" : "is-collapsed"}`}
-        aria-live="polite"
-      >
-        <button
-          type="button"
-          className="ice-catalog-assistant__close"
-          aria-label="Свернуть помощника"
-          onClick={() => setAssistantExpanded(false)}
-        >
-          ×
-        </button>
-        <button
-          type="button"
-          className="ice-catalog-assistant__crystal"
-          aria-label={assistantExpanded ? "Кристалл ICE CORE" : "Открыть помощь ICE CORE"}
-          aria-expanded={assistantExpanded}
-          onClick={() => setAssistantExpanded(true)}
-        >
-          <IceCrystal />
-        </button>
-        {assistantExpanded && (
-          <div className="ice-catalog-assistant__dialog">
-            <span>ICE CORE // 01</span>
-            <p>Не знаешь, что выбрать? Напиши нам — подскажем и поможем с оплатой.</p>
-            <a
-              className="ice-catalog-assistant__support"
-              href="https://t.me/icecheats"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Поддержка в Telegram <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-        )}
-      </aside>,
-      document.body,
-    )}
     </>
   );
 }
