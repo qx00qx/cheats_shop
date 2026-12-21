@@ -7,10 +7,9 @@ type SceneTransitionProps = {
   children: ReactNode;
 };
 
-const travelDuration = 2300;
-const fragmentDuration = 560;
-const fragmentStagger = 58;
-const maxFragmentStagger = 522;
+const fragmentDuration = 280;
+const fragmentStagger = 29;
+const maxFragmentStagger = 261;
 
 const fragmentSelector =
   "section, article, [data-scene-block], [class*='-hero'], .container > *";
@@ -55,9 +54,23 @@ function prepareSceneFragments(page: HTMLElement) {
     fragment.style.setProperty("--scene-fragment-x", index % 2 === 0 ? "-4vw" : "4vw");
     fragment.style.setProperty("--scene-fragment-y", index % 2 === 0 ? "-1.5vh" : "1.5vh");
     fragment.style.setProperty("--scene-fragment-rotation", index % 2 === 0 ? "-5deg" : "5deg");
+    fragment.style.setProperty("--scene-fragment-tilt-x", index % 2 === 0 ? "11deg" : "-11deg");
+    fragment.style.setProperty("--scene-fragment-tilt-y", index % 2 === 0 ? "-8deg" : "8deg");
   });
 
   return fragments;
+}
+
+function prepareTransitionFragments(page: HTMLElement | null) {
+  const roots = [
+    page,
+    document.querySelector<HTMLElement>(".site-layout-frame > .nx-header"),
+    document.querySelector<HTMLElement>(".site-layout-frame > .footer"),
+  ];
+
+  return roots
+    .filter((root): root is HTMLElement => root instanceof HTMLElement)
+    .flatMap(prepareSceneFragments);
 }
 
 function clearSceneFragments(fragments: HTMLElement[]) {
@@ -67,6 +80,8 @@ function clearSceneFragments(fragments: HTMLElement[]) {
     fragment.style.removeProperty("--scene-fragment-x");
     fragment.style.removeProperty("--scene-fragment-y");
     fragment.style.removeProperty("--scene-fragment-rotation");
+    fragment.style.removeProperty("--scene-fragment-tilt-x");
+    fragment.style.removeProperty("--scene-fragment-tilt-y");
   });
 }
 
@@ -76,39 +91,52 @@ export default function SceneTransition({ children }: SceneTransitionProps) {
   const pageRef = useRef<HTMLDivElement>(null);
   const previousSceneKey = useRef(sceneKey);
   const navigationLocked = useRef(false);
+  const pendingArrival = useRef(false);
+  const pendingFragments = useRef<HTMLElement[]>([]);
+  const traveling = useJourneySceneStore((state) => state.traveling);
 
   useLayoutEffect(() => {
     if (previousSceneKey.current === sceneKey) return;
     previousSceneKey.current = sceneKey;
 
     const store = useJourneySceneStore.getState();
-    if (!store.traveling || !pageRef.current) {
-      navigationLocked.current = false;
+    const root = document.documentElement;
+    if (!store.traveling) store.setTraveling(true);
+    navigationLocked.current = true;
+    root.classList.remove("ice-route-exit", "ice-route-empty");
+    root.classList.remove("ice-route-arrive");
+    root.classList.add("ice-route-wait");
+    pendingFragments.current = prepareTransitionFragments(pageRef.current);
+    pendingArrival.current = true;
+  }, [sceneKey]);
+
+  useLayoutEffect(() => {
+    if (
+      useJourneySceneStore.getState().traveling ||
+      !pendingArrival.current
+    ) {
       return;
     }
 
+    pendingArrival.current = false;
     const root = document.documentElement;
-    root.classList.remove("ice-route-exit");
-    root.classList.add("ice-route-arrive");
-    const fragments = prepareSceneFragments(pageRef.current);
+    const fragments = pendingFragments.current;
     const staggerDuration = Math.min(
       Math.max(0, fragments.length - 1) * fragmentStagger,
       maxFragmentStagger,
     );
-    const travelTimer = window.setTimeout(() => {
-      useJourneySceneStore.getState().setTraveling(false);
-    }, travelDuration);
+    root.classList.remove("ice-route-wait");
+    root.classList.add("ice-route-arrive");
+
     const arrivalTimer = window.setTimeout(() => {
       root.classList.remove("ice-route-arrive");
       clearSceneFragments(fragments);
+      pendingFragments.current = [];
       navigationLocked.current = false;
-    }, travelDuration + fragmentDuration + staggerDuration);
+    }, fragmentDuration + staggerDuration);
 
-    return () => {
-      window.clearTimeout(travelTimer);
-      window.clearTimeout(arrivalTimer);
-    };
-  }, [sceneKey]);
+    return () => window.clearTimeout(arrivalTimer);
+  }, [traveling]);
 
   useEffect(() => {
     let replayingLink = false;
@@ -118,7 +146,6 @@ export default function SceneTransition({ children }: SceneTransitionProps) {
 
     const handleClick = (event: MouseEvent) => {
       if (
-        navigationLocked.current ||
         replayingLink ||
         event.defaultPrevented ||
         event.button !== 0 ||
@@ -127,6 +154,12 @@ export default function SceneTransition({ children }: SceneTransitionProps) {
         event.shiftKey ||
         event.altKey
       ) {
+        return;
+      }
+
+      if (navigationLocked.current) {
+        event.preventDefault();
+        event.stopPropagation();
         return;
       }
 
@@ -147,7 +180,7 @@ export default function SceneTransition({ children }: SceneTransitionProps) {
       event.preventDefault();
       event.stopPropagation();
       navigationLocked.current = true;
-      exitFragments = pageRef.current ? prepareSceneFragments(pageRef.current) : [];
+      exitFragments = prepareTransitionFragments(pageRef.current);
       document.documentElement.classList.add("ice-route-exit");
       useJourneySceneStore.getState().setTraveling(true);
 
@@ -160,6 +193,7 @@ export default function SceneTransition({ children }: SceneTransitionProps) {
       exitTimer = window.setTimeout(() => {
         replayingLink = true;
         try {
+          document.documentElement.classList.add("ice-route-empty");
           link.click();
         } finally {
           replayingLink = false;
@@ -168,7 +202,7 @@ export default function SceneTransition({ children }: SceneTransitionProps) {
         fallbackTimer = window.setTimeout(() => {
           if (window.location.pathname === destination.pathname) return;
 
-          document.documentElement.classList.remove("ice-route-exit");
+          document.documentElement.classList.remove("ice-route-exit", "ice-route-empty");
           clearSceneFragments(exitFragments);
           useJourneySceneStore.getState().setTraveling(false);
           navigationLocked.current = false;
@@ -185,6 +219,51 @@ export default function SceneTransition({ children }: SceneTransitionProps) {
       if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
     };
   }, [pathname, search]);
+
+  useEffect(() => {
+    if (!pageRef.current) return;
+
+    const targets = Array.from(
+      pageRef.current.querySelectorAll<HTMLElement>(
+        "section, article, aside, [data-scene-block], .container > *, .game-card, .st-section, .blog-card, .acc-card, .rank-card, .loyalty-level, .product-card",
+      ),
+    ).filter((target, index, all) =>
+      all.filter((candidate) => candidate !== target && candidate.contains(target)).length === 0 ||
+      target.classList.contains("game-card") ||
+      target.classList.contains("st-section") ||
+      target.classList.contains("blog-card")
+    );
+
+    targets.forEach((target, index) => {
+      target.classList.add("scene-reveal");
+      target.style.setProperty("--scene-reveal-delay", `${Math.min(index % 8 * 55, 385)}ms`);
+    });
+
+    if (!("IntersectionObserver" in window)) {
+      targets.forEach((target) => target.classList.add("is-revealed"));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-revealed");
+          observer.unobserve(entry.target);
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+    );
+
+    targets.forEach((target) => observer.observe(target));
+    return () => {
+      observer.disconnect();
+      targets.forEach((target) => {
+        target.classList.remove("scene-reveal", "is-revealed");
+        target.style.removeProperty("--scene-reveal-delay");
+      });
+    };
+  }, [sceneKey]);
 
   return (
     <div ref={pageRef} key={sceneKey} className="scene-page">

@@ -14,6 +14,7 @@ type IceCompanionProviderProps = {
 
 const IceWorldCanvas = lazy(() => import("./IceWorldCanvas"));
 const IceCompanionContext = createContext<IceCompanionContextValue | null>(null);
+const routeCount = 6;
 
 function getRouteIndex(pathname: string) {
   if (pathname === "/") return 0;
@@ -83,8 +84,9 @@ export function useIceCompanion() {
 }
 
 export default function IceCompanionProvider({ children }: IceCompanionProviderProps) {
-  const { pathname } = useLocation();
-  const previousPathRef = useRef(pathname);
+  const { pathname, search } = useLocation();
+  const sceneKey = `${pathname}${search}`;
+  const previousSceneRef = useRef(sceneKey);
   const [message, setMessage] = useState(() => getRouteMessage(pathname));
   const [isOpen, setIsOpen] = useState(false);
   const [isArriving, setIsArriving] = useState(false);
@@ -97,14 +99,24 @@ export default function IceCompanionProvider({ children }: IceCompanionProviderP
 
   useEffect(() => {
     setMessage(getRouteMessage(pathname));
-    useJourneySceneStore.getState().setRouteIndex(getRouteIndex(pathname));
-    if (previousPathRef.current === pathname) return;
+    const sceneStore = useJourneySceneStore.getState();
+    const sceneChanged = previousSceneRef.current !== sceneKey;
+    if (sceneChanged) {
+      previousSceneRef.current = sceneKey;
+      if (webGLAvailable) {
+        sceneStore.setRouteIndex((sceneStore.routeIndex + 1) % routeCount);
+      } else {
+        sceneStore.setRouteIndex(getRouteIndex(pathname));
+        sceneStore.setTraveling(false);
+      }
 
-    previousPathRef.current = pathname;
-    setIsArriving(true);
-    const timer = window.setTimeout(() => setIsArriving(false), 1000);
-    return () => window.clearTimeout(timer);
-  }, [pathname]);
+      setIsArriving(true);
+      const timer = window.setTimeout(() => setIsArriving(false), 1000);
+      return () => window.clearTimeout(timer);
+    }
+
+    sceneStore.setRouteIndex(getRouteIndex(pathname));
+  }, [pathname, search]);
 
   useEffect(() => {
     const handlePointerLockChange = () => {
@@ -257,15 +269,6 @@ export default function IceCompanionProvider({ children }: IceCompanionProviderP
               <strong>WASD ДВИЖЕНИЕ <i /> МЫШЬ ОБЗОР <i /> SPACE ПРЫЖОК <i /> SHIFT БЕГ</strong>
             </div>
           )}
-          <button
-            type="button"
-            className="ice-companion__tag"
-            onClick={toggleWorld}
-            aria-label={worldActive ? "Выйти из мира ICE CORE" : "Войти в мир ICE CORE"}
-            aria-pressed={worldActive}
-          >
-            <i /> {worldActive ? "ESC / ВЫЙТИ ИЗ МИРА" : "ВОЙТИ В ICECHEATS WORLD"}
-          </button>
           {!worldActive && (
             <button
               type="button"

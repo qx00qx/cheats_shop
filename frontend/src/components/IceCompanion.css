@@ -11,21 +11,21 @@
 .ice-companion::before {
   position: absolute;
   inset: 0;
+  z-index: 0;
   background:
-    radial-gradient(ellipse at 82% 43%, rgba(80, 196, 255, 0.1), transparent 38%),
-    radial-gradient(ellipse at 88% 72%, rgba(255, 44, 115, 0.055), transparent 28%),
-    linear-gradient(110deg, transparent 56%, rgba(8, 24, 42, 0.08));
+    linear-gradient(90deg, rgba(1, 4, 8, 0.97) 0, rgba(1, 4, 8, 0.78) 28%, rgba(1, 4, 8, 0.46) 62%, transparent),
+    rgba(1, 4, 8, 0.82);
   content: "";
-  mix-blend-mode: screen;
+  pointer-events: none;
 }
 
 .ice-companion__canvas {
   position: absolute;
   z-index: 1;
   inset: 0;
-  opacity: 0.3;
-  mix-blend-mode: screen;
-  mask-image: radial-gradient(ellipse 44% 72% at 82% 46%, #000 22%, rgba(0, 0, 0, 0.86) 54%, transparent 100%);
+  opacity: 0.21;
+  mix-blend-mode: normal;
+  mask-image: none;
   pointer-events: none;
 }
 
@@ -548,8 +548,8 @@ html.ice-world-playing .ice-companion__tag {
 
 @media (max-width: 760px) {
   .ice-companion__canvas {
-    opacity: 0.2;
-    mask-image: radial-gradient(ellipse 54% 66% at 86% 44%, #000 18%, rgba(0, 0, 0, 0.76) 48%, transparent 100%);
+    opacity: 0.78;
+    mask-image: none;
   }
 
   .ice-companion__world {

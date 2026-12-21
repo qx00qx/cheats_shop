@@ -479,7 +479,7 @@ export default function GamePage() {
             return (
               <Link
                 key={item.id}
-                to={`/item/${item.alias}`}
+                to={`/item/${item.alias}?buy=1`}
                 className="game-card game-page__product-card"
               >
                 <div
@@ -666,7 +666,7 @@ export default function GamePage() {
                         )
                         : "Подробнее"}
                     </span>
-                    <span className="game-page__product-link">Подробнее</span>
+                    <span className="game-page__product-link">Купить</span>
                   </div>
                 </div>
               </Link>

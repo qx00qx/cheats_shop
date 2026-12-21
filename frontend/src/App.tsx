@@ -3,7 +3,6 @@ import { Navigate, Route, Routes, useParams } from "react-router-dom";
 
 import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
-import IceIntro from "./components/IceIntro";
 
 import { useAuth } from "./store/auth";
 import { Modal } from "./components";
@@ -68,7 +67,6 @@ export default function App() {
 
   return (
     <>
-      <IceIntro />
       <YandexMetrikaTracker />
       <ScrollToTop />
       <AccountReturnLocationTracker />

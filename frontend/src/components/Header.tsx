@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import type Lenis from "lenis";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import OnlineCounter from "./OnlineCounter";
 import SupportModal from "./SupportModal";
 import { useAuth } from "../store/auth";
 
@@ -10,6 +11,7 @@ export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [desktopHeaderOpen, setDesktopHeaderOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -37,6 +39,70 @@ export default function Header() {
     };
   }, [moreOpen]);
 
+  useEffect(() => {
+    const isDesktop = window.matchMedia("(min-width: 981px)").matches;
+    document.documentElement.classList.toggle(
+      "ice-nav-open",
+      isDesktop && desktopHeaderOpen,
+    );
+
+    const handleResize = () => {
+      document.documentElement.classList.toggle(
+        "ice-nav-open",
+        window.matchMedia("(min-width: 981px)").matches &&
+          desktopHeaderOpen,
+      );
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [desktopHeaderOpen]);
+
+  useEffect(() => {
+    if (!window.matchMedia("(min-width: 981px)").matches) return;
+
+    const handlePointerMove = (event: PointerEvent) => {
+      setDesktopHeaderOpen(event.clientX <= 216);
+    };
+
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    return () => window.removeEventListener("pointermove", handlePointerMove);
+  }, []);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let lenis: Lenis | null = null;
+    let rafId = 0;
+    let cancelled = false;
+
+    void import("lenis")
+      .then(({ default: Lenis }) => {
+        if (cancelled) return;
+        lenis = new Lenis({
+          duration: 1.15,
+          smoothWheel: true,
+          wheelMultiplier: 0.82,
+          touchMultiplier: 1.1,
+        });
+
+        const raf = (time: number) => {
+          lenis?.raf(time);
+          rafId = requestAnimationFrame(raf);
+        };
+        rafId = requestAnimationFrame(raf);
+      })
+      .catch((error: unknown) => {
+        console.error("Failed to initialize Lenis smooth scroll:", error);
+      });
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+      lenis?.destroy();
+    };
+  }, []);
+
   const primaryLinks = [
     { to: "/catalog", label: "Каталог" },
     { to: "/status", label: "Статусы" },
@@ -52,55 +118,73 @@ export default function Header() {
 
   const links = [...primaryLinks, ...secondaryLinks];
 
-  return (
+  const cleanHeader = (
     <>
-      <header className="nx-header">
-        <div className="nx-header__inner">
-          <Link to="/" className="nx-logo" aria-label="ICE CHEATS — главная">
-            <span className="nx-logo__name">ICE CHEATS</span>
+      <header
+        className={`ice-topbar${desktopHeaderOpen ? " is-open" : " is-closed"}`}
+      >
+        <div className="ice-topbar__inner">
+          <Link to="/" className="ice-topbar__brand" aria-label="ICE CHEATS — главная">
+            <span className="ice-topbar__brand-word">
+              <span className="ice-topbar__brand-i">I</span>
+              <span className="ice-topbar__brand-rest">
+                {"CE CHEATS".split("").map((character, index) => (
+                  <span
+                    key={`${character}-${index}`}
+                    className="ice-topbar__brand-letter"
+                    aria-hidden={character === " "}
+                  >
+                    {character === " " ? "\u00A0" : character}
+                  </span>
+                ))}
+              </span>
+            </span>
           </Link>
+          <button
+            type="button"
+            className="ice-topbar__rail-toggle"
+            aria-label={desktopHeaderOpen ? "Свернуть меню" : "Развернуть меню"}
+            aria-expanded={desktopHeaderOpen}
+            onClick={() => setDesktopHeaderOpen((open) => !open)}
+          >
+            <span aria-hidden="true">{desktopHeaderOpen ? "‹" : "›"}</span>
+          </button>
 
-          <nav className="nx-header__nav" aria-label="Основная навигация">
+          <nav className="ice-topbar__nav" aria-label="Основная навигация">
             {primaryLinks.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
-                className={({ isActive }) =>
-                  `nx-header-button${isActive ? " is-active" : ""}`
-                }
+                className={({ isActive }) => `ice-topbar__nav-link${isActive ? " is-active" : ""}`}
               >
-                <strong>{link.label}</strong>
+                {link.label}
               </NavLink>
             ))}
-            <div ref={moreRef} className={`nx-more${moreOpen ? " is-open" : ""}`}>
+            <div className={`ice-topbar__more${moreOpen ? " is-open" : ""}`} ref={moreRef}>
               <button
                 type="button"
-                className="nx-header-button nx-more__button"
+                className="ice-topbar__nav-link"
                 aria-haspopup="true"
                 aria-expanded={moreOpen}
                 onClick={() => setMoreOpen((open) => !open)}
               >
-                <strong>Ещё</strong>
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                  <path d="m6 9 6 6 6-6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                Ещё
+                <span aria-hidden="true">⌄</span>
               </button>
-              <div className="nx-more__menu">
+              <div className="ice-topbar__more-menu">
                 {secondaryLinks.map((link) => (
                   <NavLink
                     key={link.to}
                     to={link.to}
                     onClick={() => setMoreOpen(false)}
-                    className={({ isActive }) =>
-                      `nx-more__link${isActive ? " is-active" : ""}`
-                    }
+                    className={({ isActive }) => `ice-topbar__more-link${isActive ? " is-active" : ""}`}
                   >
                     {link.label}
                   </NavLink>
                 ))}
                 <button
                   type="button"
-                  className="nx-more__link nx-more__support"
+                  className="ice-topbar__more-link"
                   onClick={() => {
                     setMoreOpen(false);
                     setSupportOpen(true);
@@ -110,33 +194,21 @@ export default function Header() {
                 </button>
               </div>
             </div>
-          </nav>
-
-          <div className="nx-actions">
-            <OnlineCounter />
-            <Link
-              className="nx-search-btn"
-              to="/catalog"
-              aria-label="Поиск по каталогу"
-              title="Поиск по каталогу"
-            >
-              <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="11" cy="11" r="6.5" strokeWidth="1.8" />
-                <path d="m16 16 4 4" strokeWidth="1.8" strokeLinecap="round" />
-              </svg>
-            </Link>
             {user ? (
-              <div className="nx-profile__menu">
-                <Link className="nx-profile__btn" to="/profile">Кабинет</Link>
-              </div>
+              <Link className="ice-topbar__nav-login" to="/profile">
+                Кабинет
+              </Link>
             ) : (
-              <Link className="nx-profile__btn nx-profile__btn--login" to="/login">
+              <Link className="ice-topbar__nav-login" to="/login">
                 Войти
               </Link>
             )}
+          </nav>
+
+          <div className="ice-topbar__actions">
             <button
               type="button"
-              className="nx-burger"
+              className="ice-topbar__menu-button"
               aria-label={mobileOpen ? "Закрыть меню" : "Открыть меню"}
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen((open) => !open)}
@@ -146,36 +218,37 @@ export default function Header() {
           </div>
         </div>
 
-        <nav className={`nx-mobile-menu${mobileOpen ? " open" : ""}`} aria-label="Мобильная навигация">
+        <nav className={`ice-topbar__mobile-menu${mobileOpen ? " is-open" : ""}`} aria-label="Мобильная навигация">
+          <Link to="/catalog" onClick={() => setMobileOpen(false)}>
+            Поиск и каталог
+          </Link>
           {links.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
-              className={({ isActive }) => (isActive ? "active" : "")}
+              onClick={() => setMobileOpen(false)}
+              className={({ isActive }) => (isActive ? "is-active" : "")}
             >
               {link.label}
             </NavLink>
           ))}
-          <button
-            type="button"
-            className="nx-mobile-support"
-            onClick={() => setSupportOpen(true)}
-          >
+          <button type="button" onClick={() => setSupportOpen(true)}>
             Поддержка
           </button>
           {user ? (
-            <>
-              <Link to="/profile" className="active">Личный кабинет</Link>
-              <button type="button" className="nx-mobile-account__logout" onClick={logout}>
-                Выйти
-              </button>
-            </>
+            <button type="button" onClick={logout}>
+              Выйти
+            </button>
           ) : (
-            <Link to="/login" className="active">Войти</Link>
+            <Link to="/login" onClick={() => setMobileOpen(false)}>
+              Войти
+            </Link>
           )}
         </nav>
       </header>
       <SupportModal isOpen={supportOpen} onClose={() => setSupportOpen(false)} />
     </>
   );
+
+  return createPortal(cleanHeader, document.body);
 }

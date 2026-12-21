@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import DOMPurify from "dompurify";
 import { useModalStore } from "../hooks/useModal";
 import PurchaseModalContent from "../components/PurchaseModalContent";
@@ -143,6 +143,7 @@ function formatSharedFeatureCount(count: number): string {
 
 export default function ItemPage() {
   const { alias } = useParams<{ alias: string }>();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { openModal } = useModalStore();
   const { user } = useAuth();
 
@@ -300,6 +301,41 @@ export default function ItemPage() {
       "Подтверждение покупки"
     );
   };
+
+  useEffect(() => {
+    if (
+      searchParams.get("buy") !== "1" ||
+      loading ||
+      !item ||
+      item.isDemo ||
+      !selectedTariff
+    ) {
+      return;
+    }
+
+    openModal(
+      <PurchaseModalContent
+        item={{ name: item.name, alias: item.alias }}
+        tariff={{
+          ...selectedTariff,
+          promo_discount_percent: item.promo_discount_percent,
+          promo_expires_at: item.promo_expires_at,
+        }}
+      />,
+      "Подтверждение покупки"
+    );
+
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete("buy");
+    setSearchParams(nextParams, { replace: true });
+  }, [
+    item,
+    loading,
+    openModal,
+    searchParams,
+    selectedTariff,
+    setSearchParams,
+  ]);
 
   if (loading) {
     return (

@@ -1,6 +1,16 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { EdgesGeometry, MathUtils, OctahedronGeometry, type Group, type Mesh, type Points, Vector3 } from "three";
+import { Bloom, EffectComposer, N8AO, Vignette } from "@react-three/postprocessing";
+import {
+  CanvasTexture,
+  EquirectangularReflectionMapping,
+  MathUtils,
+  SRGBColorSpace,
+  type Group,
+  type Mesh,
+  type Points,
+  Vector3,
+} from "three";
 import { useJourneySceneStore } from "../store/journeyScene";
 
 const routeCount = 6;
@@ -9,13 +19,124 @@ function routeAngleFor(routeIndex: number) {
   return ((routeIndex % routeCount) + routeCount) % routeCount * (Math.PI * 2 / routeCount);
 }
 
+function createIceEnvironmentMap() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 512;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Unable to create the ICE environment map.");
+
+  const atmosphere = context.createLinearGradient(0, 0, 0, canvas.height);
+  atmosphere.addColorStop(0, "#020711");
+  atmosphere.addColorStop(0.35, "#10263a");
+  atmosphere.addColorStop(0.52, "#37607b");
+  atmosphere.addColorStop(0.68, "#0b1c2b");
+  atmosphere.addColorStop(1, "#020711");
+  context.fillStyle = atmosphere;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+
+  const aurora = context.createRadialGradient(510, 248, 12, 510, 248, 360);
+  aurora.addColorStop(0, "rgba(132, 239, 255, 0.82)");
+  aurora.addColorStop(0.35, "rgba(50, 180, 220, 0.38)");
+  aurora.addColorStop(1, "rgba(5, 15, 28, 0)");
+  context.fillStyle = aurora;
+  context.fillRect(130, 0, 760, 512);
+
+  const lightPanels = [
+    { x: 86, y: 120, width: 42, height: 118, color: "rgba(105, 223, 255, 0.92)" },
+    { x: 252, y: 166, width: 20, height: 82, color: "rgba(226, 249, 255, 0.76)" },
+    { x: 438, y: 94, width: 28, height: 142, color: "rgba(67, 192, 255, 0.84)" },
+    { x: 676, y: 148, width: 46, height: 96, color: "rgba(188, 226, 255, 0.82)" },
+    { x: 884, y: 104, width: 24, height: 136, color: "rgba(97, 217, 255, 0.9)" },
+  ];
+
+  lightPanels.forEach(({ x, y, width, height, color }) => {
+    const glow = context.createRadialGradient(
+      x + width / 2,
+      y + height / 2,
+      0,
+      x + width / 2,
+      y + height / 2,
+      width * 2.4,
+    );
+    glow.addColorStop(0, color);
+    glow.addColorStop(1, "rgba(50, 180, 255, 0)");
+    context.fillStyle = glow;
+    context.fillRect(x - width * 2, y - width, width * 5, height + width * 2);
+    context.fillStyle = color;
+    context.fillRect(x, y, width, height);
+  });
+
+  const texture = new CanvasTexture(canvas);
+  texture.mapping = EquirectangularReflectionMapping;
+  texture.colorSpace = SRGBColorSpace;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+function IceEnvironmentMap() {
+  const scene = useThree((state) => state.scene);
+
+  useLayoutEffect(() => {
+    const texture = createIceEnvironmentMap();
+    const previousEnvironment = scene.environment;
+    const previousIntensity = scene.environmentIntensity;
+    scene.environment = texture;
+    scene.environmentIntensity = 1.8;
+
+    return () => {
+      if (scene.environment === texture) {
+        scene.environment = previousEnvironment;
+        scene.environmentIntensity = previousIntensity;
+      }
+      texture.dispose();
+    };
+  }, [scene]);
+
+  return null;
+}
+
+function IcePostProcessing() {
+  const mobile = useThree((state) => state.size.width < 760);
+
+  if (mobile) {
+    return (
+      <EffectComposer resolutionScale={0.55} multisampling={0}>
+        <Bloom
+          intensity={0.72}
+          luminanceThreshold={0.64}
+          luminanceSmoothing={0.28}
+          mipmapBlur
+        />
+        <Vignette eskil offset={0.18} darkness={0.48} />
+      </EffectComposer>
+    );
+  }
+
+  return (
+    <EffectComposer resolutionScale={0.85} multisampling={4}>
+      <N8AO
+        aoRadius={0.28}
+        intensity={0.88}
+        quality="medium"
+        halfRes={false}
+      />
+      <Bloom
+        intensity={0.95}
+        luminanceThreshold={0.58}
+        luminanceSmoothing={0.28}
+        mipmapBlur
+      />
+      <Vignette eskil offset={0.18} darkness={0.48} />
+    </EffectComposer>
+  );
+}
+
 function CrystalMascot() {
   const worldActive = useJourneySceneStore((state) => state.worldActive);
   const crystalRef = useRef<Group>(null);
   const outerOrbitRef = useRef<Mesh>(null);
   const innerOrbitRef = useRef<Mesh>(null);
-  const faceRef = useRef<Group>(null);
-  const edgeGeometryRef = useRef<EdgesGeometry | null>(null);
   const { camera, size } = useThree();
   const mobile = size.width < 760;
   const lookTarget = useRef(new Vector3());
@@ -27,6 +148,7 @@ function CrystalMascot() {
   const flightStartAngle = useRef(0);
   const flightTargetAngle = useRef(0);
   const flightStartTime = useRef(0);
+  const travelArrivalPending = useRef(false);
   const forward = useRef(new Vector3());
   const right = useRef(new Vector3());
   const moveDirection = useRef(new Vector3());
@@ -81,12 +203,6 @@ function CrystalMascot() {
       window.removeEventListener("blur", clearKeys);
     };
   }, []);
-
-  if (!edgeGeometryRef.current) {
-    const sourceGeometry = new OctahedronGeometry(1.35, 0);
-    edgeGeometryRef.current = new EdgesGeometry(sourceGeometry, 12);
-    sourceGeometry.dispose();
-  }
 
   useFrame(({ clock }, delta) => {
     const { pointerX, pointerY, routeIndex, reducedMotion } =
@@ -149,7 +265,6 @@ function CrystalMascot() {
           .addScaledVector(right.current, 1.8);
         crystalRef.current.position.y += 0.55 + Math.sin(drift * 0.22) * 0.08;
       }
-      if (faceRef.current) faceRef.current.lookAt(camera.position);
       if (outerOrbitRef.current) outerOrbitRef.current.rotation.z += delta * 0.09 * motion;
       if (innerOrbitRef.current) innerOrbitRef.current.rotation.z -= delta * 0.13 * motion;
       return;
@@ -160,6 +275,8 @@ function CrystalMascot() {
         cameraAngle.current = routeAngleFor(route);
         flightStartAngle.current = cameraAngle.current;
         flightTargetAngle.current = cameraAngle.current;
+        travelArrivalPending.current = false;
+        if (store.traveling) store.setTraveling(false);
       } else {
         flightStartAngle.current = cameraAngle.current;
         const destination = routeAngleFor(route);
@@ -167,13 +284,14 @@ function CrystalMascot() {
         if (difference < 0) difference += Math.PI * 2;
         flightTargetAngle.current = cameraAngle.current + difference - Math.PI;
         flightStartTime.current = clock.elapsedTime;
+        travelArrivalPending.current = store.traveling;
       }
       previousRoute.current = route;
     }
 
     const flightProgress = reducedMotion
       ? 1
-      : MathUtils.clamp((clock.elapsedTime - flightStartTime.current) / 2.3, 0, 1);
+      : MathUtils.clamp((clock.elapsedTime - flightStartTime.current) / 1.15, 0, 1);
     const easedFlight = flightProgress * flightProgress * flightProgress *
       (flightProgress * (flightProgress * 6 - 15) + 10);
     cameraAngle.current = MathUtils.lerp(flightStartAngle.current, flightTargetAngle.current, easedFlight);
@@ -187,6 +305,10 @@ function CrystalMascot() {
     );
     lookTarget.current.set(0, 0.22, 0);
     camera.lookAt(lookTarget.current);
+    if (travelArrivalPending.current && flightProgress >= 1) {
+      travelArrivalPending.current = false;
+      store.setTraveling(false);
+    }
 
     mascotPosition.current.set(0, 0.28 + Math.sin(drift * 0.22) * 0.06, 0);
     if (crystalRef.current) {
@@ -196,68 +318,77 @@ function CrystalMascot() {
       crystalRef.current.rotation.y += delta * 0.035 * motion + pointerX * 0.00035 * motion;
       crystalRef.current.rotation.z = 0;
     }
-    if (faceRef.current) faceRef.current.lookAt(camera.position);
-
     if (outerOrbitRef.current) outerOrbitRef.current.rotation.z += delta * 0.09 * motion;
     if (innerOrbitRef.current) innerOrbitRef.current.rotation.z -= delta * 0.13 * motion;
   });
 
   return (
     <>
-      <group ref={crystalRef} scale={0.72}>
-        <mesh scale={[0.86, 1.48, 0.72]} castShadow>
-          <octahedronGeometry args={[1.35, 0]} />
+      <group ref={crystalRef} scale={0.82}>
+        <mesh position={[0, 0.72, 0]} rotation={[Math.PI, 0, Math.PI / 8]} castShadow>
+          <coneGeometry args={[1.42, 1.18, 8, 1]} />
           <meshPhysicalMaterial
-            color="#a8e8ff"
-            emissive="#1676a8"
-            emissiveIntensity={0.22}
+            color="#dffaff"
+            emissive="#67d8ff"
+            emissiveIntensity={0.34}
+            metalness={0.1}
+            roughness={0.06}
+            transmission={0.72}
+            thickness={1.8}
+            ior={2.42}
+            clearcoat={1}
+            clearcoatRoughness={0.08}
+            transparent
+            opacity={0.96}
+          />
+        </mesh>
+        <mesh position={[0, 0.04, 0]} castShadow>
+          <cylinderGeometry args={[1.42, 1.42, 0.18, 8, 1]} />
+          <meshPhysicalMaterial
+            color="#effcff"
+            emissive="#95eaff"
+            emissiveIntensity={0.48}
             metalness={0.16}
-            roughness={0.18}
-            transmission={0.58}
-            thickness={1.4}
-            ior={1.31}
+            roughness={0.04}
+            transmission={0.78}
+            thickness={1.2}
+            ior={2.42}
+            clearcoat={1}
             transparent
-            opacity={0.86}
-            depthWrite={false}
+            opacity={0.98}
           />
-          {edgeGeometryRef.current && (
-            <lineSegments geometry={edgeGeometryRef.current} scale={1.012}>
-              <lineBasicMaterial color="#d5f7ff" transparent opacity={0.72} />
-            </lineSegments>
-          )}
         </mesh>
-        <mesh scale={[0.43, 0.83, 0.4]} rotation={[0.22, 0.28, 0]}>
-          <icosahedronGeometry args={[1, 0]} />
+        <mesh position={[0, -0.78, 0]} castShadow>
+          <coneGeometry args={[1.42, 1.48, 8, 2]} />
           <meshPhysicalMaterial
-            color="#50caff"
-            emissive="#178bff"
-            emissiveIntensity={0.7}
-            metalness={0.22}
-            roughness={0.12}
-            transmission={0.48}
-            thickness={0.8}
+            color="#bfeeff"
+            emissive="#20a6dc"
+            emissiveIntensity={0.42}
+            metalness={0.18}
+            roughness={0.05}
+            transmission={0.68}
+            thickness={2}
+            ior={2.42}
+            clearcoat={1}
+            clearcoatRoughness={0.06}
             transparent
-            opacity={0.8}
+            opacity={0.94}
           />
         </mesh>
-        <group ref={faceRef} position={[0, 0.17, 0.97]}>
-          {[-0.26, 0.26].map((x) => (
-            <group key={x} position={[x, 0, 0]}>
-              <mesh scale={[0.11, 0.075, 0.045]}>
-                <sphereGeometry args={[1, 16, 12]} />
-                <meshStandardMaterial color="#06121f" emissive="#2ecfff" emissiveIntensity={1.5} />
-              </mesh>
-              <mesh position={[0.025, 0.018, 0.045]} scale={0.022}>
-                <sphereGeometry args={[1, 10, 8]} />
-                <meshBasicMaterial color="#f0fcff" />
-              </mesh>
-            </group>
-          ))}
-          <mesh position={[0, -0.19, 0.015]} rotation={[0, 0, Math.PI]}>
-            <torusGeometry args={[0.08, 0.018, 6, 16, Math.PI]} />
-            <meshBasicMaterial color="#0b3149" />
+        {Array.from({ length: 8 }, (_, index) => (
+          <mesh
+            key={index}
+            position={[
+              Math.sin(index * Math.PI / 4) * 1.43,
+              0.02,
+              Math.cos(index * Math.PI / 4) * 1.43,
+            ]}
+            rotation={[0, index * Math.PI / 4, 0]}
+          >
+            <boxGeometry args={[0.035, 0.22, 0.09]} />
+            <meshBasicMaterial color="#effcff" transparent opacity={0.92} />
           </mesh>
-        </group>
+        ))}
         <mesh ref={outerOrbitRef} rotation={[1.04, 0.17, -0.36]}>
           <torusGeometry args={[2.05, 0.012, 8, 96]} />
           <meshBasicMaterial color="#70dfff" transparent opacity={0.58} />
@@ -418,16 +549,18 @@ export default function IceWorldCanvas() {
       performance={{ min: 0.65 }}
       style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}
     >
-      <ambientLight intensity={0.74} />
-      <hemisphereLight args={["#bfefff", "#101827", 1.15]} />
-      <directionalLight position={[4, 5, 6]} color="#e5f9ff" intensity={2.2} />
-      <pointLight position={[-4, 2, 0]} color="#2bbdff" intensity={8} distance={18} />
-      <pointLight position={[4, -2, -8]} color="#915bff" intensity={5} distance={16} />
-      <fog attach="fog" args={["#07101b", 12, 42]} />
+      <ambientLight intensity={1.12} />
+      <hemisphereLight args={["#dcfaff", "#183149", 1.55]} />
+      <directionalLight position={[4, 5, 6]} color="#effcff" intensity={3.15} />
+      <pointLight position={[-4, 2, 0]} color="#49dfff" intensity={11} distance={22} />
+      <pointLight position={[4, -2, -8]} color="#8b96ff" intensity={7} distance={20} />
+      <IceEnvironmentMap />
+      <fog attach="fog" args={["#0b1a29", 18, 52]} />
       <WorldArchitecture />
       <WorldGates />
       <ZonePortals />
       <CrystalMascot />
+      <IcePostProcessing />
     </Canvas>
   );
 }
